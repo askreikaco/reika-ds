@@ -1,7 +1,7 @@
 import type { ElementType } from 'react';
 import { DismissibleTag, Tag } from '@carbon/react';
 
-export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool';
+export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool' | 'caution';
 export type StatusTagSize = 'sm' | 'md' | 'lg';
 
 // Tone -> Carbon Tag type. warn uses magenta, the Carbon colour for warnings.
@@ -12,6 +12,8 @@ export const STATUS_TONE_TYPE = {
   info: 'blue',
   neutral: 'gray',
   cool: 'cool-gray',
+  // caution has no Carbon Tag type of its own: it takes the gray type and the rds-status-tag--caution colours.
+  caution: 'gray',
 } as const satisfies Record<StatusTone, string>;
 
 export interface StatusTagLabels {
@@ -42,6 +44,7 @@ const ICON_SIZE_LG = 20;
 // Carbon Tag draws its own renderIcon only at md and lg, so the icon is rendered here, as the first child.
 export function StatusTag({ tone = 'neutral', children, icon: Icon, size = 'sm', count, onClose, labels }: StatusTagProps) {
   const type = STATUS_TONE_TYPE[tone];
+  const toneClass = tone === 'caution' ? ' rds-status-tag--caution' : '';
   const dismissLabel = labels?.dismiss ?? DEFAULT_LABELS.dismiss;
   const hasCount = count !== undefined;
   const iconSize = size === 'lg' ? ICON_SIZE_LG : ICON_SIZE_DEFAULT;
@@ -57,13 +60,20 @@ export function StatusTag({ tone = 'neutral', children, icon: Icon, size = 'sm',
     return (
       <span className="rds-status-tag rds-status-tag--dismissible">
         {iconEl}
-        <DismissibleTag type={type} size={size} text={text} title={dismissLabel} onClose={() => onClose()} />
+        <DismissibleTag
+          className={toneClass ? `rds-status-tag${toneClass}` : undefined}
+          type={type}
+          size={size}
+          text={text}
+          title={dismissLabel}
+          onClose={() => onClose()}
+        />
       </span>
     );
   }
 
   return (
-    <Tag className="rds-status-tag" type={type} size={size}>
+    <Tag className={`rds-status-tag${toneClass}`} type={type} size={size}>
       {iconEl}
       {children}
       {hasCount ? <span className="rds-status-tag__count">{count}</span> : null}

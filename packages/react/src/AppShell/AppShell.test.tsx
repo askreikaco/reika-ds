@@ -1,6 +1,6 @@
 import { type AnchorHTMLAttributes, forwardRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Calendar, Chat, Document, Home, Settings, Task } from '@carbon/icons-react';
 import { AppShell, type AppShellNav, type AppShellSwitcher } from './AppShell.js';
 import type { LinkComponent } from '../internal/link.js';
@@ -91,13 +91,13 @@ describe('AppShell on phone', () => {
     expect(container.querySelector('.rds-app-shell__sidenav')).toBeNull();
   });
 
-  it('back replaces the switcher button and the title is in the bar', () => {
+  it('back keeps the switcher button (phoneSwitcherWithBack default) and the title is in the bar', () => {
     const { container } = render(
       <AppShell appName="Example app" nav={nav} currentId="home" switcher={switcher} back={{ href: '/up', label: 'Example back' }} title="Example page">
         Example content
       </AppShell>,
     );
-    expect(screen.queryByRole('button', { name: 'Switch app' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Switch app' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Example back' })).toHaveAttribute('href', '/up');
     expect(container.querySelector('.rds-app-shell__title')).toHaveTextContent('Example page');
   });
@@ -244,5 +244,65 @@ describe('AppShell on desktop', () => {
   it('children render in the main area', () => {
     const { container } = render(<AppShell appName="Example app" nav={nav} currentId="home">Example content</AppShell>);
     expect(container.querySelector('main.rds-app-shell__main')).toHaveTextContent('Example content');
+  });
+});
+
+describe('AppShell side-nav footer (sideNavFooter)', () => {
+  beforeEach(() => setViewport('desktop'));
+  afterEach(() => cleanup());
+
+  it('renders sideNavFooter above the collapse row inside the side nav', () => {
+    const { container } = render(
+      <AppShell appName="Example app" nav={nav} currentId="home" sideNavFooter={<button type="button">Example account</button>}>
+        Example content
+      </AppShell>,
+    );
+    const footer = container.querySelector('.rds-app-shell__side-footer');
+    const toggleRow = container.querySelector('.rds-app-shell__sidenav-footer');
+    expect(footer).not.toBeNull();
+    expect(footer?.textContent).toBe('Example account');
+    expect(footer?.closest('.rds-app-shell__sidenav')).not.toBeNull();
+    expect(footer && toggleRow && footer.compareDocumentPosition(toggleRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders no footer block without sideNavFooter', () => {
+    const { container } = render(<AppShell appName="Example app" nav={nav} currentId="home">Example content</AppShell>);
+    expect(container.querySelector('.rds-app-shell__side-footer')).toBeNull();
+  });
+});
+
+describe('AppShell phone header: switcher with back, centred title', () => {
+  beforeEach(() => setViewport('phone'));
+  afterEach(() => cleanup());
+
+  it('shows the switcher before the back control when both are present on phone (default)', () => {
+    const { container } = render(
+      <AppShell appName="Example app" nav={nav} currentId="home" switcher={switcher} back={{ href: '/home', label: 'Example back' }}>
+        Example content
+      </AppShell>,
+    );
+    const header = container.querySelector('.rds-app-shell__header') as HTMLElement;
+    const switchBtn = header.querySelector('.rds-app-shell__switch');
+    const back = header.querySelector('.rds-app-shell__back');
+    expect(switchBtn).not.toBeNull();
+    expect(back).not.toBeNull();
+    expect(switchBtn && back && switchBtn.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('hides the switcher with phoneSwitcherWithBack={false}', () => {
+    const { container } = render(
+      <AppShell
+        appName="Example app"
+        nav={nav}
+        currentId="home"
+        switcher={switcher}
+        back={{ href: '/home', label: 'Example back' }}
+        phoneSwitcherWithBack={false}
+      >
+        Example content
+      </AppShell>,
+    );
+    expect(container.querySelector('.rds-app-shell__switch')).toBeNull();
+    expect(container.querySelector('.rds-app-shell__back')).not.toBeNull();
   });
 });

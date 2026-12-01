@@ -3,7 +3,7 @@ import { StatusTag, type StatusTone } from '@reika-ds/react';
 import { CheckmarkFilled, Information, Warning } from '@carbon/icons-react';
 import { Cell, Section } from './shared';
 
-const TONES: StatusTone[] = ['good', 'bad', 'warn', 'info', 'neutral', 'cool'];
+const TONES: StatusTone[] = ['good', 'bad', 'warn', 'info', 'neutral', 'cool', 'caution'];
 const SIZES = ['sm', 'md', 'lg'] as const;
 
 export function StatusTagPage() {

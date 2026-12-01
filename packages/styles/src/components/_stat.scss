@@ -85,4 +85,16 @@
 
 .rds-stat-grid {
   row-gap: sp.$spacing-05;
+
+  // Carbon's grid adds its own margin inside the container edge. StatGrid starts flush with the container;
+  // the gutter between columns stays, so no outer inset.
+  &.cds--css-grid {
+    padding-inline: 0;
+    max-inline-size: none;
+    column-gap: var(--cds-grid-gutter);
+  }
+
+  > * {
+    margin-inline: 0;
+  }
 }

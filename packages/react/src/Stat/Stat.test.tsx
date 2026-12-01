@@ -110,3 +110,17 @@ describe('StatGrid', () => {
     expect(four.container.querySelectorAll('[class*="lg:col-span-4"]')).toHaveLength(1);
   });
 });
+
+describe('StatGrid layout', () => {
+  it('renders a Carbon grid with the rds-stat-grid class and one column per stat', () => {
+    const { container } = render(
+      <StatGrid cols={2}>
+        <Stat label="A" value="1" />
+        <Stat label="B" value="2" />
+      </StatGrid>,
+    );
+    const grid = container.querySelector('.rds-stat-grid.cds--css-grid');
+    expect(grid).not.toBeNull();
+    expect(grid?.querySelectorAll(':scope > .cds--css-grid-column')).toHaveLength(2);
+  });
+});
