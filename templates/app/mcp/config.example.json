@@ -1,0 +1,10 @@
+{
+  "block": "app",
+  "baseUrl": "https://app.example.com",
+  "openapi": "/v1/openapi.json",
+  "auth": {
+    "machineToken": { "envName": "APP_TOKEN", "header": "Authorization", "scheme": "Bearer" },
+    "actorAssertion": { "header": "X-Reika-Actor-Assertion", "jwksEnvName": "MCP_JWKS_URL" }
+  },
+  "call": { "operationIdFormat": "<block>.<verb><Noun>", "previewParam": "preview" }
+}
