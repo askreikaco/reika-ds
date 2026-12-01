@@ -5,6 +5,8 @@ Status: setting up. Plan: packages/tokens, packages/styles, packages/react, pack
 
 `packages/web`: HTML-string helpers + CSS for apps without React (list item, section, toolbar, tag, icon button, menu, sheet, timeline item, empty state). See packages/web/README.md.
 
+App template (copy to start a REIKA app): [templates/app](templates/app/README.md).
+
 ## Install
 
 No registry account or token needed. Install from the GitHub release tarballs (v0.4.0):

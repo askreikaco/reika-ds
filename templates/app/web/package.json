@@ -1,0 +1,27 @@
+{
+  "name": "app-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "lint": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@reika-ds/data": "https://github.com/askreikaco/reika-ds/releases/download/v0.5.0/reika-ds-data-0.5.0.tgz",
+    "@reika-ds/react": "https://github.com/askreikaco/reika-ds/releases/download/v0.5.0/reika-ds-react-0.5.0.tgz",
+    "@reika-ds/styles": "https://github.com/askreikaco/reika-ds/releases/download/v0.5.0/reika-ds-styles-0.5.0.tgz",
+    "@reika-ds/tokens": "https://github.com/askreikaco/reika-ds/releases/download/v0.5.0/reika-ds-tokens-0.5.0.tgz",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
