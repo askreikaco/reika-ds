@@ -27,7 +27,7 @@ describe('tokens.json: email-safe literal export', () => {
 
   it('has light, dark and email; no var( and no color-mix anywhere', () => {
     expect(Object.keys(e).sort()).toEqual(['dark', 'email', 'light']);
-    expect(dist('tokens.json')).not.toMatch(/var\(|color-mix/);
+    expect(dist('tokens.literal.json')).not.toMatch(/var\(|color-mix/);
   });
 
   it('every value is a literal (string without var() or color-mix)', () => {

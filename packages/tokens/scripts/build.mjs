@@ -1,4 +1,4 @@
-// Build: src/tokens.json -> dist/ (tokens.json (email-safe literals), tokens.resolved.json, _tokens.scss,
+// Build: src/tokens.json -> dist/ (tokens.json (resolved), tokens.literal.json (email-safe), _tokens.scss,
 // _breakpoints.scss, tokens.css, tokens.js, tokens.ts, frappe-bridge.css).
 // Carbon colours are read from @carbon/themes at build time by key; REIKA values come from src only.
 // Usage: node scripts/build.mjs [outDir]   (default: <package>/dist). Output is deterministic.
@@ -157,7 +157,7 @@ export function buildOutputs(src) {
   // Comments written next to a generated custom property (tokens.css only).
   const NOTE = { 'radius-pill': 'tags and chips only; everything else is square' };
 
-  // tokens.resolved.json: the resolved object (Carbon maps, REIKA values, palette), for tests and tools.
+  // tokens.json: the resolved object (Carbon maps, REIKA values, palette), unchanged shape for existing consumers.
   const resolvedText = `${JSON.stringify(resolved, null, 2)}\n`;
   // _breakpoints.scss: Sass cannot read custom properties in @media, so the same px values as $rk-bp-*.
   for (const k of Object.keys(src.reika).filter((n) => n.startsWith('bp-'))) {
@@ -241,7 +241,7 @@ export function buildOutputs(src) {
     '',
   ].join('\n');
 
-  // tokens.json: email-safe literals for light and dark (every --rk-* and the listed --cds-* names, resolved),
+  // tokens.literal.json: email-safe literals for light and dark (every --rk-* and the listed --cds-* names, resolved),
   // plus the email section (status tints and button specs). No var(), no color-mix.
   const parseDecls = (lines) => Object.fromEntries(lines.map((l) => {
     const m = /^--([a-z0-9-]+): (.*?);(?: \/\*.*\*\/)?$/.exec(l);
@@ -291,11 +291,11 @@ export function buildOutputs(src) {
   };
   const emailExport = { light: emailTokens(lightMap), dark: emailTokens(darkMap), email };
   const emailText = `${JSON.stringify(emailExport, null, 2)}\n`;
-  if (/var\(|color-mix/.test(emailText)) throw new Error('build: tokens.json must hold literals only');
+  if (/var\(|color-mix/.test(emailText)) throw new Error('build: tokens.literal.json must hold literals only');
 
   return {
-    'tokens.json': emailText,
-    'tokens.resolved.json': resolvedText,
+    'tokens.json': resolvedText,
+    'tokens.literal.json': emailText,
     '_tokens.scss': scssText,
     '_breakpoints.scss': bpText,
     'tokens.css': cssText,

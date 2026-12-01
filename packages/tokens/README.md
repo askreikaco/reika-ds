@@ -20,8 +20,8 @@ Colours come from Carbon by key. REIKA adds only gaps.
 - `scripts/build.mjs`: generates `dist/` (`node scripts/build.mjs [outDir]`).
 - `scripts/extract-app-values.mjs`: reads the REIKA values from a reika-app checkout into `test/fixtures/app-values.json` (`node scripts/extract-app-values.mjs <reika-app path>`).
 - `dist/` (not committed):
-  - `tokens.json`: email-safe export. `light` and `dark` map every `--rk-*` and the listed `--cds-*` names (text, layer, border, support, link-primary, background, focus, button) to resolved literals (no `var()`, no `color-mix`). `email` holds status tints and button specs (light only).
-  - `tokens.resolved.json`: resolved tokens. `carbon.themes.light|dark.tokens` maps each Carbon token (kebab name) to its value.
+  - `tokens.literal.json`: email-safe export. `light` and `dark` map every `--rk-*` and the listed `--cds-*` names (text, layer, border, support, link-primary, background, focus, button) to resolved literals (no `var()`, no `color-mix`). `email` holds status tints and button specs (light only).
+  - `tokens.json`: resolved tokens (unchanged shape). `carbon.themes.light|dark.tokens` maps each Carbon token (kebab name) to its value.
   - `_tokens.scss`: `$` variables for the REIKA values, `$z-layers` map, `z($layer)` function, chart palette lists.
   - `_breakpoints.scss`: `$rk-bp-*` (px) for `@media`, which cannot read custom properties. `--rk-bp-*` in tokens.css carry the same values for JS.
   - `frappe-bridge.css`: Frappe desk variables (`--text-color`, `--primary`, ...) mapped to REIKA tokens; source in `src/frappe-bridge.css`.
