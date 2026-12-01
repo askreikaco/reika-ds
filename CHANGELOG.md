@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2: packaging — ESM import extensions, React 19 peer range
+
+- Fix: packaging: `@reika-ds/data` dist imports carry `.js` extensions (Node and browser ESM no longer fail with ERR_MODULE_NOT_FOUND).
+- Fix: `@reika-ds/tokens` `main` is `dist/tokens.js` (ESM); it was `tokens.json`, which Node cannot import without an import attribute.
+- Fix: `@reika-ds/react` peers `react` and `react-dom` accept `>=18.3.1 <20` (React 19).
+- New: `scripts/packaging.test.mjs` packs every package, installs the tarballs with plain npm next to react@19, and imports them.
+
 ## 0.5.1
 
 - New: `useSilentUpdate` (`@reika-ds/react`): a waiting service worker activates and the page reloads only at a safe moment (route change, 5 min hidden, 60 s idle), never while `markBusy` keys are set or `canReload` says no. `UpdateToast` is deprecated (kept).

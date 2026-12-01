@@ -1,5 +1,5 @@
-import { colStore, META, reqP, txDone } from './idb';
-import type { BudgetOptions, UsageReport } from './types';
+import { colStore, META, reqP, txDone } from './idb.js';
+import type { BudgetOptions, UsageReport } from './types.js';
 
 const MB = 1024 * 1024;
 /** Eviction stops once usage is at or under this share of the limit. */

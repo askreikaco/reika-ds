@@ -10,10 +10,10 @@ import {
   writeRecord,
   type ScannedRow,
   type Totals,
-} from './budget';
-import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto';
-import { deviceState } from './device';
-import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb';
+} from './budget.js';
+import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto.js';
+import { deviceState } from './device.js';
+import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb.js';
 import type {
   ApplyResult,
   CreateStoreOptions,
@@ -26,7 +26,7 @@ import type {
   SignOutResult,
   Store,
   UsageReport,
-} from './types';
+} from './types.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RESERVED = new Set([OUTBOX, META]);

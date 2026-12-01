@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createStore, getDeviceLimitMB, requestPersist, setDeviceLimitMB } from '../src/index';
-import type { OverBudgetEvent, Store } from '../src/index';
+import { createStore, getDeviceLimitMB, requestPersist, setDeviceLimitMB } from '../src/index.js';
+import type { OverBudgetEvent, Store } from '../src/index.js';
 
 const BIG = 'x'.repeat(1000);
 const MB = 1024 * 1024;

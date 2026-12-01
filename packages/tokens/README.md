@@ -23,6 +23,7 @@ Colours come from Carbon by key. REIKA adds only gaps.
   - `tokens.json`: resolved tokens. `carbon.themes.light|dark.tokens` maps each Carbon token (kebab name) to its value.
   - `_tokens.scss`: `$` variables for the REIKA values, `$z-layers` map, `z($layer)` function, chart palette lists.
   - `tokens.css`: `:root` (g10 `--cds-*`, `--rk-*`, light chart), `[data-theme="dark"]` and `@media (prefers-color-scheme: dark) :root:not([data-theme="light"])` (g100 `--cds-*`, dark chart).
+  - `tokens.js`: ESM export of the resolved object (package `main`; `import tokens from '@reika-ds/tokens'`).
   - `tokens.ts`: typed export of the resolved object.
 - `test/`: parity with the app fixture, Carbon sample match, type scale and motion equal to Carbon, tile contrast in both themes, deterministic build, no hex outside the chart palette.
 
