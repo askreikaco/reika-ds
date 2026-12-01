@@ -13,8 +13,8 @@ const bundle = dist('reika-ds.css');
 // offline and update banners added about 11 KB of component CSS. Later growth needs a new baseline in the same PR.
 // Re-baselined for 0.5.1: caution tone, HelperText, the phone Toolbar rows, StatGrid edges and the nav icon tokens (about 2.4 KB).
 // Re-baselined for the data display kit (DataTable, ListRow, Avatar, Badge, Skeleton, Meter and segments, Stat KPI and
-// MoneyStat, CardGrid, Tag kinds): about 13.8 KB of component CSS. Later growth needs a new baseline in the same PR.
-const BUNDLE_BYTES_BEFORE = 135583;
+// MoneyStat, CardGrid, Tag kinds): about 13.8 KB of component CSS (re-baselined again after the 1.0 tokens merge, to 140977 bytes). Later growth needs a new baseline in the same PR.
+const BUNDLE_BYTES_BEFORE = 140977;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {

@@ -2,6 +2,19 @@
 
 ## Unreleased (1.0.0)
 
+- New: DataTable props: `caption`, `loading`, `error` (+ `onRetry`), `rowHref`, `rowActions`, `rowMenu` (overflow), `onToggle` (toggle column), `columnVisibility` (picker), `stickyHeader`, `phoneCards` (label: value card mode below md), `pagination.pageBase` (0 or 1).
+- New: ListRow props: `tile`, `selectable`/`selected`/`onSelectChange`, `titleHref`, `menu`, `action`, `details` (disclosure), `variant` dense/danger/ghost; `ListRowGroupHeader` (aria-expanded).
+- New: StatusTag kinds `ok`, `err`, `grey` (aliases of good, bad, neutral); `person` chip with Avatar.
+- New: `Avatar` (circle or crest), `Badge` (count bubble, max+), `Skeleton`, `InlineLoading` (aria-live).
+- New: `Progress` kinds `meter` (width from --rds-meter-value) and `segments` (yes/pending/no with legend).
+- New: `Stat` `variant="kpi"`, `MoneyStat` (VND, source, as-of), `StatGroup` (three figures, never summed), `CardGrid`.
+- New: `CodeSnippet` (copy), `LogView`, `Sparkline`, `BarChart`, `LineChart`, `DonutChart` (plain SVG, --rk-chart-1..5, table fallback).
+- New (web): `dataTable`, `itemGroup`, `avatar`, `badge`, `skeleton`, `inlineLoading`, `meter`, `segmentBar`, `stat`, `moneyStat`, `statGrid`, `statGroup`, `cardGrid`, `clickableCard`, `codeSnippet`, `logView`, `sparkline`, `barChart`, `lineChart`, `donutChart`; `tag` kinds, `person`, `remove`; `listItem` `select`, `disclosure`, `leadingTile`; `timelineItem` `dot` and `redacted`; `section` `untitled`.
+- New (web): `web-container.css` (container-query breakpoints for the DataTable phone cards, stat and card grids). Deviation from the no-width-media rule in `web.css`, kept out of it on purpose; for review.
+- Baseline: `reika-ds.css` size re-baselined (components grew about 13.8 KB across the kit).
+
+## Unreleased (1.0.0)
+
 - New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
 - New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
 - New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.

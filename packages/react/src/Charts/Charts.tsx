@@ -42,7 +42,7 @@ function FallbackTable({ head, rows, labels }: { head: string[]; rows: ReactNode
           {rows.map((cells, i) => (
             <tr key={i}>
               {cells.map((c, j) => (
-                <td key={j} className={j > 0 ? 'rk-tabular' : undefined}>{c}</td>
+                <td key={j} className={j > 0 ? "rds-chart__num" : undefined}>{c}</td>
               ))}
             </tr>
           ))}
