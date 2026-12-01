@@ -17,9 +17,9 @@ describe('icons are Carbon shapes', () => {
     expect([...iconNames].sort()).toEqual(Object.keys(carbon).sort());
   });
 
-  it('the set has 28 Carbon icons (11 original + 17 added in 0.2.1)', () => {
-    expect(Object.keys(carbon)).toHaveLength(28);
-    expect(iconNames).toHaveLength(28);
+  it('the set has 32 Carbon icons (11 original + 17 added in 0.2.1 + 4 form icons)', () => {
+    expect(Object.keys(carbon)).toHaveLength(32);
+    expect(iconNames).toHaveLength(32);
   });
 
   for (const name of Object.keys(carbon)) {

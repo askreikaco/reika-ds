@@ -15,6 +15,8 @@ describe('build', () => {
       'confirm.js',
       'display-demo.html',
       'fonts',
+      'forms-controller.js',
+      'forms.js',
       'html.js',
       'index.js',
       'menu-controller.js',
@@ -23,6 +25,7 @@ describe('build', () => {
       'tokens.css',
       'web-components.html',
       'web-container.css',
+      'web-forms.html',
       'web.css',
     ]);
     for (const n of names) {

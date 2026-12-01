@@ -5,6 +5,7 @@ import { ChartCardPage } from './pages/ChartCardPage';
 import { ChoiceControlPage } from './pages/ChoiceControlPage';
 import { DataTablePage } from './pages/DataTablePage';
 import { FieldPage } from './pages/FieldPage';
+import { FormsPage } from './pages/FormsPage';
 import { LabelValuePage } from './pages/LabelValuePage';
 import { NumCellPage } from './pages/NumCellPage';
 import { ProgressPage } from './pages/ProgressPage';
@@ -42,6 +43,7 @@ export const routes: Route[] = [
   { slug: 'data-table', title: 'DataTable', Page: DataTablePage },
   { slug: 'choice-control', title: 'ChoiceControl', Page: ChoiceControlPage },
   { slug: 'field', title: 'Field', Page: FieldPage },
+  { slug: 'forms', title: 'Forms kit', Page: FormsPage },
   { slug: 'label-value', title: 'LabelValue', Page: LabelValuePage },
   { slug: 'settings-group', title: 'SettingsGroup', Page: SettingsGroupPage },
   { slug: 'tip', title: 'Tip', Page: TipPage },

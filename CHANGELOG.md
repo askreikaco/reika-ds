@@ -13,8 +13,15 @@
 - New (web): `web-container.css` (container-query breakpoints for the DataTable phone cards, stat and card grids). Deviation from the no-width-media rule in `web.css`, kept out of it on purpose; for review.
 - Baseline: `reika-ds.css` size re-baselined (components grew about 13.8 KB across the kit).
 
-## Unreleased (1.0.0)
-
+- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
+- New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
+- New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.
+- New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
+- New: `Field` `layout="inline"` and a required mark; error text has an icon.
+- Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).
+- New: plain-HTML forms in `@reika-ds/web`: `field`, `input`, `textarea`, `select`, `searchInput`, `passwordInput`, `otpInput`, `numberInput`, `dateInput`, `checkbox`, `radio`, `radioGroup`, `toggle`, `segmented`, `combobox`, `fileUpload`, `copyField`, `formSection`, `formActions`, `fieldGrid`; `enhanceForms(root)` adds the JS behaviour. Forms submit without JS.
+- Styles: `_form-input.scss` mixins; bundle size guard re-baselined (about 37 KB of new component CSS).
+- Fix: `Field` `layout="inline"` is side by side from md, stacked on phone.
 - New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
 - New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
 - New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.
