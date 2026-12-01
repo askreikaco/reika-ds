@@ -1,0 +1,137 @@
+// Toggle (switch) for plain HTML: label.rds-toggle around a checkbox with role=switch. The row is 48px tall and the
+// whole row is the target. The React Toggle is Carbon's root with the same class; the :is(label) selector keeps this
+// rule to the label form.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-toggle:is(label) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: sp.$spacing-04;
+  box-sizing: border-box;
+  min-block-size: tk.$touch-target;
+  cursor: pointer;
+  color: var(--cds-text-primary);
+  @include type.type-style('body-compact-01');
+
+  .rds-toggle__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rds-toggle__input {
+    position: absolute;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rds-toggle__track {
+    position: relative;
+    flex-shrink: 0;
+    inline-size: 3rem;
+    block-size: 1.5rem;
+    background: var(--cds-border-strong-01);
+    transition: background-color var(--cds-duration-fast-02, 110ms) ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 0.25rem;
+      inset-inline-start: 0.25rem;
+      inline-size: 1rem;
+      block-size: 1rem;
+      background: var(--cds-background);
+      transition: transform var(--cds-duration-fast-02, 110ms) ease;
+    }
+  }
+
+  .rds-toggle__input:checked ~ .rds-toggle__track {
+    background: var(--cds-interactive);
+
+    &::after {
+      transform: translateX(1.5rem);
+    }
+  }
+
+  .rds-toggle__state {
+    flex-shrink: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &:has(.rds-toggle__input:focus-visible) .rds-toggle__track {
+    outline: 0.125rem solid var(--cds-focus);
+    outline-offset: 0.125rem;
+  }
+
+  &:has(.rds-toggle__input:disabled) {
+    cursor: not-allowed;
+    color: var(--cds-text-disabled);
+  }
+}
+
+.rds-toggle__helper {
+  margin: 0;
+  color: var(--cds-text-helper);
+  @include type.type-style('helper-text-01');
+}
+
+// Plain-HTML search field: input row with an icon and a 48px clear button.
+.rds-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__row {
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    background: var(--cds-field-01);
+    border-block-end: 0.0625rem solid var(--cds-border-strong-01);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    align-self: center;
+    margin-inline-start: sp.$spacing-04;
+    fill: var(--cds-icon-secondary);
+  }
+
+  &__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline: sp.$spacing-03;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    @include fi.focus-ring;
+  }
+
+  &__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-block-size: tk.$touch-target;
+    min-inline-size: tk.$touch-min;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cds-icon-primary);
+    cursor: pointer;
+    @include fi.focus-ring;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}

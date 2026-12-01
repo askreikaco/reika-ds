@@ -1,0 +1,66 @@
+// SegmentedControl: 2 to 5 options in one row, role=radiogroup. Each option is at least 44px tall; the selected one is
+// filled with the interactive colour.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border: 0.0625rem solid var(--cds-border-strong-01);
+
+  &__option {
+    flex: 1 1 0;
+    min-block-size: tk.$touch-min;
+    min-inline-size: tk.$touch-min;
+    margin: 0;
+    padding-inline: sp.$spacing-03;
+    border: 0;
+    border-radius: 0;
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    @include type.type-style('label-01');
+
+    & + & {
+      border-inline-start: 0.0625rem solid var(--cds-border-strong-01);
+    }
+
+    &[aria-checked='true'],
+    &:has(input:checked) {
+      background: var(--cds-interactive);
+      color: var(--cds-text-on-color);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--cds-text-disabled);
+    }
+
+    @include fi.focus-ring;
+  }
+
+  // Plain-HTML radios: visually hidden, the label is the button (keyboard arrows still move between them).
+  &__input {
+    position: absolute;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__option {
+    position: relative;
+    display: inline-flex;
+  }
+}
