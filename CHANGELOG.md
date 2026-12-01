@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (1.0.0): shell, feedback and overlays (part 1)
+
+- New: `Button` (`@reika-ds/react`) and `button()` (`@reika-ds/web`) share one markup and styles (`_button.scss`; web.css mirrors them). Kinds: primary, secondary, tertiary, ghost, danger (red text), danger-ghost (red outline), danger-solid (red fill). Sizes sm 32px, md 44px, lg 48px. Options: `wide`, `iconOnly` with `count`, `icon` (trailing), `loading` (spinner, aria-busy), `brand` (signed-out pages), `idp` (48px identity-provider button with a logo slot).
+- Breaking: `@reika-ds/react` `Button` is the new implementation (it was a Carbon passthrough). Carbon `kind` values map as: `danger` is now red text, `danger-solid` is the red fill. Web: `variant: 'danger'` still works and renders danger-solid; the class `rds-btn--danger` now means red text, so use `rds-btn--danger-solid` for the fill.
+- New: `InlineNotification` (`@reika-ds/react`): `text`, `action`, `wide` (no 46rem cap); role status for info and success, alert for warning and error. Web: `notice()`.
+- New: toast queue. `ToastProvider` and `useToast()` (`@reika-ds/react`); `toast()` returns `{ id, dismiss }` (`@reika-ds/web`). At most 3 visible, default timeout 6 s, hover or focus pauses, action (for example Undo), aria-live polite region.
+- Deprecated: `UpdateToast`. Use `useToast()`.
+- New: `Tabs` (`@reika-ds/react`, roving focus, Left/Right/Home/End) and `tabs()` plus `tabsController()` (`@reika-ds/web`).
+- New: `Stepper` (`@reika-ds/react`) and `stepper()` (`@reika-ds/web`): state in words (Done, Current step, Not started, Needs attention), aria-current on the current step.
+- New: `Sheet` contract (`@reika-ds/react`): `primary.onSubmit` (return false or throw to keep open; a thrown message shows in the error slot), `error` slot, `footer` slot, `halves` footer, `size="sm"`, `placement="panel"` (full screen on phone, right-side panel from 42rem), body scrolls with the footer pinned, focus returns to the opener.
+- Fix: the body of a `Sheet` now scrolls while the footer stays pinned.
+
 ## 0.5.2: packaging — ESM import extensions, React 19 peer range
 
 - Fix: packaging: `@reika-ds/data` dist imports carry `.js` extensions (Node and browser ESM no longer fail with ERR_MODULE_NOT_FOUND).

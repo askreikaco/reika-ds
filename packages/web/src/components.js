@@ -227,7 +227,7 @@ export function confirm(o) {
     ? `<div class="rds-confirm__field"><label class="rds-confirm__label" for="${esc(reasonId)}">${esc(o.reason.label || 'Reason')}</label><textarea${attrs({ class: 'rds-confirm__textarea rds-field__input', id: reasonId, rows: 3, maxlength: o.reason.max ?? 500, 'data-rds-reason': true })}></textarea></div>`
     : '';
   const body = `<p class="rds-sheet-d__text">${content(o.message)}</p>${note}${typeField}${reasonField}<p class="rds-confirm__error" role="alert" hidden></p>`;
-  const ok = `<button${attrs({ type: 'button', class: cx('rds-btn', o.danger ? 'rds-btn--danger' : 'rds-btn--primary'), 'data-rds-confirm': true, 'data-danger': o.danger ? true : undefined, disabled: gated ? true : undefined })}>${esc(o.confirmLabel || 'OK')}</button>`;
+  const ok = `<button${attrs({ type: 'button', class: cx('rds-btn', o.danger ? 'rds-btn--danger-solid' : 'rds-btn--primary'), 'data-rds-confirm': true, 'data-danger': o.danger ? true : undefined, disabled: gated ? true : undefined })}>${esc(o.confirmLabel || 'OK')}</button>`;
   const cancel = `<button${attrs({ type: 'button', class: 'rds-btn rds-btn--ghost', 'data-rds-close': true })}>${esc(o.cancelLabel || 'Cancel')}</button>`;
   const dialogAttrs = { role, 'data-initial-focus': o.initialFocus };
   return sheet({ id: o.id, title: o.title, closeLabel: o.cancelLabel, body: raw(body), actions: raw(cancel + ok), attrs: dialogAttrs });
@@ -283,9 +283,65 @@ export function emptyState(o) {
   return `<div class="rds-empty rds-empty--${variant}" role="status"><p class="rds-empty__title">${esc(o.title)}</p>${has(o.text) ? `<p class="rds-empty__text">${esc(o.text)}</p>` : ''}${has(o.action) ? `<div class="rds-empty__action">${content(o.action)}</div>` : ''}</div>`;
 }
 
-/** Text button (for sheets, empty states). Variants: primary | ghost | danger | outline. */
+// ---------------------------------------------------------------------------------------------------------------
+// button: one button for every web app; markup and classes match <Button> in @reika-ds/react (styles: _button.scss,
+// mirrored in web.css). kind: primary | secondary | tertiary | ghost | danger | danger-ghost | danger-solid.
+// Legacy variant names still work: primary, ghost, danger (solid), outline (tertiary).
+// ---------------------------------------------------------------------------------------------------------------
+const KINDS = ['primary', 'secondary', 'tertiary', 'ghost', 'danger', 'danger-ghost', 'danger-solid'];
+const LEGACY_KIND = { primary: 'primary', ghost: 'ghost', danger: 'danger-solid', outline: 'tertiary' };
+const SIZES = ['sm', 'md', 'lg'];
+
+/**
+ * @param {string|object} label  visible label (escaped); for iconOnly pass the accessible name here
+ * @param {{ kind?: string, variant?: string, size?: 'sm'|'md'|'lg', wide?: boolean, iconOnly?: boolean, icon?: string,
+ *   count?: number, loading?: boolean, brand?: boolean, idp?: boolean, logo?: any, href?: string, type?: string,
+ *   attrs?: object }} [o]
+ *   icon: an icon name from iconNames (trailing; replaced by a spinner while loading).
+ *   logo: raw() markup for an idp button (20px slot). loading: sets aria-busy="true" and blocks clicks via the class.
+ */
 export function button(label, o = {}) {
-  const v = ['primary', 'ghost', 'danger', 'outline'].includes(o.variant) ? o.variant : 'primary';
-  if (o.href) return `<a${attrs({ class: cx('rds-btn', `rds-btn--${v}`), href: safeHref(o.href), ...(o.attrs || {}) })}>${esc(label)}</a>`;
-  return `<button${attrs({ type: o.type || 'button', class: cx('rds-btn', `rds-btn--${v}`), ...(o.attrs || {}) })}>${esc(label)}</button>`;
+  const kind = KINDS.includes(o.kind) ? o.kind : LEGACY_KIND[o.variant] || 'primary';
+  const size = SIZES.includes(o.size) ? o.size : 'md';
+  const cls = cx('rds-btn', `rds-btn--${kind}`, `rds-btn--${size}`, {
+    'rds-btn--wide': o.wide && !o.idp,
+    'rds-btn--icon': o.iconOnly,
+    'rds-btn--brand': o.brand,
+    'rds-btn--idp': o.idp,
+  });
+  const spinner = '<span class="rds-btn__spinner" aria-hidden="true"></span>';
+  const trailing = o.loading ? spinner : o.icon ? `<span class="rds-btn__icon" aria-hidden="true">${icon(o.icon)}</span>` : '';
+  const body = o.iconOnly
+    ? (o.loading ? spinner : o.icon ? icon(o.icon) : '')
+    : `${o.idp ? `<span class="rds-btn__logo" aria-hidden="true">${content(o.logo)}</span>` : ''}<span class="rds-btn__label">${content(label)}</span>${trailing}`;
+  const count = o.iconOnly && Number(o.count) > 0 ? `<span class="rds-btn__count">${esc(o.count)}</span>` : '';
+  const common = {
+    class: cls,
+    'aria-label': o.iconOnly ? (typeof label === 'string' ? label : undefined) : undefined,
+    title: o.iconOnly && typeof label === 'string' ? label : undefined,
+    'aria-busy': o.loading ? 'true' : undefined,
+    ...(o.attrs || {}),
+  };
+  if (o.href) return `<a${attrs({ ...common, href: safeHref(o.href) })}>${body}${count}</a>`;
+  return `<button${attrs({ ...common, type: o.type || 'button' })}>${body}${count}</button>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// notice: inline notification. kind info|success (role status) or warning|error (role alert). Optional action
+// (label + attrs for the page script, e.g. data-rds-action) and close button (data-rds-notice-close: the page hides it).
+// wide: full-width, no 46rem cap. Icon shape and colour carry the kind; the title says it in words.
+// ---------------------------------------------------------------------------------------------------------------
+/**
+ * @param {{ kind?: 'info'|'success'|'warning'|'error', title: string, text?: any, wide?: boolean,
+ *   action?: { label: string, attrs?: object }, closeLabel?: string, attrs?: object }} o
+ */
+export function notice(o) {
+  const kind = ['info', 'success', 'warning', 'error'].includes(o.kind) ? o.kind : 'info';
+  const role = kind === 'warning' || kind === 'error' ? 'alert' : 'status';
+  const cls = cx('rds-notice', `rds-notice--${kind}`, { 'rds-notice--wide': o.wide });
+  const close = o.closeLabel
+    ? `<button${attrs({ type: 'button', class: 'rds-notice__close', 'aria-label': o.closeLabel, title: o.closeLabel, 'data-rds-notice-close': true })}><span aria-hidden="true">×</span></button>`
+    : '';
+  const action = o.action ? `<button${attrs({ type: 'button', class: 'rds-notice__action', ...(o.action.attrs || {}) })}>${esc(o.action.label)}</button>` : '';
+  return `<div${attrs({ class: cls, role, ...(o.attrs || {}) })}><div class="rds-notice__body"><p class="rds-notice__title">${esc(o.title)}</p>${has(o.text) ? `<p class="rds-notice__text">${content(o.text)}</p>` : ''}${action}</div>${close}</div>`;
 }

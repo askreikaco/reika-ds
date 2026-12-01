@@ -1,5 +1,8 @@
 import { Button } from '@carbon/react';
 
+/**
+ * @deprecated Use <ToastProvider> and useToast() (queue, action and timeout). Kept for existing apps in 1.0.
+ */
 export interface UpdateToastProps {
   /** Shows the toast only while true. The caller watches for a new version. */
   open: boolean;

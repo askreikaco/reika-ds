@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
+import { Button } from '../Button/Button.js';
 import {
   Accordion,
   AccordionItem,
-  Button,
   Column,
   FormLabel,
   Grid,
@@ -23,14 +23,14 @@ import {
 
 describe('Carbon wrappers', () => {
   it.each([
-    ['Button', <Button key="b">Save</Button>, 'rds-button'],
+    ['Button', <Button key="b">Save</Button>, 'rds-btn'],
     ['Grid', <Grid key="g"><Column>a</Column></Grid>, 'rds-grid'],
     ['Column', <Grid key="g2"><Column>a</Column></Grid>, 'rds-column'],
     ['Search', <Search key="s" labelText="Find" />, 'rds-search'],
     ['FormLabel', <FormLabel key="f">Name</FormLabel>, 'rds-form-label'],
     ['Stack', <Stack key="st" gap={3}>x</Stack>, 'rds-stack'],
     ['Tag', <Tag key="t">Draft</Tag>, 'rds-tag'],
-    ['InlineNotification', <InlineNotification key="n" title="Saved" subtitle="Done" />, 'rds-inline-notification'],
+    ['InlineNotification', <InlineNotification key="n" title="Saved" text="Done" />, 'rds-inline-notification'],
     ['SkeletonText', <SkeletonText key="k" />, 'rds-skeleton-text'],
     ['TextInput', <TextInput key="ti" id="ti" labelText="Name" />, 'rds-text-input'],
     ['Select', <Select key="se" id="se" labelText="Pick"><SelectItem value="a" text="A" /></Select>, 'rds-select'],
@@ -49,7 +49,7 @@ describe('Carbon wrappers', () => {
   it('keeps caller classes next to the rds- class', () => {
     const { container } = render(<Button className="mine" kind="primary">Go</Button>);
     const btn = container.querySelector('button');
-    expect(btn?.className).toContain('rds-button');
+    expect(btn?.className).toContain('rds-btn');
     expect(btn?.className).toContain('mine');
   });
 

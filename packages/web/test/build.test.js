@@ -19,6 +19,8 @@ describe('build', () => {
       'menu-controller.js',
       'rds-shell.js',
       'reika-ds.min.css',
+      'tabs.js',
+      'toast.js',
       'tokens.css',
       'web-components.html',
       'web.css',

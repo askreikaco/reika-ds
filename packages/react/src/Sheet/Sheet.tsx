@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, ComposedModal, ModalHeader } from '@carbon/react';
 import { useIsPhone } from '../internal/useIsPhone.js';
 
@@ -11,6 +11,11 @@ export interface SheetPrimaryAction extends SheetAction {
   /** Destructive action: danger button. */
   danger?: boolean;
   disabled?: boolean;
+  /**
+   * Submit handler. Return false, or throw (or reject), to keep the sheet open: a thrown error's message shows in the
+   * error slot. Return nothing (or true) to close the sheet through onClose. Pending: the button is disabled.
+   */
+  onSubmit?: () => boolean | void | Promise<boolean | void>;
 }
 
 export interface SheetConfirmValue {
@@ -21,9 +26,11 @@ export interface SheetConfirmValue {
 export interface SheetLabels {
   /** Accessible name of the close button in the header. */
   close?: string;
+  /** Shown when onSubmit throws and the error has no message. */
+  genericError?: string;
 }
 
-const DEFAULT_LABELS: Required<SheetLabels> = { close: 'Close' };
+const DEFAULT_LABELS: Required<SheetLabels> = { close: 'Close', genericError: 'Something went wrong. Try again.' };
 
 export interface SheetProps {
   open: boolean;
@@ -32,23 +39,82 @@ export interface SheetProps {
   children?: ReactNode;
   primary?: SheetPrimaryAction;
   secondary?: SheetAction;
+  /** Footer content in place of the primary and secondary buttons (a custom action slot). */
+  footer?: ReactNode;
+  /** Two equal-width buttons (secondary left, primary right), each taking half the footer. */
+  halves?: boolean;
+  /** Error slot shown above the footer (controlled). Errors thrown by onSubmit show here too. */
+  error?: ReactNode;
   /**
-   * modal: centred dialog. bottom: slides up from the bottom edge with a grab handle.
-   * auto (default): bottom on phone, modal on md and up.
+   * modal: centred dialog. bottom: slides up from the bottom edge with a grab handle. panel: right-side panel from
+   * 42rem up, full screen below. auto (default): bottom on phone, modal on md and up.
    */
-  placement?: 'modal' | 'bottom' | 'auto';
+  placement?: 'modal' | 'bottom' | 'panel' | 'auto';
+  /** sm: a narrow dialog for a passive switcher (a short list of choices). md: default width. */
+  size?: 'sm' | 'md';
   /** Summary of the values the user is about to confirm, shown above the children. */
   confirm?: { values: SheetConfirmValue[] };
   labels?: SheetLabels;
 }
 
-// One dialog for forms, confirmations and filter panels. Built on Carbon ComposedModal, which gives the focus trap,
-// Escape to close and the scrim. The bottom placement and its footer are this component's own styles.
-export function Sheet({ open, onClose, title, children, primary, secondary, placement = 'auto', confirm, labels }: SheetProps) {
+// One dialog for forms, confirmations and filter panels. Built on Carbon ComposedModal, which gives the scrim, Escape
+// to close and the focus trap. Focus returns to the element that opened the sheet. The body scrolls; the footer
+// stays pinned. The bottom and panel placements, and the footer layouts, are this component's own styles.
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  primary,
+  secondary,
+  footer,
+  halves = false,
+  error,
+  placement = 'auto',
+  size = 'md',
+  confirm,
+  labels,
+}: SheetProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const phone = useIsPhone();
-  const resolved: 'modal' | 'bottom' = placement === 'auto' ? (phone ? 'bottom' : 'modal') : placement;
+  const resolved: 'modal' | 'bottom' | 'panel' = placement === 'auto' ? (phone ? 'bottom' : 'modal') : placement;
   const bottom = resolved === 'bottom';
+  const [pending, setPending] = useState(false);
+  const [thrown, setThrown] = useState<string | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+
+  // Focus return: remember the element that had focus when the sheet opened, and give it back on close.
+  useEffect(() => {
+    if (open) {
+      opener.current = document.activeElement as HTMLElement | null;
+      return () => {
+        opener.current?.focus?.();
+      };
+    }
+    return undefined;
+  }, [open]);
+
+  const submit = async () => {
+    if (!primary) return;
+    if (!primary.onSubmit) {
+      primary.onClick();
+      return;
+    }
+    setThrown(null);
+    setPending(true);
+    try {
+      const result = await primary.onSubmit();
+      if (result === false) return;
+      onClose();
+    } catch (err) {
+      setThrown(err instanceof Error && err.message ? err.message : L.genericError);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const shownError = error ?? thrown;
+  const hasFooter = Boolean(footer || primary || secondary);
 
   return (
     <ComposedModal
@@ -56,8 +122,8 @@ export function Sheet({ open, onClose, title, children, primary, secondary, plac
       onClose={() => {
         onClose();
       }}
-      size={bottom ? undefined : 'sm'}
-      className={`rds-sheet rds-sheet--${resolved}`}
+      size={bottom || resolved === 'panel' ? undefined : size === 'sm' ? 'xs' : 'sm'}
+      className={`rds-sheet rds-sheet--${resolved}${size === 'sm' ? ' rds-sheet--sm' : ''}`}
       containerClassName="rds-sheet__container"
     >
       <ModalHeader title={title} iconDescription={L.close} />
@@ -75,22 +141,33 @@ export function Sheet({ open, onClose, title, children, primary, secondary, plac
         ) : null}
         {children}
       </div>
-      {primary || secondary ? (
-        <div className="rds-sheet__footer">
-          {secondary ? (
-            <Button kind="secondary" onClick={secondary.onClick}>
-              {secondary.label}
-            </Button>
-          ) : null}
-          {primary ? (
-            <Button
-              kind={primary.danger ? 'danger' : 'primary'}
-              onClick={primary.onClick}
-              disabled={primary.disabled}
-            >
-              {primary.label}
-            </Button>
-          ) : null}
+      {shownError ? (
+        <div className="rds-sheet__error" role="alert">
+          {shownError}
+        </div>
+      ) : null}
+      {hasFooter ? (
+        <div className={`rds-sheet__footer${halves ? ' rds-sheet__footer--halves' : ''}`}>
+          {footer ? (
+            footer
+          ) : (
+            <>
+              {secondary ? (
+                <Button kind="secondary" onClick={secondary.onClick}>
+                  {secondary.label}
+                </Button>
+              ) : null}
+              {primary ? (
+                <Button
+                  kind={primary.danger ? 'danger' : 'primary'}
+                  onClick={submit}
+                  disabled={primary.disabled || pending}
+                >
+                  {primary.label}
+                </Button>
+              ) : null}
+            </>
+          )}
         </div>
       ) : null}
     </ComposedModal>
