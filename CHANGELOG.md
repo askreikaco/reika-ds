@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.0.2 — 2026-12-02
+
+Patch: fix-only. No API changes. All packages ship at 1.0.2.
+
+- Fix (HUB): status pills in the shell header-end slot are centred in the 48px header (were top-aligned at 390 and 1440). The base tag rule (`.rds-tag`, web.css) and the styles base rules (`.rds-status-tag`, `.rds-badge-anchor`) no longer set `align-self`, which beat the header's centring rule. They use `inline-size: fit-content` instead, so a tag does not stretch in a column flex parent.
+- Fix (GIAPHA, phone): the toast region sits above the phone bottom tab bar and the home-indicator safe area, in web `toast()` and React `ToastProvider` (same `.rds-toast-region` rules). The offset rule is in the full bundle only (`_bottom-bar.scss`, it needs `:root`), so `dist/reika-ds.components.css` stays free of `:root`.
+- New (tests): browser checks with `playwright-core` (exact pin) on Chrome, skipped when no Chrome is found (`REIKA_CHROME` sets the path): header-end pill centred within 1px at 390 and 1440, toast above the tab bar at 390, tags keep their width in a column.
+- Changed: the web shell demo's header-end pill is `.rds-tag` (it was a Carbon tag).
+- Fix (HUB, phone): the header no longer overlaps. The phone title is a shrinking middle item (was absolutely centred and could sit under a wide end slot), ellipsised; the header-end slot takes at most half the bar on phone, and its pill labels ellipsise (pill text in its own span; give each pill a `title`). The React AppShell uses the same classes.
+- New (WORKFORCE): `.rds-link--standalone` (web.css and styles) for a link on its own line or row: inline-flex, centred, 44px minimum hit area, no visual change. Plain `.rds-link` is unchanged. There is no link helper in web or React, so no option or prop was added.
+- Fix (WORKFORCE): the listItem select checkbox (web `listItem({ select })`) and the React `ListRow` checkbox take `name`, `value` and `checked` (and `disabled`), so a bulk form posts `name=value` without JS (React: `selectName`, `selectValue`).
+
 ## 1.0.1 — 2026-12-02
 
 Patch: additive and fix-only. No API removals, no breaking changes. All packages ship at 1.0.1.

@@ -129,9 +129,10 @@
 .rds-tag {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
+  /* No align-self here: a base rule would beat a container's (the shell header-end centres its children). A fixed
+     fit-content width stops a tag stretching in a column flex parent; its vertical place comes from the parent. */
   justify-self: start;
-  inline-size: auto;
+  inline-size: fit-content;
   gap: var(--rk-sp-02);
   max-inline-size: 100%;
   padding-inline: var(--rk-sp-03);
@@ -699,6 +700,8 @@ a.rds-tl__box:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cd
 
 /* ---- links and skip link (skipLink()) ---- */
 .rds-link { color: var(--cds-link-primary); text-decoration: underline; text-underline-offset: var(--rk-focus-ring-inner); }
+/* A link on its own line or row: a 44px minimum hit area; no visual change (the text stays as it is). */
+.rds-link--standalone { display: inline-flex; align-items: center; min-block-size: var(--rk-touch-min); }
 @media (hover: hover) {
   .rds-link:hover { color: var(--cds-link-primary-hover); }
 }
@@ -1013,7 +1016,8 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 .rds-thumb-grid__btn:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
 .rds-thumb-grid__img { display: block; inline-size: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
 /* ---- toast (mirrors packages/styles/src/components/_toast.scss) ---- */
-.rds-toast-region { position: fixed; inset-block-end: var(--rk-sp-05); inset-inline: var(--rk-sp-05); z-index: var(--rk-z-toast); display: grid; gap: var(--rk-sp-03); justify-items: end; pointer-events: none; }
+/* Above the phone bottom tab bar: --rk-bottom-nav-h is set on the page while a bar is shown (below 42rem). */
+.rds-toast-region { position: fixed; inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + var(--rk-sp-05)); inset-inline: var(--rk-sp-05); z-index: var(--rk-z-toast); display: grid; gap: var(--rk-sp-03); justify-items: end; pointer-events: none; }
 .rds-toast { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--rk-sp-03); inline-size: min(100%, var(--rk-content-w)); box-sizing: border-box; padding-inline: 0 0; padding-inline-start: var(--rk-sp-05); border-radius: var(--rk-radius-card); background: var(--cds-background-inverse); color: var(--cds-text-inverse); box-shadow: var(--rk-shadow-pop); border-inline-start: calc(2 * var(--rk-focus-ring-outer)) solid var(--cds-border-subtle-01); }
 .rds-toast--success { border-inline-start-color: var(--cds-support-success); }
 .rds-toast--warning { border-inline-start-color: var(--cds-support-warning); }

@@ -55,6 +55,13 @@
     outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
     outline-offset: var(--rk-focus-ring-inner);
   }
+
+  // A link on its own line or row: 44px minimum hit area, no visual change.
+  &--standalone {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--rk-touch-min);
+  }
 }
 
 @media (hover: hover) {

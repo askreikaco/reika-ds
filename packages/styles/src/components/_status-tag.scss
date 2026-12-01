@@ -3,8 +3,9 @@
 
 .rds-status-tag {
   display: inline-flex;
-  inline-size: auto;
-  align-self: flex-start;
+  // No align-self: a base rule would beat a container's (the shell header-end centres its children). fit-content
+  // stops a stretch in a column flex parent without fixing the place in the row.
+  inline-size: fit-content;
   max-inline-size: 100%;
 
   &__icon {

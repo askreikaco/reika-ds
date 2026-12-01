@@ -107,7 +107,7 @@ export function listItem(o) {
   });
   // select: a native checkbox before the row (never inside the link). Checked state is the checkbox's own.
   const check = o.select
-    ? `<input${attrs({ type: 'checkbox', class: 'rds-item__check', id: o.select.id, name: o.select.name, checked: Boolean(o.select.checked), 'aria-label': o.select.label })}>`
+    ? `<input${attrs({ type: 'checkbox', class: 'rds-item__check', id: o.select.id, name: o.select.name, value: o.select.value, checked: Boolean(o.select.checked), disabled: Boolean(o.select.disabled), 'aria-label': o.select.label })}>`
     : '';
 
   if (variant === 'table-row') {

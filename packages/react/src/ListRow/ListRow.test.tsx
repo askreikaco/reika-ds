@@ -136,3 +136,13 @@ describe('ListRow selectable: the checkbox is the selection control', () => {
     expect(container.querySelector('[role="option"]')).toBeNull();
   });
 });
+
+describe('ListRow selectable form fields (1.0.2)', () => {
+  it('the checkbox carries name, value and checked', () => {
+    const { container } = render(inList(<ListRow title="Example row" selectable selected selectName="ids[]" selectValue="42" />));
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(input.name).toBe('ids[]');
+    expect(input.value).toBe('42');
+    expect(input.checked).toBe(true);
+  });
+});

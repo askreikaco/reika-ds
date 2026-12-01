@@ -37,15 +37,16 @@ $_touch: tk.$touch-target;
     fill: currentColor;
   }
 
-  // Phone title in the bar: centred on the bar itself (inset 25% each side), so the slots on either side
-  // never push it off centre. Ellipsised within the middle half.
+  // Phone title in the bar: the middle column of a start | title | end row (flex: the title takes the space the
+  // slots leave, and shrinks first). It never overlaps a slot: min-inline-size 0 lets it ellipsise.
   &__title {
     display: none;
 
     @include bp.breakpoint-down(md) {
       display: block;
-      position: absolute;
-      inset-inline: 25%;
+      flex: 1 1 0;
+      min-inline-size: 0;
+      margin-inline: sp.$spacing-03;
       text-align: center;
       overflow: hidden;
       color: var(--cds-text-primary);
@@ -60,14 +61,32 @@ $_touch: tk.$touch-target;
   &__header-end {
     margin-inline-start: auto;
     display: flex;
+    flex: 0 1 auto;
     align-items: center;
     block-size: var(--rk-topbar-h);
     min-block-size: 0;
+    min-inline-size: 0;
     padding-inline-end: sp.$spacing-05;
+
+    // Phone: the end slot takes at most half the bar, so the title always keeps the other half. Its pills
+    // truncate with an ellipsis (each pill needs a title attribute for the full text).
+    @include bp.breakpoint-down(md) {
+      max-inline-size: 50%;
+    }
+
+    // A pill's label in its own span (a flex item) is what ellipsises; a bare text node cannot.
+    > .rds-tag > span {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     > * {
       align-self: center;
       margin-block: 0;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
   }
 
