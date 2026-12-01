@@ -16,7 +16,7 @@ describe('button()', () => {
     expect(b.querySelector('.rds-btn__spinner')).not.toBeNull();
     expect(b.querySelector('svg')).toBeNull(); // loading replaces the icon with the spinner
     d.innerHTML = button('Example cart', { iconOnly: true, icon: 'add', count: 4 });
-    expect(d.querySelector('.rds-btn__count').textContent).toBe('4');
+    expect(d.querySelector('.rds-badge').textContent).toBe('4');
     expect(d.querySelector('button').getAttribute('aria-label')).toBe('Example cart');
   });
 

@@ -1,6 +1,15 @@
+import type { CSSProperties } from 'react';
 import { ProgressBar, ProgressIndicator, ProgressStep } from '@carbon/react';
 
-export type ProgressKind = 'bar' | 'steps';
+export type ProgressKind = 'bar' | 'steps' | 'meter' | 'segments';
+/** segments: yes, pending or no (colour + legend text, never colour alone). */
+export type ProgressSegmentTone = 'yes' | 'pending' | 'no';
+
+export interface ProgressSegment {
+  label: string;
+  value: number;
+  tone: ProgressSegmentTone;
+}
 export type ProgressStepState = 'done' | 'current' | 'pending';
 
 export interface ProgressStepItem {
@@ -37,6 +46,12 @@ export interface ProgressProps {
   helper?: string;
   /** steps only. */
   steps?: ProgressStepItem[];
+  /** meter: show "value of max (percent)" under the bar. */
+  showCount?: boolean;
+  /** segments only: the parts of one whole. Widths are value / sum of values. */
+  segments?: ProgressSegment[];
+  /** segments only: legend under the bar (label, count and percent of each part). Default true. */
+  legend?: boolean;
   /** steps only: stacked top to bottom. */
   vertical?: boolean;
   /** Built-in strings, English by default. */
@@ -59,8 +74,63 @@ function currentIndexOf(steps: ProgressStepItem[]): number {
 }
 
 // One progress bar (Carbon ProgressBar) or one list of steps (Carbon ProgressIndicator with ProgressStep).
-export function Progress({ kind, value, max, label, helper, steps = [], vertical = false, labels }: ProgressProps) {
+/** Percent of value in max, 0 to 100, rounded. Used for the meter width and the count line. */
+export function meterPercent(value: number, max = 100): number {
+  if (!Number.isFinite(value) || !(max > 0)) return 0;
+  return Math.min(100, Math.max(0, Math.round((value / max) * 100)));
+}
+
+/** Segment widths as percentages of the total (sum of values). Zero total gives all zeros. */
+export function segmentPercents(segments: ProgressSegment[]): number[] {
+  const total = segments.reduce((sum, seg) => sum + Math.max(0, seg.value), 0);
+  return segments.map((seg) => (total > 0 ? (Math.max(0, seg.value) / total) * 100 : 0));
+}
+
+
+export function Progress({ kind, value, max, label, helper, showCount = false, segments = [], legend = true, steps = [], vertical = false, labels }: ProgressProps) {
   const strings = { ...DEFAULT_LABELS, ...labels };
+
+  if (kind === 'meter') {
+    const pct = meterPercent(value ?? 0, max ?? 100);
+    return (
+      <div className="rds-progress rds-progress--meter">
+        {label ? <p className="rds-progress__label">{label}</p> : null}
+        <div className="rds-meter" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max ?? 100} aria-valuenow={value ?? 0} style={{ '--rds-meter-value': String(pct) } as CSSProperties}>
+          <span className="rds-meter__fill" aria-hidden="true" />
+        </div>
+        {showCount ? <p className="rds-progress__count">{`${value ?? 0} / ${max ?? 100} (${pct}%)`}</p> : null}
+        {helper ? <p className="rds-progress__helper">{helper}</p> : null}
+      </div>
+    );
+  }
+
+  if (kind === 'segments') {
+    const widths = segmentPercents(segments);
+    return (
+      <div className="rds-progress rds-progress--segments" role="group" aria-label={label}>
+        <div className="rds-segbar" aria-hidden="true">
+          {segments.map((seg, index) => (
+            <span
+              key={`${index}-${seg.label}`}
+              className={`rds-segbar__seg rds-segbar__tone--${seg.tone}`}
+              style={{ '--rds-seg': String(widths[index]) } as CSSProperties}
+            />
+          ))}
+        </div>
+        {legend ? (
+          <ul className="rds-segbar__legend">
+            {segments.map((seg, index) => (
+              <li key={`${index}-${seg.label}`} className="rds-segbar__item">
+                <span className={`rds-segbar__swatch rds-segbar__tone--${seg.tone}`} aria-hidden="true" />
+                <span>{`${seg.label}: ${seg.value} (${Math.round(widths[index])}%)`}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {helper ? <p className="rds-progress__helper">{helper}</p> : null}
+      </div>
+    );
+  }
 
   if (kind === 'bar') {
     return (

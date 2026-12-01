@@ -13,6 +13,7 @@ describe('build', () => {
       'catalog.html',
       'components.js',
       'confirm.js',
+      'display-demo.html',
       'fonts',
       'forms-controller.js',
       'forms.js',
@@ -25,6 +26,7 @@ describe('build', () => {
       'toast.js',
       'tokens.css',
       'web-components.html',
+      'web-container.css',
       'web-forms.html',
       'web.css',
     ]);

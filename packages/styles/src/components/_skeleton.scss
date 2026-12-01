@@ -1,0 +1,33 @@
+// Skeleton: static placeholder lines and blocks while content loads (no motion).
+@use '@carbon/styles/scss/spacing' as sp;
+@use '../tokens' as *;
+
+.rds-skeleton {
+  display: grid;
+  gap: sp.$spacing-03;
+  inline-size: 100%;
+
+  &__line,
+  &--block {
+    display: block;
+    block-size: sp.$spacing-04;
+    background: var(--cds-skeleton-background, var(--cds-layer-accent-01));
+  }
+
+  &__line--short {
+    inline-size: 60%;
+  }
+
+  &--block {
+    block-size: $tile;
+  }
+
+  &--sm.rds-skeleton--block { block-size: $tile-sm; }
+  &--lg.rds-skeleton--block { block-size: $chart-height-sm; }
+}
+
+.rds-inline-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: sp.$spacing-03;
+}

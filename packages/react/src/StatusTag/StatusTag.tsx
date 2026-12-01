@@ -1,7 +1,9 @@
 import type { ElementType } from 'react';
 import { DismissibleTag, Tag } from '@carbon/react';
+import { Avatar } from '../Avatar/Avatar.js';
 
-export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool' | 'caution';
+// ok, err and grey are the kind names; good, bad and neutral stay for existing callers (same colours).
+export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool' | 'caution' | 'ok' | 'err' | 'grey';
 export type StatusTagSize = 'sm' | 'md' | 'lg';
 
 // Tone -> Carbon Tag type. warn uses magenta, the Carbon colour for warnings.
@@ -14,6 +16,9 @@ export const STATUS_TONE_TYPE = {
   cool: 'cool-gray',
   // caution has no Carbon Tag type of its own: it takes the gray type and the rds-status-tag--caution colours.
   caution: 'gray',
+  ok: 'green',
+  err: 'red',
+  grey: 'gray',
 } as const satisfies Record<StatusTone, string>;
 
 export interface StatusTagLabels {
@@ -29,6 +34,8 @@ export interface StatusTagProps {
   children: string;
   /** Carbon icon component, rendered before the text. */
   icon?: ElementType;
+  /** Person chip: an Avatar (small) is rendered before the text instead of the icon. */
+  person?: { name: string; src?: string };
   size?: StatusTagSize;
   /** Count shown after the text. Rendered when set (0 included). With onClose it is appended to the text. */
   count?: number;
@@ -42,13 +49,17 @@ const ICON_SIZE_DEFAULT = 16;
 const ICON_SIZE_LG = 20;
 
 // Carbon Tag draws its own renderIcon only at md and lg, so the icon is rendered here, as the first child.
-export function StatusTag({ tone = 'neutral', children, icon: Icon, size = 'sm', count, onClose, labels }: StatusTagProps) {
+export function StatusTag({ tone = 'neutral', children, icon: Icon, person, size = 'sm', count, onClose, labels }: StatusTagProps) {
   const type = STATUS_TONE_TYPE[tone];
   const toneClass = tone === 'caution' ? ' rds-status-tag--caution' : '';
   const dismissLabel = labels?.dismiss ?? DEFAULT_LABELS.dismiss;
   const hasCount = count !== undefined;
   const iconSize = size === 'lg' ? ICON_SIZE_LG : ICON_SIZE_DEFAULT;
-  const iconEl = Icon ? (
+  const iconEl = person ? (
+    <span className="rds-status-tag__avatar">
+      <Avatar name={person.name} src={person.src} size="sm" />
+    </span>
+  ) : Icon ? (
     <span className="rds-status-tag__icon" aria-hidden="true">
       <Icon size={iconSize} />
     </span>

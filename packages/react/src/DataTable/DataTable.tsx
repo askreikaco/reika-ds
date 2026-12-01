@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import {
   Checkbox,
+  OverflowMenu,
+  OverflowMenuItem,
   Pagination,
   Table,
   TableBatchAction,
@@ -15,6 +17,7 @@ import {
   TableSelectRow,
   TableToolbar,
   ContainedList,
+  Toggle,
 } from '@carbon/react';
 import { ListRow, type ListRowProps } from '../ListRow/ListRow.js';
 import { StateBlock } from '../StateBlock/StateBlock.js';
@@ -29,6 +32,8 @@ export interface DataTableColumn {
   /** Right-aligned, tabular figures. */
   numeric?: boolean;
   sortable?: boolean;
+  /** The cell is a Toggle bound to the boolean value of this key (see onToggle). */
+  toggle?: boolean;
 }
 
 /** A row: id is unique; every other key is the cell content of the column with that key. */
@@ -41,6 +46,15 @@ export interface DataTableBulkAction {
   onClick: (ids: string[]) => void;
 }
 
+/** One item in the overflow (⋯) menu of a row. */
+export interface DataTableRowMenuItem {
+  id: string;
+  label: string;
+  onClick: () => void;
+  /** Error colour for destructive items. */
+  danger?: boolean;
+}
+
 export interface DataTableLabels {
   selectAll?: string;
   selectRow?: string;
@@ -49,12 +63,21 @@ export interface DataTableLabels {
   /** Batch bar count, for example "3 selected". */
   selectedCount?: (count: number) => string;
   empty?: string;
+  loading?: string;
+  error?: string;
+  retry?: string;
   previous?: string;
   next?: string;
   itemsPerPage?: string;
   pageNumber?: string;
   /** Pagination range, for example "1-10 of 42". */
   itemRange?: (min: number, max: number, total: number) => string;
+  /** Accessible name of the ⋯ button in each row. */
+  rowMenu?: string;
+  /** Summary of the column picker. */
+  columns?: string;
+  /** Column picker: a column that is shown. */
+  showColumn?: (header: string) => string;
 }
 
 const DEFAULT_LABELS: Required<DataTableLabels> = {
@@ -63,12 +86,28 @@ const DEFAULT_LABELS: Required<DataTableLabels> = {
   clearSelection: 'Cancel',
   selectedCount: (count) => `${count} selected`,
   empty: 'No results',
+  loading: 'Loading',
+  error: 'Could not load the rows',
+  retry: 'Retry',
   previous: 'Previous page',
   next: 'Next page',
   itemsPerPage: 'Items per page:',
   pageNumber: 'Page number',
   itemRange: (min, max, total) => `${min}-${max} of ${total}`,
+  rowMenu: 'Row actions',
+  columns: 'Columns',
+  showColumn: (header) => `Show ${header}`,
 };
+
+export interface DataTablePagination {
+  /** Current page, in pageBase units. */
+  page: number;
+  pageSize: number;
+  total: number;
+  onChange: (state: { page: number; pageSize: number }) => void;
+  /** First page number: 1 (default, Carbon style) or 0 (zero-based API). onChange uses the same base. */
+  pageBase?: 0 | 1;
+}
 
 export interface DataTableProps {
   columns: DataTableColumn[];
@@ -85,7 +124,29 @@ export interface DataTableProps {
   bulkActions?: DataTableBulkAction[];
   /** Phone (below md): render each row as a ListRow instead of the table. Selection stays on the table. */
   phoneList?: (row: DataTableRow) => ListRowProps;
-  pagination?: { page: number; pageSize: number; total: number; onChange: (state: { page: number; pageSize: number }) => void };
+  /** Phone (below md): render each row as a card with label: value pairs. Ignored when phoneList is set. */
+  phoneCards?: boolean;
+  /** Makes each row a link. Return undefined for a row without a link. Keep one link per row. */
+  rowHref?: (row: DataTableRow) => string | undefined;
+  /** Inline actions for each row (rendered in the last cell; keep to one or two). */
+  rowActions?: (row: DataTableRow) => ReactNode;
+  /** Items for the ⋯ overflow menu of each row. Return an empty array for no menu. */
+  rowMenu?: (row: DataTableRow) => DataTableRowMenuItem[];
+  /** Toggle columns: called with the row id, the column key and the new value. */
+  onToggle?: (id: string, key: string, checked: boolean) => void;
+  /** Column visibility: the keys in `hidden` are not rendered (table and cards). Shows a column picker. */
+  columnVisibility?: { hidden: string[]; onChange: (hidden: string[]) => void };
+  /** Header row stays on screen while the body scrolls (md and up). */
+  stickyHeader?: boolean;
+  /** Table caption (screen readers; shown as a visible caption too). */
+  caption?: string;
+  pagination?: DataTablePagination;
+  /** Loading: a skeleton replaces the rows. */
+  loading?: boolean;
+  /** Error: a notice replaces the rows. Pass a string (message) or ReactNode. */
+  error?: ReactNode;
+  /** Called by the Retry button of the error state. Retry is hidden without it. */
+  onRetry?: () => void;
   /** Shown instead of the table when there are no rows. Default: StateBlock empty. */
   empty?: ReactNode;
   labels?: DataTableLabels;
@@ -97,10 +158,11 @@ function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
 }
 
-// Table with optional selection, bulk actions, sort, pagination and a phone list. Built on Carbon Table
-// primitives (TableBatchActions, Pagination), so selection and sort stay controlled by the caller.
+// Table with optional selection, bulk actions, sort, pagination, loading/error states, row links, row actions and
+// menu, toggle cells, column visibility and a phone mode (ListRow list or label: value cards). Built on Carbon Table
+// primitives (TableBatchActions, Pagination, OverflowMenu), so selection, sort and paging stay controlled by the caller.
 export function DataTable({
-  columns,
+  columns: allColumns,
   rows,
   sort = null,
   onSort,
@@ -110,7 +172,18 @@ export function DataTable({
   onSelect,
   bulkActions,
   phoneList,
+  phoneCards = false,
+  rowHref,
+  rowActions,
+  rowMenu,
+  onToggle,
+  columnVisibility,
+  stickyHeader = false,
+  caption,
   pagination,
+  loading = false,
+  error,
+  onRetry,
   empty,
   labels,
 }: DataTableProps) {
@@ -118,6 +191,30 @@ export function DataTable({
   const phone = useIsPhone();
   const baseId = useId();
 
+  const hiddenSet = new Set(columnVisibility?.hidden ?? []);
+  const columns = allColumns.filter((column) => !hiddenSet.has(column.key));
+  const hasActions = Boolean(rowActions || rowMenu);
+
+  if (loading) {
+    return (
+      <div className="rds-data-table">
+        <StateBlock kind="loading" title={L.loading} />
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="rds-data-table">
+        <StateBlock
+          kind="error"
+          title={L.error}
+          message={error}
+          onRetry={onRetry}
+          labels={{ retry: L.retry }}
+        />
+      </div>
+    );
+  }
   if (rows.length === 0) {
     return <div className="rds-data-table">{empty ?? <StateBlock kind="empty" title={L.empty} />}</div>;
   }
@@ -133,37 +230,95 @@ export function DataTable({
   };
   const toggleAll = () => onSelect?.(allSelected ? [] : rows.map((row) => row.id));
 
+  const pageBase = pagination?.pageBase ?? 1;
   const pageSizes = pagination ? [...new Set([...PAGE_SIZES, pagination.pageSize])].sort((a, b) => a - b) : [];
 
   // Batch bar: a Carbon TableToolbar, so the bar replaces the toolbar strip above the table and never covers rows.
-  const toolbar = selectable ? (
-    <TableToolbar>
-      <TableBatchActions
-        shouldShowBatchActions={selectedCount > 0}
-        totalSelected={selectedCount}
-        onCancel={() => onSelect?.([])}
-        translateWithId={(id, options) => {
-          if (id === 'carbon.table.batch.cancel') return L.clearSelection;
-          if (id === 'carbon.table.batch.selectAll') return L.selectAll;
-          return L.selectedCount(options?.totalSelected ?? selectedCount);
-        }}
-      >
-        {(bulkActions ?? []).map((action) => (
-          <TableBatchAction key={action.id} onClick={() => action.onClick(selected)}>
-            {action.label}
-          </TableBatchAction>
+  const picker = columnVisibility ? (
+    <details className="rds-data-table__columns">
+      <summary className="rds-data-table__columns-summary">{L.columns}</summary>
+      <fieldset className="rds-data-table__columns-list">
+        <legend className="rds-vh">{L.columns}</legend>
+        {allColumns.map((column) => (
+          <Checkbox
+            key={column.key}
+            id={`${baseId}-col-${column.key}`}
+            labelText={L.showColumn(column.header)}
+            checked={!hiddenSet.has(column.key)}
+            onChange={(_e, { checked }) => {
+              const next = checked ? columnVisibility.hidden.filter((key) => key !== column.key) : [...columnVisibility.hidden, column.key];
+              columnVisibility.onChange(next);
+            }}
+          />
         ))}
-      </TableBatchActions>
+      </fieldset>
+    </details>
+  ) : null;
+
+  const toolbar = selectable || picker ? (
+    <TableToolbar>
+      {selectable ? (
+        <TableBatchActions
+          shouldShowBatchActions={selectedCount > 0}
+          totalSelected={selectedCount}
+          onCancel={() => onSelect?.([])}
+          translateWithId={(id, options) => {
+            if (id === 'carbon.table.batch.cancel') return L.clearSelection;
+            if (id === 'carbon.table.batch.selectAll') return L.selectAll;
+            return L.selectedCount(options?.totalSelected ?? selectedCount);
+          }}
+        >
+          {(bulkActions ?? []).map((action) => (
+            <TableBatchAction key={action.id} onClick={() => action.onClick(selected)}>
+              {action.label}
+            </TableBatchAction>
+          ))}
+        </TableBatchActions>
+      ) : null}
+      {picker}
     </TableToolbar>
   ) : null;
 
-  const body =
-    phoneList && phone ? (
-      <>
-        {toolbar}
-        <ContainedList className="rds-data-table__list">
+  const rowMenuFor = (row: DataTableRow) => (rowMenu ? rowMenu(row) : []);
+  const actionsFor = (row: DataTableRow) => (
+    <>
+      {rowActions ? rowActions(row) : null}
+      {rowMenu && rowMenuFor(row).length > 0 ? (
+        <OverflowMenu
+          size="md"
+          flipped
+          iconDescription={L.rowMenu}
+          aria-label={L.rowMenu}
+          className="rds-data-table__menu"
+        >
+          {rowMenuFor(row).map((item) => (
+            <OverflowMenuItem
+              key={item.id}
+              itemText={item.label}
+              isDelete={item.danger}
+              onClick={item.onClick}
+            />
+          ))}
+        </OverflowMenu>
+      ) : null}
+    </>
+  );
+
+  // Whole-row link: one anchor in the first column, stretched over the row with ::after (CSS). Actions sit above it.
+  const linkFor = (row: DataTableRow, content: ReactNode) => {
+    const href = rowHref?.(row);
+    return href ? <a className="rds-data-table__rowlink" href={href}>{content}</a> : content;
+  };
+
+  const cardMode = phoneCards && !phoneList && phone;
+  const listMode = Boolean(phoneList && phone);
+
+  const body = listMode ? (
+    <>
+      {toolbar}
+      <ContainedList className="rds-data-table__list">
         {rows.map((row) => {
-          const props = phoneList(row);
+          const props = phoneList!(row);
           const check = selectable ? (
             <Checkbox
               id={`${baseId}-phone-${row.id}`}
@@ -175,72 +330,140 @@ export function DataTable({
           ) : null;
           return <ListRow key={row.id} {...props} leading={check ?? props.leading} />;
         })}
-        </ContainedList>
-      </>
-    ) : (
-      <TableContainer className="rds-data-table__scroll">
-        {toolbar}
-        <Table size={size} className="rds-data-table__table">
-          <TableHead>
-            <TableRow>
-              {selectable ? (
-                <TableSelectAll
-                  id={`${baseId}-all`}
-                  name={`${baseId}-all`}
-                  ariaLabel={L.selectAll}
-                  checked={allSelected}
-                  indeterminate={someSelected}
-                  onSelect={toggleAll}
-                />
-              ) : null}
-              {columns.map((column) => {
-                const active = sort?.key === column.key;
-                return (
-                  <TableHeader
-                    key={column.key}
-                    className={cx(column.numeric && 'rds-data-table__numeric')}
-                    isSortable={Boolean(column.sortable)}
-                    isSortHeader={active}
-                    sortDirection={active ? (sort.dir === 'asc' ? 'ASC' : 'DESC') : 'NONE'}
-                    onClick={() => onSort?.(column.key)}
-                  >
-                    {column.header}
-                  </TableHeader>
-                );
-              })}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.id} isSelected={selectedSet.has(row.id)}>
+      </ContainedList>
+    </>
+  ) : cardMode ? (
+    <>
+      {toolbar}
+      <ul className="rds-data-table__cards">
+        {rows.map((row) => {
+          const titleColumn = columns[0];
+          const href = rowHref?.(row);
+          const menu = hasActions ? <div className="rds-data-table__card-actions">{actionsFor(row)}</div> : null;
+          return (
+            <li key={row.id} className={cx('rds-data-table__card', href && 'rds-data-table__card--link', selectedSet.has(row.id) && 'rds-data-table__card--selected')}>
+              <div className="rds-data-table__card-head">
                 {selectable ? (
-                  <TableSelectRow
-                    id={`${baseId}-row-${row.id}`}
-                    name={`${baseId}-row-${row.id}`}
-                    ariaLabel={L.selectRow}
+                  <Checkbox
+                    id={`${baseId}-card-${row.id}`}
+                    labelText={L.selectRow}
+                    hideLabel
                     checked={selectedSet.has(row.id)}
-                    onSelect={() => toggle(row.id)}
+                    onChange={() => toggle(row.id)}
                   />
                 ) : null}
-                {columns.map((column) => (
-                  <TableCell key={column.key} className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>
-                    {row[column.key]}
-                  </TableCell>
+                <span className="rds-data-table__card-title">
+                  {titleColumn ? linkFor(row, row[titleColumn.key]) : null}
+                </span>
+                {menu}
+              </div>
+              <dl className="rds-data-table__card-fields">
+                {columns.slice(1).map((column) => (
+                  <div key={column.key} className="rds-data-table__card-field">
+                    <dt>{column.header}</dt>
+                    <dd className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>{row[column.key]}</dd>
+                  </div>
                 ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    );
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  ) : (
+    <TableContainer className="rds-data-table__scroll">
+      {toolbar}
+      <Table size={size} className="rds-data-table__table">
+        {caption ? <caption className="rds-data-table__caption">{caption}</caption> : null}
+        <TableHead>
+          <TableRow>
+            {selectable ? (
+              <TableSelectAll
+                id={`${baseId}-all`}
+                name={`${baseId}-all`}
+                ariaLabel={L.selectAll}
+                checked={allSelected}
+                indeterminate={someSelected}
+                onSelect={toggleAll}
+              />
+            ) : null}
+            {columns.map((column) => {
+              const active = sort?.key === column.key;
+              return (
+                <TableHeader
+                  key={column.key}
+                  className={cx(column.numeric && 'rds-data-table__numeric')}
+                  isSortable={Boolean(column.sortable)}
+                  isSortHeader={active}
+                  sortDirection={active ? (sort.dir === 'asc' ? 'ASC' : 'DESC') : 'NONE'}
+                  onClick={() => onSort?.(column.key)}
+                >
+                  {column.header}
+                </TableHeader>
+              );
+            })}
+            {hasActions ? <th scope="col" className="rds-data-table__actions-head"><span className="rds-vh">{L.rowMenu}</span></th> : null}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow
+              key={row.id}
+              isSelected={selectedSet.has(row.id)}
+              className={cx(rowHref?.(row) && 'rds-data-table__row--link')}
+            >
+              {selectable ? (
+                <TableSelectRow
+                  id={`${baseId}-row-${row.id}`}
+                  name={`${baseId}-row-${row.id}`}
+                  ariaLabel={L.selectRow}
+                  checked={selectedSet.has(row.id)}
+                  onSelect={() => toggle(row.id)}
+                />
+              ) : null}
+              {columns.map((column, index) => (
+                <TableCell
+                  key={column.key}
+                  className={cx(column.numeric && 'rk-tabular rds-data-table__numeric', column.toggle && 'rds-data-table__toggle')}
+                >
+                  {column.toggle ? (
+                    <Toggle
+                      id={`${baseId}-tg-${row.id}-${column.key}`}
+                      labelText={column.header}
+                      hideLabel
+                      size="sm"
+                      toggled={Boolean(row[column.key])}
+                      onToggle={(checked: boolean) => onToggle?.(row.id, column.key, checked)}
+                    />
+                  ) : index === 0 ? (
+                    linkFor(row, row[column.key])
+                  ) : (
+                    row[column.key]
+                  )}
+                </TableCell>
+              ))}
+              {hasActions ? <TableCell className="rds-data-table__actions">{actionsFor(row)}</TableCell> : null}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
 
   return (
-    <div className={`rds-data-table rds-data-table--${size}`}>
+    <div
+      className={cx(
+        'rds-data-table',
+        `rds-data-table--${size}`,
+        stickyHeader && 'rds-data-table--sticky',
+        cardMode && 'rds-data-table--cards',
+      )}
+    >
       {body}
 
       {pagination ? (
         <Pagination
-          page={pagination.page}
+          page={pagination.page + 1 - pageBase}
           pageSize={pagination.pageSize}
           pageSizes={pageSizes}
           totalItems={pagination.total}
@@ -249,7 +472,7 @@ export function DataTable({
           itemsPerPageText={L.itemsPerPage}
           pageNumberText={L.pageNumber}
           itemRangeText={L.itemRange}
-          onChange={({ page, pageSize }) => pagination.onChange({ page, pageSize })}
+          onChange={({ page, pageSize }) => pagination.onChange({ page: page - 1 + pageBase, pageSize })}
         />
       ) : null}
     </div>

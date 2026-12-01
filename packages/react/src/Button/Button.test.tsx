@@ -31,7 +31,7 @@ describe('Button', () => {
     const Icon = () => <svg />;
     render(<Button iconOnly label="Example cart" icon={Icon} count={3} />);
     const b = screen.getByRole('button', { name: 'Example cart' });
-    expect(b.querySelector('.rds-btn__count')).toHaveTextContent('3');
+    expect(b.parentElement?.querySelector('.rds-badge')).toHaveTextContent('3');
   });
 
   it('idp: logo slot on the left of the label', () => {

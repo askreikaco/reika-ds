@@ -2,7 +2,7 @@
 // Kinds: primary | secondary | tertiary | ghost | danger-ghost (red text) | danger-tertiary (red outline) | danger (red fill).
 // Sizes: sm 32px, md 40px, lg 48px. Phone and touch pointers get a 44px minimum (conv 13). Radius 0 (tokens).
 // Modifiers: --wide (full width, label left, trailing icon right), --icon (icon only, square), --brand (signed-out
-// pages only), --idp (identity-provider button: full width, 48px, logo slot), .rds-btn__count (badge on icon-only).
+// pages only), --idp (identity-provider button: full width, 48px, logo slot). The count is the shared .rds-badge (_badge.scss).
 
 .rds-btn {
   position: relative;
@@ -104,7 +104,7 @@
     animation: rds-btn-spin 0.8s linear infinite;
   }
 
-  // Icon only: square, centred, accessible name in aria-label. The count badge sits on the top-end corner.
+  // Icon only: square, centred, accessible name in aria-label. The count is the shared Badge, pinned to the top-end corner.
   &--icon {
     justify-content: center;
     padding-inline: 0;
@@ -113,20 +113,6 @@
   &--icon.rds-btn--sm { inline-size: var(--rk-tile-sm); }
   &--icon.rds-btn--md { inline-size: var(--rk-touch-min); }
   &--icon.rds-btn--lg { inline-size: var(--rk-touch-target); }
-  &__count {
-    position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: -0.25rem;
-    min-inline-size: 1.125rem;
-    padding-inline: 0.25rem;
-    border-radius: var(--rk-radius-pill);
-    background: var(--cds-support-error);
-    color: var(--cds-text-on-color);
-    font-size: var(--rk-fs-1);
-    line-height: 1.125rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
 
   // Brand: signed-out pages only (public and auth). Green fill, white text.
   &--brand.rds-btn--primary { background: var(--rk-brand-green); color: var(--rk-brand-white); }

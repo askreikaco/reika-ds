@@ -96,6 +96,9 @@ export interface Store {
   /** Pinned records are never evicted. Pinning does not need the record to exist yet. */
   pin(coll: string, id: string): Promise<void>;
   unpin(coll: string, id: string): Promise<void>;
+  /** Sync pull cursor, or null before the first pull. Used by createSync; stored with the store's meta. */
+  pullCursor(): Promise<string | null>;
+  setPullCursor(cursor: string | null): Promise<void>;
   /** Closes the connection without deleting anything. */
   close(): void;
 }
@@ -120,4 +123,62 @@ export interface ExportPayload {
   exportedAt: number;
   collections: Record<string, DataRecord[]>;
   outbox: OutboxOp[];
+}
+
+export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
+
+/** Snapshot of the sync engine. A new object is created on every change. */
+export interface SyncState {
+  status: SyncStatus;
+  /** Epoch ms at the start of the last successful cycle, or null if none has completed. */
+  lastSyncAt: number | null;
+  /** Outbox ops not yet acknowledged, as of the last cycle or syncNow(). */
+  queued: number;
+  /** Message from the last failed cycle. Cleared on the next successful one. */
+  error?: string;
+}
+
+export interface SyncPullBatch {
+  coll: string;
+  records: DataRecord[];
+}
+
+export interface SyncPushResult {
+  /** Outbox op ids the server accepted. Ops not listed stay queued and are sent again. */
+  ackIds: string[];
+  /** Optional server state to merge after the push, applied last-write-wins. */
+  records?: SyncPullBatch[];
+}
+
+/** Pull result with the server's cursor for the next pull. */
+export interface SyncPullResult {
+  batches: SyncPullBatch[];
+  /** Opaque, server-issued. Persisted by the engine and passed to the next pull. null means no cursor. */
+  cursor: string | null;
+}
+
+export interface SyncOptions {
+  /** Sends queued ops. Only ids in `ackIds` are removed from the outbox. */
+  push: (ops: OutboxOp[]) => Promise<SyncPushResult>;
+  /**
+   * Returns server changes after `cursor`. `null` on the first pull (and after a wipe).
+   * Return `{ batches, cursor }` so the server sets the cursor. A bare array of batches is also
+   * accepted: the engine then uses the largest `updatedAt` it received, as a string, as the cursor.
+   */
+  pull: (cursor: string | null) => Promise<SyncPullBatch[] | SyncPullResult>;
+  /** Interval between healthy cycles. Default 60 000 ms. */
+  intervalMs?: number;
+  /** Called with each new state snapshot. Exceptions are ignored. */
+  onState?: (state: SyncState) => void;
+}
+
+export interface SyncEngine {
+  /** Current snapshot. Identity changes only when the state changes. */
+  readonly state: SyncState;
+  /** Calls `fn` with each new snapshot. Returns an unsubscribe function. */
+  subscribe(fn: (state: SyncState) => void): () => void;
+  /** Runs a cycle now. If one is running, a second cycle runs after it. Resolves when the cycle(s) end. */
+  syncNow(): Promise<void>;
+  /** Stops timers and online/offline listeners. Subscriptions are dropped. */
+  stop(): void;
 }

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
+import { Badge } from '../Badge/Badge.js';
 
 // One button for every REIKA app. Markup and classes match button() in @reika-ds/web, so both render the same
 // (styles: components/_button.scss). Kinds follow Carbon: primary, secondary, tertiary, ghost, danger (red fill, the
@@ -79,7 +80,7 @@ export function Button({
   ) : null;
   const showCount = iconOnly && count !== undefined && count > 0;
 
-  return (
+  const button = (
     <button
       {...rest}
       type={type}
@@ -99,7 +100,14 @@ export function Button({
           {loading ? spinner : icon}
         </>
       )}
-      {showCount ? <span className="rds-btn__count">{count}</span> : null}
     </button>
+  );
+  // The count is the shared Badge (rds-badge, styles _badge.scss), pinned to the button's top-right corner.
+  if (!showCount) return button;
+  return (
+    <span className="rds-badge-anchor">
+      {button}
+      <Badge count={count ?? 0} tone="danger" />
+    </span>
   );
 }

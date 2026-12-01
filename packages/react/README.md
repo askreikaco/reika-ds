@@ -41,6 +41,19 @@ It never reloads while a form or upload is busy: `markBusy(key)` before the work
 (sync or async) is a last check, e.g. the data outbox is empty. Options: `idleMs` (60 000), `hiddenMs` (300 000).
 Where service workers are unavailable the hook does nothing.
 
+## Sync status: `useSync`
+
+```tsx
+import { useSync } from '@reika-ds/react';
+
+function SyncStatus({ sync }) {               // sync: createSync(...) from @reika-ds/data
+  const { status, lastSyncAt, queued, error } = useSync(sync);
+  return <span>{status}{queued ? ` (${queued} queued)` : ''}</span>;
+}
+```
+
+Returns the engine's `state` and re-renders on each change. The type is structural, so this package does not depend on `@reika-ds/data`. The `SyncIndicator` UI is not part of this package yet.
+
 ## Carbon to DS mapping
 
 Apps import these instead of `@carbon/react` for the parts below. Each wrapper takes Carbon's props, adds an `rds-`
