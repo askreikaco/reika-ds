@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (1.0.0)
+
+- New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
+- New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
+- New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.
+- New: `@reika-ds/tokens` `--rk-radius` (0), `--rk-cat-1..5` (per theme), `--rk-brand-green-hover` and `-active`.
+- Changed: `--rk-radius-pill` is 999px (was 62.5rem); tags and chips only.
+- New: `dist/tokens.literal.json`: email-safe export (`light`, `dark`, `email`; literals only, no `var()` or `color-mix`). `dist/tokens.json` keeps its resolved shape.
+- New: `dist/frappe-bridge.css`: Frappe desk variables mapped to REIKA tokens.
+
 ## 0.5.2: packaging — ESM import extensions, React 19 peer range
 
 - Fix: packaging: `@reika-ds/data` dist imports carry `.js` extensions (Node and browser ESM no longer fail with ERR_MODULE_NOT_FOUND).
