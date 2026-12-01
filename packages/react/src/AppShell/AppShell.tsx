@@ -1,225 +1,136 @@
-import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
-import {
-  Header,
-  HeaderGlobalBar,
-  HeaderMenu,
-  HeaderMenuButton,
-  HeaderMenuItem,
-  HeaderName,
-  HeaderNavigation,
-  SideNav,
-  SideNavItems,
-  SideNavLink,
-  Tag,
-} from '@carbon/react';
-import { OverflowMenuHorizontal } from '@carbon/icons-react';
-import { useIsPhone } from '../internal/useIsPhone.js';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Header, HeaderGlobalBar, SideNav, SideNavDivider, SideNavItems, SideNavLink, Tag, Theme } from '@carbon/react';
+import { ArrowLeft, ChevronLeft, ChevronRight, OverflowMenuHorizontal, Switcher } from '@carbon/icons-react';
+import { useIsDesktop, useIsPhone } from '../internal/useIsPhone.js';
+import { DefaultLink, type LinkComponent } from '../internal/link.js';
+import { ShellContext } from '../internal/shellContext.js';
+import { readStored, writeStored } from '../internal/storage.js';
+import { AppSwitcherModal } from './AppSwitcherModal.js';
+import type {
+  AppShellBack,
+  AppShellContentTheme,
+  AppShellLabels,
+  AppShellNav,
+  AppShellSideNav,
+  AppShellSwitcher,
+  IconComponent,
+  NavItem,
+} from './types.js';
 
-// Carbon icon components (@carbon/icons-react) take a size and a class name.
-export type IconComponent = ComponentType<{ size?: number | string; className?: string }>;
+export type {
+  AppShellBack,
+  AppShellContentTheme,
+  AppShellLabels,
+  AppShellNav,
+  AppShellSideNav,
+  AppShellSwitcher,
+  IconComponent,
+  NavGroup,
+  NavItem,
+  SwitcherApp,
+  SwitcherBadge,
+} from './types.js';
 
-export interface AppShellNavItem {
-  id: string;
-  label: string;
-  href: string;
-  icon?: IconComponent;
-  /** Count shown as a small Tag. Shown when set (0 included). */
-  badge?: number;
-  /** Small indicator for "something new". */
-  dot?: boolean;
-  /** Side nav heading. Items with the same group are listed under one heading, in first-seen order. */
-  group?: string;
-}
-
-export interface AppShellSwitcherApp {
-  id: string;
-  label: string;
-  href: string;
-  current?: boolean;
-}
-
-export interface AppShellLabels {
-  /** Accessible name of the main navigation landmarks. */
-  mainNav?: string;
-  /** Accessible name of the app switcher and its menu. */
-  switchApp?: string;
-  /** Accessible name of the side nav toggle (md and lg, where the side nav folds away). */
-  toggleNav?: string;
-  /** Screen-reader text for the dot indicator. */
-  dot?: string;
+export interface AppShellProps {
+  /** App name: header text on tablet and desktop. */
+  appName: string;
+  /** Optional icon before the app name. */
+  appIcon?: IconComponent;
+  /** Switcher: a header button that opens a modal listing the apps. Without it there is no button. */
+  switcher?: AppShellSwitcher;
+  /** Side nav (md and up) and phone bottom tabs. */
+  nav: AppShellNav;
+  /** id of the current nav item: it gets aria-current in both navigations. */
+  currentId: string;
+  /** Inner page: a back control. On phone it replaces the switcher button. Null or absent: none. */
+  back?: AppShellBack | null;
+  /** Phone only: the page title, shown in the header bar (max half the width, ellipsised). */
+  title?: string;
+  /** Header right side after the global bar (theme or account control, sign-in button). */
+  headerEnd?: ReactNode;
+  /** Hides the bottom tabs on phone (full-screen task flows). */
+  taskMode?: boolean;
+  /** Side nav behaviour. Default: collapsible, state by width. */
+  sideNav?: AppShellSideNav;
+  /** Content area theme. The header is always g100. Default white. */
+  theme?: AppShellContentTheme;
+  /** Renders every link of the shell. Default: a plain anchor. */
+  linkAs?: LinkComponent;
+  /** Built-in strings, English by default. */
+  labels?: AppShellLabels;
+  children?: ReactNode;
 }
 
 const DEFAULT_LABELS: Required<AppShellLabels> = {
   mainNav: 'Main navigation',
   switchApp: 'Switch app',
-  toggleNav: 'Toggle navigation',
+  apps: 'Apps',
+  back: 'Back',
+  collapse: 'Collapse navigation',
+  expand: 'Expand navigation',
+  more: 'More',
   dot: 'Has updates',
+  badgeOpen: 'Open',
+  badgeAdmin: 'Admin',
+  badgeBeta: 'Beta',
 };
 
-export interface AppShellProps {
-  appName: string;
-  /** Makes the app name a menu of other apps. Without it the name is plain text. */
-  switcher?: { apps: AppShellSwitcherApp[]; onSelect?: (id: string) => void };
-  /** Header right side, after the global bar (for example a theme or account control). */
-  headerEnd?: ReactNode;
-  nav: AppShellNavItem[];
-  /** Phone only: the last bottom tab. Takes the fifth slot, so only four nav items show before it. */
-  more?: { label: string; href: string };
-  /** id of the current nav item. It gets aria-current in both navigations. */
-  current: string;
-  /** Hides the bottom nav on phone (full-screen task flows). */
-  taskMode?: boolean;
-  children?: ReactNode;
-  labels?: AppShellLabels;
-}
+const MAX_TABS = 4;
+const ICON_TAB = 20;
+const ICON_SIDE = 16;
+const STORAGE_EXPANDED = 'expanded';
+const STORAGE_RAIL = 'rail';
 
-const MAX_TABS = 5;
+type SidePref = typeof STORAGE_EXPANDED | typeof STORAGE_RAIL;
 
-// Phone bottom nav: the nav items first, More last. Items past the limit are only in the side nav (md and up).
-function bottomTabs(nav: AppShellNavItem[], more: AppShellProps['more']): AppShellNavItem[] {
-  return nav.slice(0, more ? MAX_TABS - 1 : MAX_TABS);
+function parsePref(value: string | null): SidePref | null {
+  return value === STORAGE_EXPANDED || value === STORAGE_RAIL ? value : null;
 }
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
 }
 
-// Header + navigation for one app. Phone: header, then a bottom tab bar (custom: Carbon has none).
-// md and up: header with a side nav listing every item by group (no More entry).
-export function AppShell({ appName, switcher, headerEnd, nav, more, current, taskMode = false, children, labels }: AppShellProps) {
-  const L = { ...DEFAULT_LABELS, ...labels };
-  const phone = useIsPhone();
-  const [sideOpen, setSideOpen] = useState(true);
-  const showTabs = phone && !taskMode;
-  const tabs = bottomTabs(nav, more);
-
-  // Side nav groups, in the order each group first appears.
-  const groups: Array<{ key: string; title?: string; items: AppShellNavItem[] }> = [];
-  for (const item of nav) {
-    const key = item.group ?? '';
-    let group = groups.find((g) => g.key === key);
-    if (!group) {
-      group = { key, title: item.group, items: [] };
-      groups.push(group);
-    }
-    group.items.push(item);
-  }
-
+// Icon with the dot and count anchored to its top-end corner. The wrapper is the anchor for both.
+function IconWrap({ item, dotLabel, size }: { item: NavItem; dotLabel: string; size: number }) {
+  const Icon = item.icon;
   return (
-    <div className={cx('rds-app-shell', showTabs && 'rds-app-shell--tabs')}>
-      <Header aria-label={appName} className="rds-app-shell__header">
-        {!phone ? (
-          <HeaderMenuButton
-            aria-label={L.toggleNav}
-            isActive={sideOpen}
-            onClick={() => setSideOpen((open) => !open)}
-            className="rds-app-shell__toggle"
-          />
-        ) : null}
-        {switcher ? (
-          <HeaderNavigation aria-label={L.switchApp} className="rds-app-shell__switcher">
-            <HeaderMenu menuLinkName={appName}>
-              {switcher.apps.map((app) => (
-                <HeaderMenuItem
-                  key={app.id}
-                  href={app.href}
-                  isCurrentPage={app.current}
-                  aria-current={app.current ? 'page' : undefined}
-                  onClick={() => switcher.onSelect?.(app.id)}
-                >
-                  {app.label}
-                </HeaderMenuItem>
-              ))}
-            </HeaderMenu>
-          </HeaderNavigation>
-        ) : (
-          <HeaderName prefix="" element="span" className="rds-app-shell__name">
-            {appName}
-          </HeaderName>
-        )}
-        {headerEnd ? <HeaderGlobalBar>{headerEnd}</HeaderGlobalBar> : null}
-      </Header>
-
-      {!phone ? (
-        <SideNav aria-label={L.mainNav} isFixedNav expanded={sideOpen} className="rds-app-shell__sidenav">
-          <SideNavItems>
-            {groups.map((group) => (
-              <Fragment key={group.key || 'ungrouped'}>
-                {group.title ? (
-                  <li role="presentation" className="rds-app-shell__group-title">
-                    {group.title}
-                  </li>
-                ) : null}
-                {group.items.map((item) => (
-                  <SideItem key={item.id} item={item} current={current === item.id} dotLabel={L.dot} />
-                ))}
-              </Fragment>
-            ))}
-          </SideNavItems>
-        </SideNav>
+    <span className="rds-app-shell__icon-wrap">
+      {Icon ? <Icon size={size} aria-hidden="true" className="rds-app-shell__icon" /> : null}
+      {item.badge !== undefined ? (
+        <span className="rds-app-shell__icon-badge">
+          <Tag size="sm" type="red">
+            {String(item.badge)}
+          </Tag>
+        </span>
       ) : null}
-
-      {showTabs ? (
-        <nav className="rds-app-shell__tabbar" aria-label={L.mainNav}>
-          <ul className="rds-app-shell__tabs">
-            {tabs.map((item) => (
-              <li key={item.id} className="rds-app-shell__tab-item">
-                <a
-                  href={item.href}
-                  className={cx('rds-app-shell__tab', current === item.id && 'rds-app-shell__tab--current')}
-                  aria-current={current === item.id ? 'page' : undefined}
-                  title={item.label}
-                >
-                  <span className="rds-app-shell__icon-wrap">
-                    {item.icon ? <item.icon size={20} aria-hidden="true" className="rds-app-shell__tab-icon" /> : null}
-                    {item.badge !== undefined ? (
-                      <span className="rds-app-shell__tab-badge">
-                        <Tag size="sm" type="red">
-                          {String(item.badge)}
-                        </Tag>
-                      </span>
-                    ) : null}
-                    {item.dot ? <span className="rds-app-shell__dot" aria-hidden="true" /> : null}
-                    {item.dot ? <span className="rds-app-shell__sr">{L.dot}</span> : null}
-                  </span>
-                  <span className="rds-app-shell__tab-label">{item.label}</span>
-                </a>
-              </li>
-            ))}
-            {more ? (
-              <li className="rds-app-shell__tab-item">
-                <a href={more.href} className="rds-app-shell__tab" title={more.label}>
-                  <span className="rds-app-shell__icon-wrap">
-                    <OverflowMenuHorizontal size={20} aria-hidden="true" className="rds-app-shell__tab-icon" />
-                  </span>
-                  <span className="rds-app-shell__tab-label">{more.label}</span>
-                </a>
-              </li>
-            ) : null}
-          </ul>
-        </nav>
-      ) : null}
-
-      <main className="rds-app-shell__main">{children}</main>
-    </div>
+      {item.dot ? <span className="rds-app-shell__dot" aria-hidden="true" /> : null}
+      {item.dot ? <span className="rds-app-shell__sr">{dotLabel}</span> : null}
+    </span>
   );
 }
 
-// Icon with the dot anchored to its top-end corner. Carbon calls renderIcon as a component, so the
-// wrapper is a closure over the item.
-function SideItem({ item, current, dotLabel }: { item: AppShellNavItem; current: boolean; dotLabel: string }) {
+// Side nav item: Carbon SideNavLink rendered through linkAs (its `as`).
+function SideItem({ item, current, linkAs, dotLabel }: { item: NavItem; current: boolean; linkAs: LinkComponent; dotLabel: string }) {
   const Icon = item.icon;
   const renderIcon = Icon
     ? () => (
         <span className="rds-app-shell__icon-wrap">
-          <Icon size={16} aria-hidden="true" />
+          <Icon size={ICON_SIDE} aria-hidden="true" />
           {item.dot ? <span className="rds-app-shell__dot" aria-hidden="true" /> : null}
           {item.dot ? <span className="rds-app-shell__sr">{dotLabel}</span> : null}
         </span>
       )
     : undefined;
   return (
-    <SideNavLink href={item.href} renderIcon={renderIcon} isActive={current} aria-current={current ? 'page' : undefined}>
+    <SideNavLink
+      as={linkAs}
+      href={item.href}
+      renderIcon={renderIcon}
+      isActive={current}
+      aria-current={current ? 'page' : undefined}
+      className="rds-app-shell__side-link"
+    >
       {item.label}
       {item.badge !== undefined ? (
         <span className="rds-app-shell__side-badge">
@@ -235,5 +146,186 @@ function SideItem({ item, current, dotLabel }: { item: AppShellNavItem; current:
         </>
       ) : null}
     </SideNavLink>
+  );
+}
+
+// Phone bottom tab: icon with its count and dot, then the label. Current tab: top bar and aria-current.
+function TabLink({ item, current, linkAs: Link, dotLabel }: { item: NavItem; current: boolean; linkAs: LinkComponent; dotLabel: string }) {
+  return (
+    <Link
+      href={item.href}
+      className={cx('rds-app-shell__tab', current && 'rds-app-shell__tab--current')}
+      aria-current={current ? 'page' : undefined}
+      title={item.label}
+    >
+      <IconWrap item={item} dotLabel={dotLabel} size={ICON_TAB} />
+      <span className="rds-app-shell__tab-label">{item.label}</span>
+    </Link>
+  );
+}
+
+function BackControl({ back, label, linkAs: Link }: { back: AppShellBack; label: string; linkAs: LinkComponent }) {
+  if (back.href !== undefined) {
+    return (
+      <Link href={back.href} className="rds-app-shell__back" aria-label={label} title={label}>
+        <ArrowLeft size={20} aria-hidden="true" />
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className="rds-app-shell__back" aria-label={label} title={label} onClick={back.onClick}>
+      <ArrowLeft size={20} aria-hidden="true" />
+    </button>
+  );
+}
+
+// Header, side nav (md and up), phone bottom tabs and the content area of one app.
+// Phone (below 42rem): header with the title, then a bottom tab bar. Tablet (42rem) and up: a side nav,
+// a rail by default below 66rem and expanded from 66rem, collapsed or expanded with the pinned footer row.
+export function AppShell({
+  appName,
+  appIcon: AppIcon,
+  switcher,
+  nav,
+  currentId,
+  back,
+  title,
+  headerEnd,
+  taskMode = false,
+  sideNav,
+  theme = 'white',
+  linkAs = DefaultLink,
+  labels,
+  children,
+}: AppShellProps) {
+  const L = { ...DEFAULT_LABELS, ...labels };
+  const phone = useIsPhone();
+  const desktop = useIsDesktop();
+  const collapsible = sideNav?.collapsible ?? true;
+  const persistKey = sideNav?.persistKey;
+  const [pref, setPref] = useState<SidePref | null>(() => parsePref(readStored(persistKey)));
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const switchRef = useRef<HTMLButtonElement>(null);
+
+  // Expanded unless the user chose a rail. Not collapsible: expanded from desktop, rail below.
+  const expanded = collapsible ? (pref ?? (desktop ? STORAGE_EXPANDED : STORAGE_RAIL)) === STORAGE_EXPANDED : desktop;
+
+  const toggleSide = () => {
+    const next: SidePref = expanded ? STORAGE_RAIL : STORAGE_EXPANDED;
+    writeStored(persistKey, next);
+    setPref(next);
+  };
+
+  const closeSwitcher = () => {
+    setSwitcherOpen(false);
+    switchRef.current?.focus();
+  };
+
+  const tabs = (nav.tabs ?? []).slice(0, MAX_TABS);
+  const more = nav.more ? { ...nav.more, label: nav.more.label ?? L.more } : undefined;
+  const showTabs = phone && !taskMode && tabs.length + (more ? 1 : 0) >= 2;
+  const showBack = back && (phone || !back.phoneOnly);
+  const showSwitch = Boolean(switcher) && !(phone && back);
+
+  return (
+    <ShellContext.Provider value={{ phoneTitleInBar: Boolean(title) }}>
+      <Theme theme={theme} className={cx('rds-app-shell', showTabs && 'rds-app-shell--tabs')}>
+        <Theme theme="g100">
+          <Header aria-label={appName} className="rds-app-shell__header">
+            {showSwitch && switcher ? (
+              <button
+                ref={switchRef}
+                type="button"
+                className="rds-app-shell__switch"
+                aria-label={L.switchApp}
+                aria-haspopup="dialog"
+                aria-expanded={switcherOpen}
+                title={L.switchApp}
+                onClick={() => setSwitcherOpen(true)}
+              >
+                <Switcher size={20} aria-hidden="true" />
+              </button>
+            ) : null}
+            {back && showBack ? <BackControl back={back} label={back.label ?? L.back} linkAs={linkAs} /> : null}
+            {AppIcon ? <AppIcon size={20} aria-hidden="true" className="rds-app-shell__app-icon" /> : null}
+            <span className="rds-app-shell__name">{appName}</span>
+            {phone && title ? <span className="rds-app-shell__title">{title}</span> : null}
+            {headerEnd ? <HeaderGlobalBar className="rds-app-shell__header-end">{headerEnd}</HeaderGlobalBar> : null}
+          </Header>
+        </Theme>
+
+        {!phone ? (
+          <SideNav
+            aria-label={L.mainNav}
+            expanded={expanded}
+            isRail={!expanded}
+            isChildOfHeader={false}
+            isFixedNav
+            className={cx('rds-app-shell__sidenav', !expanded && 'rds-app-shell__sidenav--rail')}
+          >
+            <SideNavItems>
+              {nav.groups.map((group, index) => (
+                <Fragment key={group.id}>
+                  {group.label ? (
+                    <li role="presentation" className="rds-app-shell__group-title">
+                      {group.label}
+                    </li>
+                  ) : index > 0 ? (
+                    <SideNavDivider />
+                  ) : null}
+                  {group.items.map((item) => (
+                    <SideItem key={item.id} item={item} current={item.id === currentId} linkAs={linkAs} dotLabel={L.dot} />
+                  ))}
+                </Fragment>
+              ))}
+            </SideNavItems>
+            {collapsible ? (
+              <div className="rds-app-shell__sidenav-footer">
+                <button
+                  type="button"
+                  className="rds-app-shell__sidenav-toggle"
+                  aria-label={expanded ? L.collapse : L.expand}
+                  aria-expanded={expanded}
+                  onClick={toggleSide}
+                >
+                  {expanded ? <ChevronLeft size={ICON_SIDE} aria-hidden="true" /> : <ChevronRight size={ICON_SIDE} aria-hidden="true" />}
+                  {expanded ? <span className="rds-app-shell__sidenav-toggle-text">{L.collapse}</span> : null}
+                </button>
+              </div>
+            ) : null}
+          </SideNav>
+        ) : null}
+
+        {showTabs ? (
+          <nav className="rds-app-shell__tabbar" aria-label={L.mainNav}>
+            <ul className="rds-app-shell__tabs">
+              {tabs.map((item) => (
+                <li key={item.id} className="rds-app-shell__tab-item">
+                  <TabLink item={item} current={item.id === currentId} linkAs={linkAs} dotLabel={L.dot} />
+                </li>
+              ))}
+              {more ? (
+                <li className="rds-app-shell__tab-item">
+                  <TabLink item={{ ...more, icon: more.icon ?? OverflowMenuHorizontal }} current={Boolean(nav.moreActive)} linkAs={linkAs} dotLabel={L.dot} />
+                </li>
+              ) : null}
+            </ul>
+          </nav>
+        ) : null}
+
+        <main className={cx('rds-app-shell__main', !expanded && 'rds-app-shell__main--rail')}>
+          {children}
+        </main>
+
+        {switcherOpen && switcher ? (
+          <AppSwitcherModal
+            switcher={switcher}
+            linkAs={linkAs}
+            labels={{ apps: L.apps, badgeOpen: L.badgeOpen, badgeAdmin: L.badgeAdmin, badgeBeta: L.badgeBeta }}
+            onClose={closeSwitcher}
+          />
+        ) : null}
+      </Theme>
+    </ShellContext.Provider>
   );
 }

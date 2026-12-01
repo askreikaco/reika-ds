@@ -1,44 +1,96 @@
-// AppShell: Carbon Header + SideNav (md and up), custom bottom tab bar (phone), main offset.
+// AppShell: Carbon Header (g100), side nav (md and up: rail or expanded, pinned footer), phone bottom tabs,
+// content offset. Sizes come from the REIKA tokens (topbar-h, sidenav-w, sidenav-rail, row-h).
 @use 'sass:map';
 @use '@carbon/styles/scss/spacing' as sp;
 @use '@carbon/styles/scss/type' as type;
 @use '@carbon/styles/scss/breakpoint' as bp;
 @use '../tokens' as tk;
 
-// Carbon Header is 3rem tall and fixed; the SideNav is 16rem wide and fixed from md up.
-$header-height: 3rem;
-$side-width: 16rem;
-// Phone bottom bar: 56px tall (3.5rem) plus the device safe-area inset.
-$tabbar-height: 3.5rem;
-// Each tab is at least 48px (3rem) wide: the touch target.
-$tab-min-width: 3rem;
+// Each touch target is at least the REIKA touch-target (3rem).
+$_touch: tk.$touch-target;
 
 .rds-app-shell {
   min-inline-size: 0;
 
-  &__main {
-    min-inline-size: 0;
-    padding-block-start: $header-height;
-  }
-
-  // The header's own nav is hidden below lg by Carbon; the app switcher is a phone and tablet control too.
-  &__switcher.cds--header__nav {
-    display: block;
-    padding-inline-start: 0;
+  &__header {
+    // The header is a Carbon Header (fixed, topbar-h tall): its name, switch and back sit in one row.
+    display: flex;
+    align-items: center;
   }
 
   &__name {
     overflow-wrap: anywhere;
+    @include type.type-style('heading-compact-01');
+
+    // Phone shows the page title in this bar instead of the app name.
+    @include bp.breakpoint-down(md) {
+      display: none;
+    }
   }
 
-  &__group-title {
-    padding-block: sp.$spacing-04 sp.$spacing-02;
-    padding-inline: sp.$spacing-05;
-    color: var(--cds-text-secondary);
-    @include type.type-style('label-01');
+  &__app-icon {
+    flex-shrink: 0;
+    margin-inline: sp.$spacing-03 0;
+    fill: currentColor;
   }
 
-  // Icon with its dot and badge: the wrapper is the anchor for both (top-end corner of the icon).
+  // Phone title in the bar: centred in the remaining width, at most half the bar, ellipsised.
+  &__title {
+    display: none;
+
+    @include bp.breakpoint-down(md) {
+      display: block;
+      max-inline-size: 50%;
+      margin-inline: auto;
+      overflow: hidden;
+      color: var(--cds-text-primary);
+      @include type.type-style('heading-compact-01');
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__header-end {
+    margin-inline-start: auto;
+  }
+
+  // Header buttons: switch and back are the same size and colour (light text on the g100 header).
+  &__switch,
+  &__back {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: $_touch;
+    block-size: $_touch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--cds-layer-hover);
+    }
+
+    &:focus-visible {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: -0.125rem;
+    }
+
+    svg {
+      display: block;
+      fill: currentColor;
+    }
+  }
+
+  &__switch[aria-expanded='true'] {
+    background: var(--cds-layer-selected);
+  }
+
+  // Icon with its dot and count: the wrapper is the anchor for both (top-end corner of the icon).
   &__icon-wrap {
     position: relative;
     display: inline-flex;
@@ -52,21 +104,123 @@ $tab-min-width: 3rem;
     }
   }
 
+  &__icon-badge {
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: -0.75rem;
+  }
+
   &__side-badge {
     display: inline-flex;
     margin-inline-start: sp.$spacing-03;
   }
 
-  // lg and up: the side nav is open beside the content.
-  @include bp.breakpoint-up(lg) {
-    &__main {
-      margin-inline-start: $side-width;
+  // Dot: top-end corner of the icon, 8px.
+  &__dot {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: -0.125rem;
+    inline-size: sp.$spacing-02;
+    block-size: sp.$spacing-02;
+    border-radius: 50%;
+    background: var(--cds-support-info);
+  }
+
+  // Screen-reader-only text (dot indicators).
+  &__sr {
+    position: absolute;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__group-title {
+    padding-block: sp.$spacing-04 sp.$spacing-02;
+    padding-inline: sp.$spacing-05;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  // Side nav (md and up). Starts below the header bar; the rail is sidenav-rail wide, expanded sidenav-w.
+  &__sidenav {
+    inset-block-start: tk.$topbar-h;
+    z-index: map.get(tk.$z-layers, 'shell');
+  }
+
+  &__sidenav-footer {
+    display: flex;
+    flex: none;
+    border-block-start: 1px solid var(--cds-border-subtle);
+  }
+
+  // Pinned collapse / expand row at the foot of the side nav.
+  &__sidenav-toggle {
+    display: flex;
+    align-items: center;
+    gap: sp.$spacing-05;
+    inline-size: 100%;
+    block-size: tk.$row-h;
+    margin: 0;
+    padding-inline: sp.$spacing-05;
+    border: 0;
+    background: transparent;
+    color: var(--cds-text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    @include type.type-style('body-compact-01');
+
+    &:hover {
+      background: var(--cds-layer-hover);
+      color: var(--cds-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: -0.125rem;
+    }
+
+    svg {
+      flex: none;
+    }
+  }
+
+  // Plain HTML (no React): the side nav and the bottom tabs switch at md (42rem) in CSS alone.
+  // React renders only one of them per viewport, so these rules change nothing there.
+  &__sidenav {
+    display: none;
+
+    @include bp.breakpoint-up(md) {
+      display: flex;
+    }
+  }
+
+  &__tabbar {
+    @include bp.breakpoint-up(md) {
+      display: none;
+    }
+  }
+
+  // Main content: offset by the side nav from md up (rail or expanded), padded below the header bar.
+  &__main {
+    min-inline-size: 0;
+    padding-block-start: tk.$topbar-h;
+
+    @include bp.breakpoint-up(md) {
+      margin-inline-start: tk.$sidenav-w;
+    }
+  }
+
+  &__main--rail {
+    @include bp.breakpoint-up(md) {
+      margin-inline-start: tk.$sidenav-rail;
     }
   }
 
   // Phone: the bottom bar sits over the content, so the content keeps its last lines clear of it.
   &--tabs &__main {
-    padding-block-end: calc(#{$tabbar-height} + env(safe-area-inset-bottom));
+    padding-block-end: calc(#{tk.$row-h} + env(safe-area-inset-bottom));
   }
 
   &__tabbar {
@@ -75,7 +229,7 @@ $tab-min-width: 3rem;
     inset-inline: 0;
     inset-block-end: 0;
     box-sizing: border-box;
-    block-size: calc(#{$tabbar-height} + env(safe-area-inset-bottom));
+    block-size: calc(#{tk.$row-h} + env(safe-area-inset-bottom));
     padding-block-end: env(safe-area-inset-bottom);
     background: var(--cds-layer-01);
     border-block-start: 1px solid var(--cds-border-subtle-01);
@@ -83,18 +237,18 @@ $tab-min-width: 3rem;
 
   &__tabs {
     display: flex;
-    block-size: $tabbar-height;
+    block-size: tk.$row-h;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  // Equal columns: each tab takes the same share of the bar.
   &__tab-item {
     display: flex;
     flex: 1 1 0;
-    min-inline-size: $tab-min-width;
-    max-inline-size: 100%;
     min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   &__tab {
@@ -108,7 +262,7 @@ $tab-min-width: 3rem;
     justify-content: center;
     gap: sp.$spacing-01;
     box-sizing: border-box;
-    min-block-size: $tab-min-width;
+    min-block-size: $_touch;
     padding-inline: sp.$spacing-02;
     color: var(--cds-text-secondary);
     text-decoration: none;
@@ -134,10 +288,6 @@ $tab-min-width: 3rem;
     }
   }
 
-  &__tab-icon {
-    fill: currentColor;
-  }
-
   &__tab-label {
     overflow: hidden;
     max-inline-size: 100%;
@@ -145,31 +295,66 @@ $tab-min-width: 3rem;
     white-space: nowrap;
   }
 
-  // Count badge: top-end corner of the icon.
-  &__tab-badge {
-    position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: -0.75rem;
+  // Switcher modal rows: icon tile, name and subtitle, end badge or chevron.
+  &__switcher-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  // Dot: top-end corner of the icon, 8px.
-  &__dot {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: -0.125rem;
-    inline-size: sp.$spacing-02;
-    block-size: sp.$spacing-02;
-    border-radius: 50%;
-    background: var(--cds-support-info);
+  &__switcher-row {
+    display: flex;
+    align-items: center;
+    gap: sp.$spacing-05;
+    min-block-size: sp.$spacing-10;
+    padding: sp.$spacing-03 0;
+    border-block-end: 1px solid var(--cds-border-subtle-01);
+    color: var(--cds-text-primary);
+    text-decoration: none;
+
+    &[aria-current='page'] {
+      color: var(--cds-text-primary);
+    }
+
+    &:hover {
+      background: var(--cds-layer-hover-01);
+    }
   }
 
-  // Screen-reader-only text (dot indicators).
-  &__sr {
-    position: absolute;
-    inline-size: 0.0625rem;
-    block-size: 0.0625rem;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  &__switcher-icon {
+    display: grid;
+    flex: 0 0 sp.$spacing-08;
+    place-items: center;
+    inline-size: sp.$spacing-08;
+    block-size: sp.$spacing-08;
+    background: var(--cds-layer-accent-01);
+    color: var(--cds-icon-primary);
+  }
+
+  &__switcher-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  &__switcher-name {
+    @include type.type-style('body-compact-02');
+  }
+
+  &__switcher-sub {
+    color: var(--cds-text-secondary);
+    @include type.type-style('body-compact-01');
+  }
+
+  &__switcher-end {
+    display: flex;
+    align-items: center;
+    margin-inline-start: auto;
+    color: var(--cds-icon-secondary);
+  }
+
+  &__switcher-signin {
+    margin-block-start: sp.$spacing-03;
   }
 }

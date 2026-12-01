@@ -50,6 +50,18 @@
     }
   }
 
+  // Phone, when the app shell shows the title in its header bar: visually hidden, still read by screen readers.
+  &__title--phone-hidden {
+    @include bp.breakpoint-down(md) {
+      position: absolute;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   &__subtitle,
   &__meta {
     margin: 0;

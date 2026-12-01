@@ -1,11 +1,10 @@
 import { afterEach, vi } from 'vitest';
 
-// Fakes window.matchMedia for one viewport: phone (below md) or desktop (md and up).
-// PHONE_QUERY is the only query the components use, so the answer is keyed on it.
-export function setViewport(kind: 'phone' | 'desktop'): void {
-  const phone = kind === 'phone';
+// Fakes window.matchMedia for one viewport: phone (below md), tablet (md to below lg), or desktop (lg and up).
+// The components use PHONE_QUERY and DESKTOP_QUERY only, so the answer is keyed on those two strings.
+export function setViewport(kind: 'phone' | 'tablet' | 'desktop'): void {
   window.matchMedia = vi.fn((query: string) => ({
-    matches: query === '(max-width: 41.98rem)' ? phone : false,
+    matches: query === '(max-width: 41.98rem)' ? kind === 'phone' : query === '(min-width: 66rem)' ? kind === 'desktop' : false,
     media: query,
     onchange: null,
     addEventListener: () => {},
