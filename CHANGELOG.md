@@ -2,6 +2,17 @@
 
 ## Unreleased (1.0.0)
 
+- New: DataTable props: `caption`, `loading`, `error` (+ `onRetry`), `rowHref`, `rowActions`, `rowMenu` (overflow), `onToggle` (toggle column), `columnVisibility` (picker), `stickyHeader`, `phoneCards` (label: value card mode below md), `pagination.pageBase` (0 or 1).
+- New: ListRow props: `tile`, `selectable`/`selected`/`onSelectChange`, `titleHref`, `menu`, `action`, `details` (disclosure), `variant` dense/danger/ghost; `ListRowGroupHeader` (aria-expanded).
+- New: StatusTag kinds `ok`, `err`, `grey` (aliases of good, bad, neutral); `person` chip with Avatar.
+- New: `Avatar` (circle or crest), `Badge` (count bubble, max+), `Skeleton`, `InlineLoading` (aria-live).
+- New: `Progress` kinds `meter` (width from --rds-meter-value) and `segments` (yes/pending/no with legend).
+- New: `Stat` `variant="kpi"`, `MoneyStat` (VND, source, as-of), `StatGroup` (three figures, never summed), `CardGrid`.
+- New: `CodeSnippet` (copy), `LogView`, `Sparkline`, `BarChart`, `LineChart`, `DonutChart` (plain SVG, --rk-chart-1..5, table fallback).
+- New (web): `dataTable`, `itemGroup`, `avatar`, `badge`, `skeleton`, `inlineLoading`, `meter`, `segmentBar`, `stat`, `moneyStat`, `statGrid`, `statGroup`, `cardGrid`, `clickableCard`, `codeSnippet`, `logView`, `sparkline`, `barChart`, `lineChart`, `donutChart`; `tag` kinds, `person`, `remove`; `listItem` `select`, `disclosure`, `leadingTile`; `timelineItem` `dot` and `redacted`; `section` `untitled`.
+- New (web): `web-container.css` (container-query breakpoints for the DataTable phone cards, stat and card grids). Deviation from the no-width-media rule in `web.css`, kept out of it on purpose; for review.
+- Baseline: `reika-ds.css` size re-baselined (components grew about 13.8 KB across the kit).
+
 - New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
 - New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
 - New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.

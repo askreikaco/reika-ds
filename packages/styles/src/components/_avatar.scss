@@ -1,0 +1,24 @@
+// Avatar: a person (circle) or a crest tile (square). Same box at every shape; initials on a token background.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: sp.$spacing-06;
+  block-size: sp.$spacing-06;
+  overflow: hidden;
+  background: var(--cds-layer-accent-01);
+  color: var(--cds-text-primary);
+  object-fit: cover;
+  font-variant-numeric: tabular-nums;
+  @include type.type-style('label-01');
+
+  &--circle { border-radius: 50%; }
+  &--crest { border-radius: 0; }
+  &--sm { inline-size: sp.$spacing-05; block-size: sp.$spacing-05; font-size: 0.625rem; }
+  &--lg { inline-size: sp.$spacing-08; block-size: sp.$spacing-08; @include type.type-style('heading-02'); }
+}

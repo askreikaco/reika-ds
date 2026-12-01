@@ -19,3 +19,80 @@
     inline-size: 100%;
   }
 }
+
+// Meter: a bar whose fill width is the --rds-meter-value custom property (0 to 100, set from the value in code).
+// No width classes. The track keeps its height at every width; the fill is a percentage of the track.
+.rds-meter {
+  position: relative;
+  inline-size: 100%;
+  block-size: sp.$spacing-03;
+  overflow: hidden;
+  background: var(--cds-layer-accent-01);
+
+  &__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--rds-meter-value, 0) * 1%);
+    max-inline-size: 100%;
+    background: var(--cds-interactive);
+  }
+}
+
+.rds-progress {
+  &__label,
+  &__count {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &--meter {
+    display: grid;
+    gap: sp.$spacing-02;
+  }
+}
+
+// Segmented bar: one whole split into yes / pending / no parts; each part's width comes from --rds-seg (percent).
+// Tone colours are shared by the parts and the legend swatches (the legend text carries the meaning too).
+.rds-segbar {
+  display: flex;
+  block-size: sp.$spacing-04;
+  overflow: hidden;
+  background: var(--cds-layer-accent-01);
+
+  &__seg {
+    flex: 0 0 auto;
+    inline-size: calc(var(--rds-seg, 0) * 1%);
+    min-inline-size: 0;
+    block-size: 100%;
+  }
+
+  &__tone--yes { background: var(--cds-support-success); }
+  &__tone--pending { background: var(--cds-support-warning); }
+  &__tone--no { background: var(--cds-support-error); }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp.$spacing-03 sp.$spacing-05;
+    margin: sp.$spacing-02 0 0;
+    padding: 0;
+    list-style: none;
+    @include type.type-style('label-01');
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: sp.$spacing-02;
+    color: var(--cds-text-secondary);
+  }
+
+  &__swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: sp.$spacing-03;
+    block-size: sp.$spacing-03;
+  }
+}
