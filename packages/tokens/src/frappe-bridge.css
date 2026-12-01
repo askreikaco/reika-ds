@@ -1,0 +1,24 @@
+/* Hand-written. Maps Frappe desk CSS variables to REIKA tokens. Copied to dist/ by scripts/build.mjs. */
+/* Load after tokens.css. Sizes follow the REIKA type scale (fs-1..fs-4, fs-11); radius is square (--rk-radius). */
+:root {
+  --text-color: var(--cds-text-primary);
+  --text-muted: var(--cds-text-secondary);
+  --text-light: var(--cds-text-placeholder);
+  --heading-color: var(--cds-text-primary);
+  --border-color: var(--cds-border-subtle-01);
+  --border-radius: var(--rk-radius);
+  --border-radius-sm: var(--rk-radius);
+  --border-radius-md: var(--rk-radius);
+  --border-radius-lg: var(--rk-radius);
+  --border-radius-xl: var(--rk-radius);
+  --text-xs: var(--rk-fs-11);
+  --text-sm: var(--rk-fs-1);
+  --text-base: var(--rk-fs-2);
+  --text-md: var(--rk-fs-3);
+  --text-lg: var(--rk-fs-4);
+  --font-stack: var(--rk-font-sans);
+  --bg-color: var(--cds-background);
+  --fg-color: var(--cds-text-primary);
+  --control-bg: var(--cds-field-01);
+  --primary: var(--cds-interactive);
+}

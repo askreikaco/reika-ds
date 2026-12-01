@@ -16,7 +16,7 @@ describe('determinism', () => {
     build(a);
     build(b);
     const names = readdirSync(a).sort();
-    expect(names).toEqual(['_tokens.scss', 'tokens.css', 'tokens.js', 'tokens.json', 'tokens.ts']);
+    expect(names).toEqual(['_breakpoints.scss', '_tokens.scss', 'frappe-bridge.css', 'tokens.css', 'tokens.js', 'tokens.json', 'tokens.literal.json', 'tokens.ts']);
     for (const name of names) {
       expect(readFileSync(join(b, name)).equals(readFileSync(join(a, name))), name).toBe(true);
     }
