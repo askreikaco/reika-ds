@@ -18,6 +18,7 @@ import { StateBlockPage } from './pages/StateBlockPage';
 import { SheetPage } from './pages/SheetPage';
 import { StatusTagPage } from './pages/StatusTagPage';
 import { ToolbarPage } from './pages/ToolbarPage';
+import { MoreListPage } from './pages/MoreListPage';
 
 export interface Route {
   slug: string;
@@ -34,6 +35,7 @@ export const routes: Route[] = [
   { slug: 'page-header', title: 'PageHeader', Page: PageHeaderPage },
   { slug: 'app-shell', title: 'AppShell', Page: AppShellPage },
   { slug: 'toolbar', title: 'Toolbar', Page: ToolbarPage },
+  { slug: 'more-list', title: 'MoreList', Page: MoreListPage },
   { slug: 'sheet', title: 'Sheet', Page: SheetPage },
   { slug: 'data-table', title: 'DataTable', Page: DataTablePage },
   { slug: 'choice-control', title: 'ChoiceControl', Page: ChoiceControlPage },

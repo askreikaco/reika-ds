@@ -1,0 +1,15 @@
+
+/* Framed demos (?frame=1): the page alone, full height. The AppShell demo iframes set their own width. */
+.catalog__framed {
+  block-size: 100vh;
+  overflow: hidden;
+  background: var(--cds-background);
+}
+
+.catalog__demo-frame {
+  display: block;
+  max-inline-size: 100%;
+  margin-block-start: 0.5rem;
+  border: 0.0625rem solid var(--cds-border-subtle-01);
+  background: var(--cds-background);
+}

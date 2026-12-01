@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ContentSwitcher, Switch, Theme } from '@carbon/react';
 import { routeFor, routes } from './routes';
+import { ShellDemo } from './pages/AppShellPage';
+
+// ?frame=1 renders only the page (or the shell demo for demo=shell), for iframes in the catalog.
+function framedParams(): { framed: boolean; demo: string | null } {
+  const params = new URLSearchParams(window.location.search);
+  return { framed: params.get('frame') === '1', demo: params.get('demo') };
+}
 
 // g10 = light, g100 = dark. The initial theme can come from ?theme=g100 (used for screenshots).
 type CatalogTheme = 'g10' | 'g100';
@@ -24,6 +31,11 @@ export function App() {
   const [theme, setTheme] = useState<CatalogTheme>(initialTheme);
   const current = routeFor(useHash());
   const { Page } = current;
+  const { framed, demo } = framedParams();
+
+  if (framed) {
+    return <Theme theme={theme}><main className="catalog__framed">{demo === 'shell' ? <ShellDemo /> : <Page />}</main></Theme>;
+  }
 
   return (
     <Theme theme={theme}>

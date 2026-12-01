@@ -7,12 +7,12 @@ Status: setting up. Plan: packages/tokens, packages/styles, packages/react, pack
 
 ## Install
 
-No registry account or token needed. Install from the GitHub release tarballs (v0.3.4):
+No registry account or token needed. Install from the GitHub release tarballs (v0.4.0):
 
 ```sh
-npm i https://github.com/askreikaco/reika-ds/releases/download/v0.3.4/reika-ds-react-0.3.4.tgz \
-      https://github.com/askreikaco/reika-ds/releases/download/v0.3.4/reika-ds-styles-0.3.4.tgz \
-      https://github.com/askreikaco/reika-ds/releases/download/v0.3.4/reika-ds-tokens-0.3.4.tgz
+npm i https://github.com/askreikaco/reika-ds/releases/download/v0.4.0/reika-ds-react-0.4.0.tgz \
+      https://github.com/askreikaco/reika-ds/releases/download/v0.4.0/reika-ds-styles-0.4.0.tgz \
+      https://github.com/askreikaco/reika-ds/releases/download/v0.4.0/reika-ds-tokens-0.4.0.tgz
 ```
 
 Each tarball's internal dependencies point at the matching release asset, so the URLs above resolve without npm registry access. `SHA256SUMS` is attached to each release. Publishing to the npm registry is planned for later.
@@ -50,6 +50,134 @@ const RouterLink = forwardRef(({ href, ...rest }, ref) => <Link ref={ref} to={hr
 ```
 
 `linkAs` receives the same class names, `href` and children as the default `<a>`. Without it the output is unchanged.
+
+## App shell (`AppShell`, `PageHeader`, More list)
+
+`AppShell` is the one shell of every REIKA app: a g100 header with the app switcher, a side nav (tablet and up, rail or expanded, with a pinned collapse row), phone bottom tabs with More, and the content area. Breakpoints: phone below 42rem (header title, bottom tabs), tablet 42rem to 66rem (rail by default), desktop from 66rem (expanded by default).
+
+```jsx
+import { AppShell, PageHeader, MoreSection, MoreRow, AccountCard, SignOutRow, ThemeChoice } from '@reika-ds/react';
+
+<AppShell
+  appName="Example app"
+  switcher={{ apps, currentId: 'one', signIn: { label: 'Sign in', href: '/sign-in' } }}
+  nav={{
+    groups: [{ id: 'work', label: 'Work', items: [{ id: 'tasks', label: 'Tasks', href: '/tasks', icon: Task, badge: 4 }] }],
+    tabs: [{ id: 'tasks', label: 'Tasks', href: '/tasks', icon: Task }],
+    more: { id: 'more', href: '/more', icon: Settings },
+    moreActive: false,
+  }}
+  currentId="tasks"
+  back={{ href: '/home', phoneOnly: true }}
+  title="Tasks"
+  sideNav={{ persistKey: 'example.nav' }}
+  linkAs={RouterLink}
+>
+  <PageHeader title="Tasks" linkAs={RouterLink} />
+</AppShell>;
+```
+
+- `linkAs` renders every link of the shell (see Router links above). The switcher modal opens external apps as plain anchors in a new tab.
+- `back` replaces the switcher button on phone. `phoneOnly` hides it from tablet up (top-level pages).
+- `title` shows the page title in the phone header bar. `PageHeader` inside the shell then hides its own title on phone (still read by screen readers); `hideTitleOnPhone` overrides it.
+- `sideNav.persistKey` stores the rail or expanded choice in localStorage (guarded: a blocked store only loses the choice).
+- `theme` sets the content colour theme (white, g10, g90, g100); the header is always g100.
+- Other parts: `MoreSection`, `MoreRow`, `AccountCard`, `SignOutRow` (with `confirm`), `ThemeChoice`, `OfflineBanner` and `UpdateToast`. All are presentational: the app supplies the data, the routing, the storage and the sign-out.
+
+### Plain HTML (no React)
+
+For plain HTML/JS pages (for example the REIKA Bot dashboard, offline). Load `@reika-ds/styles/dist/reika-ds.css` (it includes Carbon's base) and put the markup below in the page. Classes are the ones `AppShell` renders; the md (42rem) switch between the side nav and the bottom tabs is CSS only, so the same markup works at every width. The root carries a Carbon theme class (`cds--white`, `cds--g10`, `cds--g90` or `cds--g100`) for the content area.
+
+```html
+<div class="rds-app-shell cds--white rds-app-shell--tabs">
+  <header class="cds--header rds-app-shell__header" aria-label="Example app">
+    <button type="button" class="rds-app-shell__switch" aria-label="Switch app" aria-haspopup="dialog" aria-expanded="false">
+      <svg width="20" height="20" aria-hidden="true"><!-- switcher icon --></svg>
+    </button>
+    <span class="rds-app-shell__name">Example app</span>
+    <span class="rds-app-shell__title">Example page</span>
+    <div class="cds--header__global rds-app-shell__header-end"><!-- header actions --></div>
+  </header>
+
+  <nav class="cds--side-nav rds-app-shell__sidenav" aria-label="Main navigation">
+    <ul class="cds--side-nav__items">
+      <li role="presentation" class="rds-app-shell__group-title">Work</li>
+      <li><a class="cds--side-nav__link" href="#/tasks" aria-current="page">Tasks</a></li>
+      <li><a class="cds--side-nav__link" href="#/docs">Docs <span class="rds-app-shell__side-badge"><span class="cds--tag cds--tag--red cds--tag--sm">4</span></span></a></li>
+    </ul>
+    <div class="rds-app-shell__sidenav-footer">
+      <button type="button" class="rds-app-shell__sidenav-toggle" aria-label="Collapse navigation" aria-expanded="true">
+        <svg width="16" height="16" aria-hidden="true"><!-- chevron --></svg>
+        <span class="rds-app-shell__sidenav-toggle-text">Collapse navigation</span>
+      </button>
+    </div>
+  </nav>
+
+  <nav class="rds-app-shell__tabbar" aria-label="Main navigation">
+    <ul class="rds-app-shell__tabs">
+      <li class="rds-app-shell__tab-item">
+        <a class="rds-app-shell__tab rds-app-shell__tab--current" href="#/tasks" aria-current="page" title="Tasks">
+          <span class="rds-app-shell__icon-wrap"><svg width="20" height="20" aria-hidden="true"><!-- icon --></svg></span>
+          <span class="rds-app-shell__tab-label">Tasks</span>
+        </a>
+      </li>
+      <li class="rds-app-shell__tab-item">
+        <a class="rds-app-shell__tab" href="#/docs" title="Docs">
+          <span class="rds-app-shell__icon-wrap"><svg width="20" height="20" aria-hidden="true"><!-- icon --></svg><span class="rds-app-shell__dot" aria-hidden="true"></span><span class="rds-app-shell__sr">Has updates</span></span>
+          <span class="rds-app-shell__tab-label">Docs</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="rds-app-shell__main">
+    <!-- page content -->
+  </main>
+</div>
+```
+
+The host script toggles the rail (the collapsed side nav) and keeps the stored choice. Nothing else is needed:
+
+```js
+const toggle = document.querySelector('.rds-app-shell__sidenav-toggle');
+const side = document.querySelector('.rds-app-shell__sidenav');
+const main = document.querySelector('.rds-app-shell__main');
+const KEY = 'example.nav';
+
+function setRail(rail) {
+  side.classList.toggle('cds--side-nav--rail', rail);   // Carbon rail width
+  main.classList.toggle('rds-app-shell__main--rail', rail); // content offset
+  toggle.setAttribute('aria-expanded', String(!rail));
+  toggle.setAttribute('aria-label', rail ? 'Expand navigation' : 'Collapse navigation');
+  toggle.querySelector('.rds-app-shell__sidenav-toggle-text').hidden = rail;
+  try { localStorage.setItem(KEY, rail ? 'rail' : 'expanded'); } catch (e) { /* storage blocked */ }
+}
+
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+const wide = window.matchMedia('(min-width: 66rem)').matches;
+setRail(stored ? stored === 'rail' : !wide);
+toggle.addEventListener('click', () => setRail(toggle.getAttribute('aria-expanded') === 'true'));
+```
+
+Rules for the markup: `.rds-app-shell--tabs` adds the bottom padding for the phone tab bar (leave it off when there are no tabs). Mark exactly one nav link and one tab `aria-current="page"`. Phone shows the header title and the tab bar; from 42rem the side nav and the content offset apply.
+
+## Migration 0.3 -> 0.4
+
+0.4.0 is a minor release with breaking changes to `AppShell`.
+
+| 0.3.4 | 0.4.0 |
+| --- | --- |
+| `nav={AppShellNavItem[]}` with `group: string` on each item | `nav={{ groups: NavGroup[], tabs, more, moreActive }}`; items sit in `groups[].items` |
+| `more={{ label, href }}` (fifth phone tab) | `nav.more` (fifth tab); phone tabs are `nav.tabs` (at most four) |
+| `current="id"` | `currentId="id"` (nav item id) |
+| `switcher={{ apps, onSelect }}` with `apps[].current` (header menu) | `switcher={{ apps, currentId, signIn? }}`: a button opens a modal; `onSelect` is gone, rows navigate through `linkAs` |
+| `labels.toggleNav` | `labels.collapse` and `labels.expand` (pinned footer row) |
+| side nav content offset at lg only | offset from 42rem (rail or expanded) |
+| no back control | `back`, `title`, `headerEnd`, `taskMode`, `sideNav`, `theme` and `linkAs` are new or kept |
+| `PageHeader` title always visible | hidden visually on phone inside `AppShell` with `title`; `linkAs` for back and breadcrumb links |
+
+Steps: rename `group` to `groups`, move `more` into `nav`, rename `current` to `currentId`, and replace the switcher `current` flags with `switcher.currentId`. Apps that pass no `switcher` keep the plain app name.
 
 ## Development
 
