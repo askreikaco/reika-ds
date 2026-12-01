@@ -1,4 +1,6 @@
+import { planEviction, pinKey, resolveCapBytes, scanRows, TARGET_RATIO, type ScannedRow } from './budget';
 import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto';
+import { deviceState } from './device';
 import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb';
 import type {
   ApplyResult,
@@ -8,8 +10,10 @@ import type {
   ExportPayload,
   NewRecord,
   OutboxOp,
+  OverBudgetEvent,
   SignOutResult,
   Store,
+  UsageReport,
 } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,8 +23,20 @@ const RESERVED = new Set([OUTBOX, META]);
 interface RecordRow {
   id: string;
   updatedAt: number;
+  /** Last access (write or get), epoch ms. Drives LRU eviction. */
+  la?: number;
   iv: Uint8Array;
   ct: ArrayBuffer;
+}
+
+const PINS = 'pins';
+
+interface BudgetReport {
+  overBudget: boolean;
+  unsent: number;
+  bytes: number;
+  capBytes: number;
+  error?: string;
 }
 
 /** What is stored per outbox op: id and ts in clear, the op itself sealed. */
@@ -53,6 +69,15 @@ function validateOptions(o: CreateStoreOptions): void {
     if (!c || RESERVED.has(c)) throw new Error(`invalid collection name "${c}"`);
   }
   if (new Set(o.collections).size !== o.collections.length) throw new Error('duplicate collection names');
+  const b = o.budget;
+  if (b) {
+    for (const [k, v] of [['accountMB', b.accountMB], ['moduleMB', b.moduleMB]] as const) {
+      if (v !== undefined && !(Number.isFinite(v) && v > 0)) throw new Error(`budget.${k} must be a positive number`);
+    }
+    if (b.module !== undefined && (typeof b.module !== 'string' || b.module === '')) {
+      throw new Error('budget.module must be a non-empty string');
+    }
+  }
 }
 
 async function loadOrCreateKey(db: IDBDatabase): Promise<CryptoKey> {
@@ -125,9 +150,19 @@ class StoreImpl implements Store {
   async get(coll: string, id: string): Promise<DataRecord | undefined> {
     const db = this.live();
     const store = this.coll(coll);
-    const row = (await reqP(db.transaction(store, 'readonly').objectStore(store).get(id))) as
-      | RecordRow
-      | undefined;
+    // Reads also touch lastAccess so LRU eviction keeps recently used records.
+    const tx = db.transaction(store, 'readwrite');
+    const os = tx.objectStore(store);
+    const row = await new Promise<RecordRow | undefined>((resolve, reject) => {
+      const req = os.get(id);
+      req.onsuccess = () => {
+        const found = req.result as RecordRow | undefined;
+        if (found) os.put({ ...found, la: Date.now() }, id);
+        resolve(found);
+      };
+      req.onerror = () => reject(req.error);
+    });
+    await txDone(tx);
     if (!row) return undefined;
     return (await open(this.key, row, recordAad(coll, id))) as DataRecord;
   }
@@ -148,13 +183,19 @@ class StoreImpl implements Store {
     return this.exclusive(async () => {
       const db = this.live();
       const stored: DataRecord = { ...record, id: record.id, updatedAt: Date.now() };
-      const row: RecordRow = { id: stored.id, updatedAt: stored.updatedAt, ...(await seal(this.key, stored, recordAad(coll, stored.id))) };
+      const row: RecordRow = {
+        id: stored.id,
+        updatedAt: stored.updatedAt,
+        la: stored.updatedAt,
+        ...(await seal(this.key, stored, recordAad(coll, stored.id))),
+      };
       const opId = crypto.randomUUID();
       const outRow = await this.sealOp(opId, stored.updatedAt, { coll, op: 'put', record: stored });
       const tx = db.transaction([store, OUTBOX], 'readwrite');
       tx.objectStore(store).put(row, stored.id);
       tx.objectStore(OUTBOX).add(outRow);
       await txDone(tx);
+      await this.reportBudget(await this.runBudget());
       return stored;
     });
   }
@@ -234,14 +275,18 @@ class StoreImpl implements Store {
       for (const r of latest.values()) {
         const cur = localAt.get(r.id);
         if (cur !== undefined && cur >= r.updatedAt) continue; // local is newer or equal: keep local
-        writes.push({ id: r.id, updatedAt: r.updatedAt, ...(await seal(this.key, r, recordAad(coll, r.id))) });
+        writes.push({ id: r.id, updatedAt: r.updatedAt, la: Date.now(), ...(await seal(this.key, r, recordAad(coll, r.id))) });
       }
       if (writes.length > 0) {
         const tx = db.transaction(store, 'readwrite');
         for (const w of writes) tx.objectStore(store).put(w, w.id);
         await txDone(tx);
       }
-      return { applied: writes.length, skipped: records.length - writes.length };
+      const result: ApplyResult = { applied: writes.length, skipped: records.length - writes.length };
+      const budget = await this.runBudget();
+      await this.reportBudget(budget);
+      if (budget.overBudget) return { ...result, overBudget: true, unsent: budget.unsent };
+      return result;
     });
   }
 
@@ -306,6 +351,107 @@ class StoreImpl implements Store {
       outbox: await this.outbox(),
     };
     return encryptExport(payload, passphrase);
+  }
+
+  async usage(): Promise<UsageReport> {
+    const db = this.live();
+    const rows = await scanRows(db, [...this.options.collections]);
+    const report: UsageReport = { bytes: 0, records: 0, byCollection: {} };
+    for (const r of rows) {
+      report.bytes += r.bytes;
+      report.records += 1;
+      const c = (report.byCollection[r.coll] ??= { bytes: 0, records: 0 });
+      c.bytes += r.bytes;
+      c.records += 1;
+    }
+    return report;
+  }
+
+  async pin(coll: string, id: string): Promise<void> {
+    this.coll(coll);
+    return this.exclusive(async () => {
+      const pins = new Set(await this.pinList());
+      pins.add(pinKey(coll, id));
+      await this.writePins([...pins]);
+    });
+  }
+
+  async unpin(coll: string, id: string): Promise<void> {
+    this.coll(coll);
+    return this.exclusive(async () => {
+      const pins = new Set(await this.pinList());
+      pins.delete(pinKey(coll, id));
+      await this.writePins([...pins]);
+    });
+  }
+
+  private async pinList(): Promise<string[]> {
+    const db = this.live();
+    const v = await reqP(db.transaction(META, 'readonly').objectStore(META).get(PINS));
+    return Array.isArray(v) ? (v as string[]) : [];
+  }
+
+  private async writePins(pins: string[]): Promise<void> {
+    const db = this.live();
+    const tx = db.transaction(META, 'readwrite');
+    tx.objectStore(META).put(pins, PINS);
+    await txDone(tx);
+  }
+
+  /**
+   * Evicts LRU synced, unpinned records when over the cap (min of account and module) or the
+   * device limit, down to 90% of the limit. Records with a pending outbox op are never evicted.
+   * Never throws: the write that triggered it is already committed.
+   */
+  private async runBudget(): Promise<BudgetReport> {
+    try {
+      return await this.enforceBudget();
+    } catch (err) {
+      const capBytes = resolveCapBytes(this.options.budget);
+      return { overBudget: true, unsent: 0, bytes: 0, capBytes, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  private async enforceBudget(): Promise<BudgetReport> {
+    const db = this.live();
+    const capBytes = resolveCapBytes(this.options.budget);
+    const rows: ScannedRow[] = await scanRows(db, [...this.options.collections]);
+    const bytes = rows.reduce((n, r) => n + r.bytes, 0);
+    const ops = await this.outbox();
+    const protectedKeys = new Set<string>([...(await this.pinList()), ...ops.map((o) => pinKey(o.coll, o.record.id))]);
+
+    const dev = await deviceState();
+    const capNeed = bytes > capBytes ? bytes - TARGET_RATIO * capBytes : 0;
+    const deviceNeed = dev.usage !== null && dev.usage > dev.limitBytes ? dev.usage - TARGET_RATIO * dev.limitBytes : 0;
+    const needFree = Math.max(capNeed, deviceNeed);
+
+    let freed = 0;
+    if (needFree > 0) {
+      const plan = planEviction(rows, protectedKeys, needFree);
+      freed = plan.freed;
+      if (plan.victims.length > 0) {
+        const tx = db.transaction(plan.victims.map((v) => colStore(v.coll)), 'readwrite');
+        for (const v of plan.victims) tx.objectStore(colStore(v.coll)).delete(v.id);
+        await txDone(tx);
+      }
+    }
+    return { overBudget: needFree > 0 && freed < needFree, unsent: ops.length, bytes, capBytes };
+  }
+
+  private async reportBudget(report: BudgetReport): Promise<void> {
+    if (!report.overBudget) return;
+    const event: OverBudgetEvent = {
+      overBudget: true,
+      unsent: report.unsent,
+      bytes: report.bytes,
+      capBytes: report.capBytes,
+      ...(report.error ? { error: report.error } : {}),
+    };
+    try {
+      this.options.budget?.onOverBudget?.(event);
+    } catch {
+      // A throwing app callback must not fail the committed write.
+    }
   }
 
   close(): void {

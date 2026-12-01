@@ -31,6 +31,36 @@ export type SignOutResult =
 export interface ApplyResult {
   applied: number;
   skipped: number;
+  /** Present only when the store is still over budget after eviction. Unsent local writes are never dropped. */
+  overBudget?: true;
+  unsent?: number;
+}
+
+export interface BudgetOptions {
+  /** Whole-account cap for this store, MB. Default 100. */
+  accountMB?: number;
+  /** Module cap, MB. Default 25. Applies only when `module` is set (cap = lower of the two). */
+  moduleMB?: number;
+  /** Module name, e.g. "social". Used in reports; enables moduleMB. */
+  module?: string;
+  /** Called when a local write or remote merge leaves the store over budget. Writes still succeed. */
+  onOverBudget?: (event: OverBudgetEvent) => void;
+}
+
+export interface OverBudgetEvent {
+  overBudget: true;
+  /** Outbox ops that are not yet acknowledged; their records are never evicted. */
+  unsent: number;
+  bytes: number;
+  capBytes: number;
+  /** Set when budget enforcement itself failed; the write is still committed. */
+  error?: string;
+}
+
+export interface UsageReport {
+  bytes: number;
+  records: number;
+  byCollection: Record<string, { bytes: number; records: number }>;
 }
 
 export interface Store {
@@ -59,6 +89,11 @@ export interface Store {
   onRevoked(): Promise<{ discarded: number }>;
   /** All collections plus the outbox, encrypted with a key derived from the passphrase. */
   exportEncrypted(passphrase: string): Promise<Uint8Array>;
+  /** Approximate bytes and record counts, total and per collection. */
+  usage(): Promise<UsageReport>;
+  /** Pinned records are never evicted. Pinning does not need the record to exist yet. */
+  pin(coll: string, id: string): Promise<void>;
+  unpin(coll: string, id: string): Promise<void>;
   /** Closes the connection without deleting anything. */
   close(): void;
 }
@@ -71,6 +106,8 @@ export interface CreateStoreOptions {
   /** IndexedDB version. Bump when the collection list changes. */
   schemaVersion: number;
   collections: string[];
+  /** Local size budget. Defaults: accountMB 100, moduleMB 25. */
+  budget?: BudgetOptions;
 }
 
 export interface ExportPayload {
