@@ -37,13 +37,18 @@ function isAbsolute(href: string): boolean {
 // Body of one switcher row: icon, name and subtitle, and the end (badge, launch or chevron).
 function RowBody({ app, labels }: { app: SwitcherApp; labels: SwitcherLabels }) {
   const Icon = app.icon;
+  // Tile: the app's icon, or its first letter when it has none.
   return (
     <>
       {Icon ? (
         <span className="rds-app-shell__switcher-icon" aria-hidden="true">
           <Icon size={20} />
         </span>
-      ) : null}
+      ) : (
+        <span className="rds-app-shell__switcher-icon rds-app-shell__switcher-tile" aria-hidden="true">
+          {app.label.trim().charAt(0).toUpperCase()}
+        </span>
+      )}
       <span className="rds-app-shell__switcher-text">
         <span className="rds-app-shell__switcher-name">{app.label}</span>
         {app.subtitle ? <span className="rds-app-shell__switcher-sub">{app.subtitle}</span> : null}

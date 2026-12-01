@@ -155,3 +155,6 @@ body {
 .catalog__button {
   margin-block-end: 0.5rem;
 }
+
+/* shell part 2 demo helpers */
+.catalog__frame-box { min-block-size: 32rem; border: 1px solid var(--cds-border-subtle-01); overflow: hidden; }

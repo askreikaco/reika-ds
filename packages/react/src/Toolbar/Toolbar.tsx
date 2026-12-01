@@ -17,6 +17,8 @@ export interface ToolbarLabels {
   sort?: string;
   columns?: string;
   done?: string;
+  clearFilters?: string;
+  activeFilters?: string;
 }
 
 const DEFAULT_LABELS: Required<ToolbarLabels> = {
@@ -27,6 +29,8 @@ const DEFAULT_LABELS: Required<ToolbarLabels> = {
   sort: 'Sort',
   columns: 'Columns',
   done: 'Done',
+  clearFilters: 'Clear filters',
+  activeFilters: 'Active filters',
 };
 
 export interface ToolbarProps {
@@ -36,6 +40,12 @@ export interface ToolbarProps {
   onQuick?: (id: string) => void;
   /** Filter controls. Inline on md and up; in a Sheet on phone. */
   filters?: ReactNode;
+  /** Number of active filters: a count badge on the phone Filter button. */
+  filterCount?: number;
+  /** Active filters as removable chips, shown under the search row. onRemove (optional) removes one. */
+  activeFilters?: Array<{ id: string; label: string; onRemove?: () => void }>;
+  /** Clear filters button, shown with the chips. */
+  onClearFilters?: () => void;
   sort?: { options: ToolbarOption[]; value: string; onChange: (id: string) => void };
   /** Column visibility: each option toggles its id in value. */
   columns?: { options: ToolbarOption[]; value: string[]; onChange: (ids: string[]) => void };
@@ -49,7 +59,21 @@ export interface ToolbarProps {
 
 // One toolbar above a list or table: search, quick chips, filters, sort, columns, count.
 // Phone: the filters move into a bottom Sheet opened by a Filters button.
-export function Toolbar({ search, quick, onQuick, filters, sort, columns, actions, count, density = 'default', labels }: ToolbarProps) {
+export function Toolbar({
+  search,
+  quick,
+  onQuick,
+  filters,
+  filterCount,
+  activeFilters,
+  onClearFilters,
+  sort,
+  columns,
+  actions,
+  count,
+  density = 'default',
+  labels,
+}: ToolbarProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const phone = useIsPhone();
   const searchId = useId();
@@ -62,6 +86,7 @@ export function Toolbar({ search, quick, onQuick, filters, sort, columns, action
     filters && phone ? (
       <Button kind="tertiary" size={size} renderIcon={Filter} onClick={() => setFiltersOpen(true)} className="rds-toolbar__filter-button">
         {L.filters}
+        {filterCount && filterCount > 0 ? <span className="rds-toolbar__badge">{filterCount}</span> : null}
       </Button>
     ) : null;
   const filterControl = filters && !phone ? <div className="rds-toolbar__filters">{filters}</div> : null;
@@ -104,6 +129,28 @@ export function Toolbar({ search, quick, onQuick, filters, sort, columns, action
               {chip.label}
             </Tag>
           ))}
+        </div>
+      ) : null}
+
+      {activeFilters && activeFilters.length > 0 ? (
+        <div className="rds-toolbar__chips" role="group" aria-label={L.activeFilters}>
+          {activeFilters.map((chip) => (
+            <Tag
+              key={chip.id}
+              as={chip.onRemove ? 'button' : undefined}
+              type="blue"
+              size={size}
+              onClick={chip.onRemove}
+              className="rds-toolbar__chip rds-toolbar__active"
+            >
+              {chip.label}
+            </Tag>
+          ))}
+          {onClearFilters ? (
+            <Button kind="ghost" size={size} onClick={onClearFilters} className="rds-toolbar__clear">
+              {L.clearFilters}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 

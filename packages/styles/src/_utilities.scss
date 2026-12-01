@@ -167,3 +167,89 @@ $rk-measures: (
 .rk-truncate-front {
   @include trunc.text-truncate-front;
 }
+
+// Public (signed-out) frame, 1.0: plain-HTML classes rk-public-* (publicFrame(), PublicFrame, AuthCard).
+.rk-public {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-block-size: 100vh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.rk-public-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-sp-04);
+  min-block-size: var(--rk-topbar-h);
+  padding-inline: var(--rk-sp-05);
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.rk-public-bar__brand {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--rk-touch-min);
+  min-inline-size: 0;
+}
+
+.rk-public-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-sp-02);
+}
+
+.rk-public-main {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-inline-size: 0;
+  padding: var(--rk-sp-07) var(--rk-sp-05);
+}
+
+.rk-public-card {
+  display: grid;
+  gap: var(--rk-sp-05);
+  inline-size: 100%;
+  max-inline-size: min(100%, var(--rk-content-w));
+  padding: var(--rk-sp-06) var(--rk-sp-05);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+}
+
+// The card logo sits on a g100 plate (the brand colour of the top bar), so the white wordmark always reads.
+.rk-public-card__logo {
+  justify-self: start;
+  padding: var(--rk-sp-03) var(--rk-sp-04);
+  background: var(--cds-background);
+}
+
+.rk-public-card__title {
+  margin: 0;
+  color: var(--cds-text-primary);
+  font-size: var(--rk-fs-5);
+  line-height: var(--rk-lh-5);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rk-public-card__body {
+  display: grid;
+  gap: var(--rk-sp-04);
+  min-inline-size: 0;
+}
+
+.rk-public-card__foot {
+  color: var(--cds-text-secondary);
+  font-size: var(--rk-fs-2);
+  line-height: var(--rk-lh-2);
+}
+
+.rk-public-footer {
+  padding: var(--rk-sp-04) var(--rk-sp-05);
+  color: var(--cds-text-secondary);
+  font-size: var(--rk-fs-1);
+  line-height: var(--rk-lh-1);
+}

@@ -10,9 +10,11 @@ describe('build', () => {
     const b = await build(mkdtempSync(join(tmpdir(), 'rds-web-b-')));
     const names = readdirSync(a).sort();
     expect(names).toEqual([
+      'brand',
       'catalog.html',
       'components.js',
       'confirm.js',
+      'controls.js',
       'fonts',
       'forms-controller.js',
       'forms.js',
@@ -24,6 +26,8 @@ describe('build', () => {
       'tokens.css',
       'web-components.html',
       'web-forms.html',
+      'web-shell2-nojs.html',
+      'web-shell2.html',
       'web.css',
     ]);
     for (const n of names) {

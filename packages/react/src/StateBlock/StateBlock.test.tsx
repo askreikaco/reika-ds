@@ -98,3 +98,17 @@ describe('StateBlock', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 });
+
+describe('StateBlock kinds added in 1.0', () => {
+  it('success is a status tile with a check, expired is an alert, redirecting is busy', () => {
+    const { container, rerender } = render(<StateBlock kind="success" title="Example saved" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Example saved');
+    expect(container.querySelector('[data-kind="success"]')).toBeInTheDocument();
+    rerender(<StateBlock kind="expired" title="Example expired" message="Example sign in again" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Example sign in again');
+    rerender(<StateBlock kind="redirecting" title="Example moving" message="Example to the bank" />);
+    const busy = container.querySelector('[data-kind="redirecting"]');
+    expect(busy).toHaveAttribute('aria-busy', 'true');
+    expect(busy).toHaveTextContent('Example to the bank');
+  });
+});

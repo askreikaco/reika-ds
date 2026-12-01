@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderCatalog } from './catalog.mjs';
 import { renderShellCatalog } from './shell-catalog.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
+import { renderShell2Demo, renderShell2NoJs } from './shell2-demo.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,6 +38,12 @@ export async function build(out = join(root, 'dist')) {
   }
   await writeFile(join(out, 'web-components.html'), renderShellCatalog());
   await writeFile(join(out, 'web-forms.html'), renderFormsDemo());
+  // Shell part 2 demo (1.0): the page and the REIKA logos it shows (light for light backgrounds, dark for dark).
+  await writeFile(join(out, 'web-shell2.html'), renderShell2Demo());
+  await writeFile(join(out, 'web-shell2-nojs.html'), renderShell2NoJs());
+  await mkdir(join(out, 'brand'), { recursive: true });
+  const brandDir = join(root, '..', 'assets', 'brand');
+  for (const f of ['reika-logo-light.png', 'reika-logo-dark.png']) await copyFile(join(brandDir, f), join(out, 'brand', f));
   return out;
 }
 

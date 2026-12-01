@@ -122,3 +122,36 @@
     }
   }
 }
+
+// Toolbar 1.0: count badge on the phone Filter button, active filter chips and Clear filters (React Toolbar).
+.rds-toolbar {
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--rk-icon-md);
+    block-size: var(--rk-icon-md);
+    margin-inline-start: sp.$spacing-02;
+    padding-inline: sp.$spacing-01;
+    border-radius: var(--rk-radius-pill);
+    background: var(--cds-interactive);
+    color: var(--cds-text-on-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-02;
+  }
+
+  &__chip {
+    min-block-size: 2.75rem;
+  }
+
+  &__clear {
+    min-block-size: 2.75rem;
+  }
+}
+

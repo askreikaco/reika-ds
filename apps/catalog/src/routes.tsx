@@ -21,6 +21,7 @@ import { StatusTagPage } from './pages/StatusTagPage';
 import { ToolbarPage } from './pages/ToolbarPage';
 import { MoreListPage } from './pages/MoreListPage';
 import { CarbonPartsPage } from './pages/CarbonPartsPage';
+import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages/Shell2Pages';
 
 export interface Route {
   slug: string;
@@ -50,6 +51,10 @@ export const routes: Route[] = [
   { slug: 'num-cell', title: 'NumCell', Page: NumCellPage },
   { slug: 'thumb', title: 'Thumb', Page: ThumbPage },
   { slug: 'chart-card', title: 'ChartCard', Page: ChartCardPage },
+  { slug: 'menu', title: 'Menu and tooltip', Page: MenuPage },
+  { slug: 'record-header', title: 'RecordHeader and toolbar filters', Page: RecordHeaderPage },
+  { slug: 'public-frame', title: 'PublicFrame, theme, language', Page: PublicFramePage },
+  { slug: 'states', title: 'States and sync', Page: StatesPage },
   { slug: 'carbon-parts', title: 'Carbon parts', Page: CarbonPartsPage },
 ];
 

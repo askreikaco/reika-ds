@@ -15,8 +15,28 @@ export {
   timeline,
   emptyState,
   button,
+  tooltip,
+  popover,
+  pageHeader,
+  recordHeader,
+  skipLink,
+  publicFrame,
+  authCard,
+  themeChoice,
+  THEME_MODES,
+  LANGUAGES,
+  languageSelect,
+  stateBlock,
+  STATE_KINDS,
+  lockedState,
+  syncIndicator,
+  syncText,
+  SYNC_LABELS,
+  outboxBanner,
+  maskedValue,
 } from './components.js';
-export { menuController, sheetController, openMenu, openSheet } from './menu-controller.js';
+export { menuController, sheetController, openMenu, openSheet, tooltipController } from './menu-controller.js';
+export { themeController, revealController, toolbarController, applyTheme } from './controls.js';
 export { openConfirm } from './confirm.js';
 export {
   input,

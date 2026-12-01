@@ -144,17 +144,39 @@ export function section(o) {
 // ---------------------------------------------------------------------------------------------------------------
 /**
  * @param {{ search?: { label: string, placeholder?: string, value?: string, name?: string, id?: string },
- *   actions?: Array<object>, sticky?: boolean, count?: string, attrs?: object }} o
+ *   actions?: Array<object>, sticky?: boolean, count?: string, attrs?: object,
+ *   id?: string, filters?: any, filterCount?: number, filterSheetId?: string, chips?: Array<{ label: string, href: string }>,
+ *   clear?: { href: string }, labels?: { filter?: string, clear?: string, active?: string, done?: string } }} o
  *  actions: iconButton() option objects or raw() markup.
+ *  filters: the inline filter controls (raw markup, each control with its own label). Below 42rem (toolbarController
+ *    adds rds-tbar--phone) they move into a sheet behind a Filter button with filterCount as a badge.
+ *    filterSheetId: id of that sheet (default '<toolbar id>-filters', or 'rds-tbar-filters' when the toolbar has no id).
+ *  chips: active filters, one link each (href removes it); clear: the Clear filters link (shown with chips).
+ *  Links work without JS; the sheet needs sheetController and the phone move needs toolbarController.
  */
 export function toolbar(o = {}) {
   const s = o.search;
+  const L = { filter: 'Filter', clear: 'Clear filters', active: 'Active filters', done: 'Done', ...(o.labels || {}) };
   const search = s
     ? `<label class="rds-tbar__search">${icon('search', 'rds-tbar__search-icon')}<span class="rds-vh">${esc(s.label)}</span><input${attrs({ type: 'search', class: 'rds-tbar__input', name: s.name, id: s.id, value: s.value, placeholder: s.placeholder, autocomplete: 'off' })}></label>`
     : '';
+  const hasFilters = has(o.filters);
+  const sheetId = o.filterSheetId || (o.attrs && o.attrs.id ? `${o.attrs.id}-filters` : 'rds-tbar-filters');
+  const count = o.filterCount > 0 ? `<span class="rds-tbar__badge">${esc(o.filterCount)}</span>` : '';
+  const filterBtn = hasFilters
+    ? `<button${attrs({ type: 'button', class: 'rds-btn rds-btn--outline rds-tbar__filter', 'data-rds-open': sheetId, 'aria-haspopup': 'dialog' })}>${icon('filter')}<span>${esc(L.filter)}</span>${count}</button>`
+    : '';
   const actions = (o.actions || []).map((a) => (isRaw(a) ? content(a) : iconButton(a))).join('');
-  const count = has(o.count) ? `<p class="rds-tbar__count">${esc(o.count)}</p>` : '';
-  return `<div${attrs({ class: cx('rds-tbar', { 'rds-tbar--sticky': o.sticky }), role: 'search', ...(o.attrs || {}) })}><div class="rds-tbar__row">${search}${actions ? `<div class="rds-tbar__actions">${actions}</div>` : ''}</div>${count}</div>`;
+  const countText = has(o.count) ? `<p class="rds-tbar__count">${esc(o.count)}</p>` : '';
+  const chips = (o.chips || []).map((c) => `<a${attrs({ class: 'rds-chip', href: safeHref(c.href) })}>${esc(c.label)}</a>`).join('');
+  const chipRow = (o.chips || []).length
+    ? `<div class="rds-tbar__chips" role="group" aria-label="${esc(L.active)}">${chips}${o.clear ? `<a${attrs({ class: 'rds-btn rds-btn--ghost rds-tbar__clear', href: safeHref(o.clear.href) })}>${esc(L.clear)}</a>` : ''}</div>`
+    : '';
+  const filterHome = hasFilters ? `<div class="rds-tbar__home"><div class="rds-tbar__filters">${content(o.filters)}</div></div>` : '';
+  const sheetPart = hasFilters
+    ? sheet({ id: sheetId, title: L.filter, body: raw(`<div class="rds-tbar__sheet-body"></div>`), actions: raw(button(L.done, { attrs: { 'data-rds-close': true } })), class: 'rds-tbar__sheet' })
+    : '';
+  return `<div${attrs({ class: cx('rds-tbar', { 'rds-tbar--sticky': o.sticky }), id: o.id, role: 'search', 'data-rds-toolbar': true, ...(o.attrs || {}) })}><div class="rds-tbar__row">${search}${filterBtn}${actions ? `<div class="rds-tbar__actions">${actions}</div>` : ''}</div>${filterHome}${chipRow}${countText}${sheetPart}</div>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -189,13 +211,25 @@ export function menuItems(items) {
 // sheet / confirm: native <dialog> as a bottom sheet; full width on phones, capped and centred when wide (fluid).
 // ---------------------------------------------------------------------------------------------------------------
 /**
- * @param {{ id: string, title: string, body: any, actions?: any, closeLabel?: string, attrs?: object, class?: string }} o
+ * @param {{ id: string, title: string, body: any, actions?: any, closeLabel?: string, attrs?: object, class?: string,
+ *   placement?: 'panel'|'bottom', size?: 'sm', halves?: boolean, submit?: boolean }} o
  *   class: extra classes added to the dialog (the rds-sheet-d class always stays).
+ *   placement 'panel': a right-hand panel from md (42rem) up, full screen below. Default: the bottom sheet.
+ *   size 'sm': the narrow width. halves: the footer's buttons share the row equally (two-button footer).
+ *   submit: adds the error slot (.rds-sheet-d__error, role alert) above the footer; sheetController fills it when a
+ *   data-rds-submit handler throws. The footer (actions) stays pinned; only the body scrolls.
+ *   Without these options the markup is the same as before 0.5.
  */
 export function sheet(o) {
   if (!o.id) throw new Error('rds: sheet needs an id');
   const titleId = `${o.id}-title`;
-  return `<dialog${attrs({ class: cx('rds-sheet-d', o.class), id: o.id, 'aria-labelledby': titleId, ...(o.attrs || {}) })}><div class="rds-sheet-d__panel"><header class="rds-sheet-d__head"><h2 class="rds-sheet-d__title" id="${esc(titleId)}">${esc(o.title)}</h2>${iconButton({ label: o.closeLabel || 'Close', icon: 'close', attrs: { 'data-rds-close': true } })}</header><div class="rds-sheet-d__body">${content(o.body)}</div>${has(o.actions) ? `<footer class="rds-sheet-d__actions">${content(o.actions)}</footer>` : ''}</div></dialog>`;
+  const cls = cx('rds-sheet-d', {
+    'rds-sheet-d--panel': o.placement === 'panel',
+    'rds-sheet-d--sm': o.size === 'sm',
+  }, o.class);
+  const err = o.submit ? `<p class="rds-sheet-d__error" role="alert" hidden></p>` : '';
+  const footCls = cx('rds-sheet-d__actions', { 'rds-sheet-d__actions--halves': o.halves });
+  return `<dialog${attrs({ class: cls, id: o.id, 'aria-labelledby': titleId, ...(o.attrs || {}) })}><div class="rds-sheet-d__panel"><header class="rds-sheet-d__head"><h2 class="rds-sheet-d__title" id="${esc(titleId)}">${esc(o.title)}</h2>${iconButton({ label: o.closeLabel || 'Close', icon: 'close', attrs: { 'data-rds-close': true } })}</header><div class="rds-sheet-d__body">${content(o.body)}</div>${err}${has(o.actions) ? `<footer class="${footCls}">${content(o.actions)}</footer>` : ''}</div></dialog>`;
 }
 
 /**
@@ -288,4 +322,227 @@ export function button(label, o = {}) {
   const v = ['primary', 'ghost', 'danger', 'outline'].includes(o.variant) ? o.variant : 'primary';
   if (o.href) return `<a${attrs({ class: cx('rds-btn', `rds-btn--${v}`), href: safeHref(o.href), ...(o.attrs || {}) })}>${esc(label)}</a>`;
   return `<button${attrs({ type: o.type || 'button', class: cx('rds-btn', `rds-btn--${v}`), ...(o.attrs || {}) })}>${esc(label)}</button>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// tooltip: a short label on hover or keyboard focus of one trigger (a single element, raw markup). The trigger gets
+// aria-describedby. The bubble shows with CSS (:hover, :focus-within), so it works without JS; Escape hides it
+// through tooltipController (menu-controller.js), which sets data-rds-dismissed until the pointer or focus moves.
+// Use it for a hint on an icon button. Anything needed to act goes in the visible label, not the tooltip.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {string} text  @param {{ id: string, child: string }} o  child: one element's raw markup, e.g. iconButton() output */
+export function tooltip(text, o = {}) {
+  if (!o.id) throw new Error('rds: tooltip needs an id (the trigger points at it with aria-describedby)');
+  const child = String(o.child ?? '');
+  if (!/^<[a-z][\w-]*[\s>]/i.test(child)) throw new Error('rds: tooltip child must be one element (raw markup)');
+  const described = child.replace(/^<([a-z][\w-]*)/i, `<$1 aria-describedby="${esc(o.id)}"`);
+  return `<span class="rds-tipwrap" data-rds-tooltip>${described}<span class="rds-tooltip" role="tooltip" id="${esc(o.id)}">${esc(text)}</span></span>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// popover: a text button that opens a panel of any content (filters, a summary, a short form), anchored to it.
+// It reuses the toggletip behaviour of menuController: a second tap, Escape or a tap outside closes it, Escape
+// returns focus to the trigger, and the panel flips above the trigger when there is no room below.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {{ id: string, label: string, body: any, attrs?: object }} o  label: the button text; body: panel content */
+export function popover(o = {}) {
+  if (!o.id) throw new Error('rds: popover needs an id (the trigger points at the panel with aria-controls)');
+  if (!o.label) throw new Error('rds: popover needs a label (the trigger text)');
+  const btn = `<button${attrs({ type: 'button', class: 'rds-btn rds-btn--outline rds-popover__trigger', 'aria-expanded': 'false', 'aria-controls': o.id, 'data-rds-toggletip': true, ...(o.attrs || {}) })}>${esc(o.label)}</button>`;
+  return `<span class="rds-popover">${btn}<span class="rds-popover__panel" id="${esc(o.id)}" hidden>${content(o.body)}</span></span>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// pageHeader / recordHeader: the title block of a page. Back link ("← Listings"), h1 + action in one title row
+// (wraps on phone), subtitle and meta. recordHeader adds the tags slot and an external link (opens a new tab).
+// ---------------------------------------------------------------------------------------------------------------
+function backLink(back) {
+  if (!back) return '';
+  return `<a${attrs({ class: 'rds-page-header__back', href: safeHref(back.href) })}>${icon('arrow-left')}<span>${esc(back.label)}</span></a>`;
+}
+
+/**
+ * @param {{ title: string, back?: { label: string, href: string }, subtitle?: any, meta?: any, actions?: any, level?: 1|2 }} o
+ */
+export function pageHeader(o = {}) {
+  const level = o.level === 2 ? 2 : 1;
+  const tagName = `h${level}`;
+  const sub = has(o.subtitle) ? `<p class="rds-page-header__subtitle">${content(o.subtitle)}</p>` : '';
+  const meta = has(o.meta) ? `<p class="rds-page-header__meta">${content(o.meta)}</p>` : '';
+  const actions = has(o.actions) ? `<div class="rds-page-header__actions">${content(o.actions)}</div>` : '';
+  return `<header class="rds-page-header">${backLink(o.back)}<div class="rds-page-header__title-row"><${tagName} class="rds-page-header__title rds-page-header__title--${level}">${esc(o.title)}</${tagName}>${actions}</div>${sub}${meta}</header>`;
+}
+
+/**
+ * @param {{ title: string, back?: { label: string, href: string }, tags?: any, external?: { label: string, href: string },
+ *   actions?: any, labels?: { newTab?: string } }} o
+ */
+export function recordHeader(o = {}) {
+  const newTab = (o.labels && o.labels.newTab) || 'opens in a new tab';
+  const tags = has(o.tags) ? `<div class="rds-record-header__tags">${content(o.tags)}</div>` : '';
+  const ext = o.external
+    ? `<a${attrs({ class: 'rds-link rds-record-header__ext', href: safeHref(o.external.href), target: '_blank', rel: 'noopener noreferrer' })}>${esc(o.external.label)}${icon('launch')}<span class="rds-vh"> (${esc(newTab)})</span></a>`
+    : '';
+  const actions = has(o.actions) ? `<div class="rds-record-header__actions">${content(o.actions)}</div>` : '';
+  return `<header class="rds-record-header">${backLink(o.back)}<div class="rds-record-header__row"><div class="rds-record-header__main"><div class="rds-record-header__title-row"><h1 class="rds-record-header__title">${esc(o.title)}</h1>${ext}</div>${tags}</div>${actions}</div></header>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// skipLink: the first focusable element of a page; hidden until it has focus.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {{ href?: string, label?: string }} [o]  default: #main, "Skip to content" */
+export function skipLink(o = {}) {
+  return `<a${attrs({ class: 'rds-skip-link', href: safeHref(o.href || '#main') })}>${esc(o.label || 'Skip to content')}</a>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// publicFrame / authCard: a signed-out page. A g100 top bar with the wordmark slot, a centred card at the content
+// width and an optional footer line. Plain-HTML classes rk-public-*; tokens only.
+// ---------------------------------------------------------------------------------------------------------------
+/**
+ * @param {{ brand?: any, barEnd?: any, body?: any, footer?: any, skipLabel?: string, mainId?: string }} o
+ *   brand: the wordmark (e.g. raw('<img ...>') with reika-logo-dark.png on the dark bar). body: usually authCard().
+ */
+export function publicFrame(o = {}) {
+  const id = o.mainId || 'main';
+  const barEnd = has(o.barEnd) ? `<div class="rk-public-bar__end">${content(o.barEnd)}</div>` : '';
+  const bar = `<header class="rk-public-bar cds--g100"><div class="rk-public-bar__brand">${content(o.brand)}</div>${barEnd}</header>`;
+  const footer = has(o.footer) ? `<footer class="rk-public-footer">${content(o.footer)}</footer>` : '';
+  return `<div class="rk-public">${skipLink({ href: `#${id}`, label: o.skipLabel })}${bar}<main${attrs({ id, class: 'rk-public-main' })}>${content(o.body)}</main>${footer}</div>`;
+}
+
+/** @param {{ logo?: any, title: string, body?: any, footer?: any }} o  logo: the card's logo slot (raw markup). */
+export function authCard(o = {}) {
+  const logo = has(o.logo) ? `<div class="rk-public-card__logo cds--g100">${content(o.logo)}</div>` : '';
+  const body = has(o.body) ? `<div class="rk-public-card__body">${content(o.body)}</div>` : '';
+  const foot = has(o.footer) ? `<div class="rk-public-card__foot">${content(o.footer)}</div>` : '';
+  return `<section class="rk-public-card">${logo}<h1 class="rk-public-card__title">${esc(o.title)}</h1>${body}${foot}</section>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// themeChoice: light, system or dark as three 44px segments (radio inputs, so the choice works without JS and the
+// arrow keys work natively). themeController (controls.js) applies it: data-theme on <html>, the Carbon theme class.
+// ---------------------------------------------------------------------------------------------------------------
+export const THEME_MODES = ['system', 'light', 'dark'];
+
+/** @param {{ name?: string, value?: string, labels?: { legend?: string, system?: string, light?: string, dark?: string } }} o */
+export function themeChoice(o = {}) {
+  const L = { legend: 'Theme', system: 'System', light: 'Light', dark: 'Dark', ...(o.labels || {}) };
+  const name = o.name || 'rds-theme';
+  const value = THEME_MODES.includes(o.value) ? o.value : 'system';
+  const options = THEME_MODES.map((mode) => {
+    const id = `${name}-${mode}`;
+    return `<span class="rds-theme-choice__option"><input${attrs({ type: 'radio', class: 'rds-theme-choice__input', name, id, value: mode, checked: mode === value, 'data-rds-theme': true })}><label class="rds-theme-choice__label" for="${esc(id)}">${esc(L[mode])}</label></span>`;
+  }).join('');
+  return `<fieldset class="rds-theme-choice"><legend class="rds-theme-choice__legend">${esc(L.legend)}</legend><div class="rds-theme-choice__row">${options}</div></fieldset>`;
+}
+
+// Language select: vi, en, Chinese (Simplified), Japanese, Korean. Each option carries its lang, so the CJK names use
+// the CJK fallback of --rk-font-sans.
+export const LANGUAGES = [
+  { value: 'vi', label: 'Tiếng Việt', lang: 'vi' },
+  { value: 'en', label: 'English', lang: 'en' },
+  { value: 'zh-Hans', label: '简体中文', lang: 'zh-Hans' },
+  { value: 'ja', label: '日本語', lang: 'ja' },
+  { value: 'ko', label: '한국어', lang: 'ko' },
+];
+
+/** @param {{ id?: string, name?: string, value?: string, label?: string }} o */
+export function languageSelect(o = {}) {
+  const id = o.id || 'rds-lang';
+  const opts = LANGUAGES.map((l) => `<option${attrs({ value: l.value, lang: l.lang, selected: l.value === o.value })}>${esc(l.label)}</option>`).join('');
+  return `<div class="rds-lang"><label class="rds-lang__label" for="${esc(id)}">${esc(o.label || 'Language')}</label><select${attrs({ id, name: o.name || 'lang', class: 'rds-lang__select' })}>${opts}</select></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// stateBlock: one block for success, error, expired, redirecting and empty. Error and expired are role alert;
+// the others are role status. redirecting is aria-busy with a spinner. action: raw link or button markup.
+// ---------------------------------------------------------------------------------------------------------------
+export const STATE_KINDS = ['success', 'error', 'expired', 'redirecting', 'empty'];
+const STATE_ICON = { success: 'checkmark-filled', error: 'error-filled', expired: 'time', redirecting: 'renew', empty: 'information' };
+
+/** @param {{ kind: string, title: string, message?: any, action?: any }} o */
+export function stateBlock(o = {}) {
+  const kind = STATE_KINDS.includes(o.kind) ? o.kind : 'empty';
+  if (!o.title) throw new Error('rds: stateBlock needs a title');
+  const role = kind === 'error' || kind === 'expired' ? 'alert' : 'status';
+  const glyph = kind === 'redirecting' ? '<span class="rds-state__spinner" aria-hidden="true"></span>' : icon(STATE_ICON[kind], 'rds-state__icon');
+  const msg = has(o.message) ? `<p class="rds-state__message">${content(o.message)}</p>` : '';
+  const action = has(o.action) ? `<div class="rds-state__actions">${content(o.action)}</div>` : '';
+  return `<div${attrs({ class: `rds-state rds-state--${kind}`, role, 'data-kind': kind, 'aria-busy': kind === 'redirecting' ? 'true' : undefined })}>${glyph}<p class="rds-state__title">${esc(o.title)}</p>${msg}${action}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// lockedState: the user may not use this part of the app (for example "needs finance role"). Says which role
+// is needed; the action (raw markup, e.g. a link to request access) is optional.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {{ title: string, role?: string, message?: any, action?: any }} o */
+export function lockedState(o = {}) {
+  const role = has(o.role) ? `<p class="rds-locked__role">${esc(o.role)}</p>` : '';
+  const msg = has(o.message) ? `<p class="rds-locked__message">${content(o.message)}</p>` : '';
+  const action = has(o.action) ? `<div class="rds-locked__actions">${content(o.action)}</div>` : '';
+  return `<div class="rds-locked" role="note">${icon('locked', 'rds-locked__icon')}<p class="rds-locked__title">${esc(o.title)}</p>${role}${msg}${action}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// syncIndicator: what the data layer is doing, in one line (role status). Input: the structural sync state
+// { status, lastSyncAt, queued, error }, the same shape as @reika-ds/data createSync(). Priority: offline, error,
+// syncing, queued (count), synced (time), idle. labels: override any text; {time} and {count} are filled in.
+// ---------------------------------------------------------------------------------------------------------------
+export const SYNC_LABELS = {
+  synced: 'Synced at {time}',
+  queued: '{count} waiting to sync',
+  offline: 'Offline',
+  error: 'Sync failed',
+  syncing: 'Syncing',
+  idle: 'Not synced yet',
+};
+
+/** Local time as HH:mm (24 hours): the default for {time}. */
+export function clock24(d) {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** @returns {{ kind: 'offline'|'error'|'syncing'|'queued'|'synced'|'idle', text: string }} */
+export function syncText(state = {}, labels = {}, formatTime) {
+  const L = { ...SYNC_LABELS, ...labels };
+  const queued = Number(state.queued) || 0;
+  const fmt = formatTime || clock24;
+  const last = state.lastSyncAt === null || state.lastSyncAt === undefined || state.lastSyncAt === '' ? null : new Date(state.lastSyncAt);
+  const at = last && !Number.isNaN(last.getTime()) ? fmt(last) : '';
+  if (state.status === 'offline') return { kind: 'offline', text: queued ? `${L.offline} · ${L.queued.replace('{count}', String(queued))}` : L.offline };
+  if (state.error) return { kind: 'error', text: L.error };
+  if (state.status === 'syncing') return { kind: 'syncing', text: L.syncing };
+  if (queued > 0) return { kind: 'queued', text: L.queued.replace('{count}', String(queued)) };
+  if (at) return { kind: 'synced', text: L.synced.replace('{time}', at) };
+  return { kind: 'idle', text: L.idle };
+}
+
+/** @param {{ status?: string, lastSyncAt?: any, queued?: number, error?: any }} state  @param {{ labels?: object, formatTime?: (d: Date) => string }} [o] */
+export function syncIndicator(state = {}, o = {}) {
+  const { kind, text } = syncText(state, o.labels, o.formatTime);
+  return `<p class="rds-sync rds-sync--${kind}" role="status" aria-live="polite" data-kind="${kind}"><span class="rds-sync__dot" aria-hidden="true"></span><span class="rds-sync__text">${esc(text)}</span></p>`;
+}
+
+/** Outbox banner: the changes waiting to be sent. Renders nothing at count 0. action: raw retry button markup. */
+export function outboxBanner(o = {}) {
+  const n = Number(o.count) || 0;
+  if (n <= 0) return '';
+  const text = ((o.labels && o.labels.text) || '{count} changes waiting to send').replace('{count}', String(n));
+  const action = has(o.action) ? `<div class="rds-outbox__action">${content(o.action)}</div>` : '';
+  return `<div class="rds-outbox" role="status"><p class="rds-outbox__text">${esc(text)}</p>${action}</div>`;
+}
+
+/**
+ * MaskedValue: "•••• 123" (the last `keep` characters). canReveal adds a 44px show/hide button; the full value is
+ * written into the markup only then, so a value the user may not see is never in the page.
+ * @param {string} value  @param {{ keep?: number, canReveal?: boolean, labels?: { show?: string, hide?: string } }} [o]
+ */
+export function maskedValue(value, o = {}) {
+  const v = String(value ?? '');
+  const keep = o.keep ?? 3;
+  const masked = v ? `••••${v.slice(-keep)}` : '—';
+  const L = { show: 'Show', hide: 'Hide', ...(o.labels || {}) };
+  if (!o.canReveal) return `<span class="rds-masked"><span class="rds-masked__mask">${esc(masked)}</span></span>`;
+  return `<span class="rds-masked"><span class="rds-masked__mask">${esc(masked)}</span><span class="rds-masked__full" hidden>${esc(v)}</span><button${attrs({ type: 'button', class: 'rds-ibtn rds-masked__btn', 'aria-pressed': 'false', 'aria-label': L.show, title: L.show, 'data-rds-reveal': true, 'data-label-show': L.show, 'data-label-hide': L.hide })}>${icon('view')}</button></span>`;
 }

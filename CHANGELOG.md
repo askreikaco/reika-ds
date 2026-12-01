@@ -2,6 +2,21 @@
 
 ## Unreleased (1.0.0)
 
+- New: shell part 2 in `@reika-ds/react`: `Popover` (anchored panel, closes on outside click and Escape, flips at the viewport edge), `Menu` (arrows, Home and End, Escape returns focus, Tab closes), `Tooltip` (hover and focus, Escape hides, `aria-describedby`), `SkipLink`, `PublicFrame` and `AuthCard` (g100 top bar with the wordmark slot, card at the content width), `RecordHeader` (back link, title, tags, external link in a new tab, actions), `LanguageSelect` (vi, en, 简体中文, 日本語, 한국어), `SyncIndicator` (structural state `{ status, lastSyncAt, queued, error }`), `OutboxBanner`, `MaskedValue` (reveal only when `canReveal`), `LockedState`.
+- New: `StateBlock` kinds `success`, `expired`, `redirecting` (React).
+- Changed: `Toolbar` count badge on the phone Filter button (`filterCount`), active filter chips (`activeFilters`, each removable) and `onClearFilters`.
+- Changed: `ThemeChoice` is three 44px segments (radio inputs, arrow keys native) and applies the theme (`data-theme` on `<html>`, the Carbon theme class; `apply={false}` to opt out).
+- New: plain-HTML shell part 2 in `@reika-ds/web`: `tooltip`, `popover`, `pageHeader`, `recordHeader`, `skipLink`, `publicFrame`, `authCard`, `themeChoice`, `languageSelect`, `stateBlock` (success, error, expired, redirecting, empty), `lockedState`, `syncIndicator` and `syncText`, `outboxBanner`, `maskedValue`; `tooltipController`, `themeController`, `revealController`, `toolbarController` (controls.js), `applyTheme`.
+- Changed: `sheet()` takes `placement: 'panel'` (right panel from md, full screen on phone, fluid), `size: 'sm'`, `halves: true` (two-button footer), `submit: true` (error slot). `sheetController` takes `onSubmit`: a `[data-rds-submit]` handler that returns false or throws keeps the sheet open; a thrown message shows in the error slot.
+- Changed: `toolbar()` takes `filters` (inline on md and up, in a sheet behind a Filter button below 42rem through `toolbarController`), `filterCount`, `chips` and `clear`.
+- Changed: `menuController` keys: Home and End in menus; Tab closes a menu. `switcher` rows without an icon show the app's first letter on a tile.
+- New: `rds-app-frame` follows `themeController` (its `theme` attribute). `<rds-side-nav>` and `<rds-bottom-nav>` show server-rendered links before they are defined (`:not(:defined)`, web.css).
+- New: icons `locked`, `cloud-offline`, `renew`, `arrow-left`, `launch`, `error-filled`, `checkmark-filled`, `time` (Carbon 32px shapes, copied from `@carbon/icons`).
+- New: `@reika-ds/styles` partials `popover` (Popover, Menu, Tooltip, `.rds-ibtn`), `public-frame` (skip link, `.rds-link`, `.rds-vh`, `.rds-logo`), `status-extras` (theme choice, language select, sync, outbox, masked, locked); `rk-public-*` classes in `_utilities.scss` (publicFrame); record header and switcher tile in the shell SCSS.
+- Changed: `@reika-ds/styles` size guard re-baselined for the shell part 2 CSS (about 14 KB).
+- Demo: `dist/web-shell2.html` (every web piece, with `brand/reika-logo-*.png`) and `dist/web-shell2-nojs.html` (no script). Catalog: Menu and tooltip, RecordHeader and toolbar filters, PublicFrame, theme and language, States and sync.
+- Fix: the React catalog loads `@reika-ds/tokens` `tokens.css` (the `--rk-*` custom properties were missing there).
+
 - New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
 - New: `Field` `layout="inline"` and a required mark; error text has an icon.
 - Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).

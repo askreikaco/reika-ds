@@ -6,6 +6,18 @@ import { distCss, root, sourceFile } from './helpers';
 
 // Literal selectors allowed in src/_utilities.scss. Everything else must come from an @each loop.
 const ALLOWED_LITERALS = [
+  // public frame (1.0): literal block at the end of _utilities.scss
+  'rk-public',
+  'rk-public-bar',
+  'rk-public-bar__brand',
+  'rk-public-bar__end',
+  'rk-public-main',
+  'rk-public-card',
+  'rk-public-card__logo',
+  'rk-public-card__title',
+  'rk-public-card__body',
+  'rk-public-card__foot',
+  'rk-public-footer',
   'rk-row',
   'rk-col',
   'rk-wrap',
