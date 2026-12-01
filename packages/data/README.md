@@ -51,6 +51,7 @@ store.close();                                         // close connection, keep
 - `OutboxOp` is `{ id, coll, op: 'put' | 'delete', record, ts }`. `id` is the outbox op id (use it for
   `ackOutbox`), not the record id. A delete's `record` is a tombstone `{ id, updatedAt }`.
 - `applyRemote` keeps the local copy when its `updatedAt` is greater than or equal to the remote one.
+- `updatedAt` on local writes uses the device clock. The server should stamp `updatedAt` on sync to limit clock-skew effects on LWW.
 - A store instance is unusable after `wipe`, `onRevoked` or `close`. Create a new one to continue.
 
 ## Expiry

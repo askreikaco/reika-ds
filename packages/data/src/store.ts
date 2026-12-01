@@ -161,6 +161,7 @@ class StoreImpl implements Store {
   async delete(coll: string, id: string): Promise<void> {
     this.live();
     const store = this.coll(coll);
+    if (typeof id !== 'string' || id === '') throw new Error('id must be a non-empty string');
     return this.exclusive(async () => {
       const db = this.live();
       const ts = Date.now();

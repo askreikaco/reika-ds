@@ -132,6 +132,16 @@ describe('outbox', () => {
   });
 });
 
+describe('delete validation', () => {
+  it('rejects an empty or non-string id, like put', async () => {
+    const s = await createStore(opts(userId));
+    await expect(s.delete('notes', '')).rejects.toThrow(/non-empty string/);
+    await expect(s.delete('notes', 42 as unknown as string)).rejects.toThrow(/non-empty string/);
+    expect(await s.outbox()).toEqual([]);
+    s.close();
+  });
+});
+
 describe('applyRemote (last-write-wins)', () => {
   it('applies newer remote records and skips older or equal ones; leaves the outbox alone', async () => {
     const s = await createStore(opts(userId));
