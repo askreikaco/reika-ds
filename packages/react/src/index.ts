@@ -11,7 +11,29 @@ export type { ListRowProps } from './ListRow/ListRow.js';
 export { PageHeader } from './PageHeader/PageHeader.js';
 export type { PageHeaderProps, PageHeaderBack, PageHeaderCrumb } from './PageHeader/PageHeader.js';
 export { AppShell } from './AppShell/AppShell.js';
-export type { AppShellProps, AppShellNavItem, AppShellSwitcherApp, AppShellLabels } from './AppShell/AppShell.js';
+export type {
+  AppShellProps,
+  AppShellNav,
+  AppShellSwitcher,
+  AppShellSideNav,
+  AppShellLabels,
+  AppShellBack,
+  AppShellContentTheme,
+  NavItem,
+  NavGroup,
+  SwitcherApp,
+  SwitcherBadge,
+  IconComponent,
+} from './AppShell/AppShell.js';
+export type { LinkComponent, ShellLinkProps } from './internal/link.js';
+export { MoreSection, MoreRow, AccountCard, SignOutRow, initialsOf } from './MoreList/MoreList.js';
+export type { MoreSectionProps, MoreRowProps, AccountCardProps, SignOutRowProps, SignOutRowLabels } from './MoreList/MoreList.js';
+export { ThemeChoice } from './ThemeChoice/ThemeChoice.js';
+export type { ThemeChoiceProps, ThemeChoiceLabels, ThemeMode } from './ThemeChoice/ThemeChoice.js';
+export { OfflineBanner } from './OfflineBanner/OfflineBanner.js';
+export type { OfflineBannerProps } from './OfflineBanner/OfflineBanner.js';
+export { UpdateToast } from './UpdateToast/UpdateToast.js';
+export type { UpdateToastProps } from './UpdateToast/UpdateToast.js';
 export { Toolbar } from './Toolbar/Toolbar.js';
 export type { ToolbarProps, ToolbarOption, ToolbarLabels } from './Toolbar/Toolbar.js';
 export { Sheet } from './Sheet/Sheet.js';
