@@ -1,0 +1,64 @@
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { NumberInput, formatLocaleNumber, parseLocaleNumber } from './NumberInput.js';
+
+describe('parseLocaleNumber', () => {
+  it('vi-VN: dots are group separators, so "1.234.567" is 1234567', () => {
+    expect(parseLocaleNumber('1.234.567', 'vi-VN')).toEqual({ value: 1234567, valid: true });
+  });
+
+  it('en-US: commas are group separators and a dot is the decimal', () => {
+    expect(parseLocaleNumber('1,234.5', 'en-US')).toEqual({ value: 1234.5, valid: true });
+  });
+
+  it('empty text is null and valid; spaces are ignored', () => {
+    expect(parseLocaleNumber('   ', 'vi-VN')).toEqual({ value: null, valid: true });
+    expect(parseLocaleNumber('1 000', 'vi-VN')).toEqual({ value: 1000, valid: true });
+  });
+
+  it('letters are invalid; a decimal is invalid in an integer format', () => {
+    expect(parseLocaleNumber('12a', 'vi-VN').valid).toBe(false);
+    expect(parseLocaleNumber('1,5', 'vi-VN', false).valid).toBe(false);
+    expect(parseLocaleNumber('1,5', 'vi-VN', true)).toEqual({ value: 1.5, valid: true });
+  });
+
+  it('formats with the locale group separator', () => {
+    expect(formatLocaleNumber(1234567, 'vi-VN', false)).toBe('1.234.567');
+  });
+});
+
+describe('NumberInput', () => {
+  it('vnd format: typing 1.234.567 reports 1234567, right-aligned input with the ₫ suffix', () => {
+    const onChange = vi.fn();
+    render(<NumberInput label="Example amount" value={null} onChange={onChange} format="vnd" />);
+    const input = screen.getByRole('textbox', { name: 'Example amount' });
+    fireEvent.change(input, { target: { value: '1.234.567' } });
+    expect(onChange).toHaveBeenLastCalledWith(1234567);
+    expect(input.className).toContain('rds-number__input');
+    expect(screen.getByText('₫')).toBeInTheDocument();
+  });
+
+  it('reformats on blur', () => {
+    render(<NumberInput label="Example amount" value={1234567} onChange={() => {}} format="vnd" />);
+    const input = screen.getByRole('textbox', { name: 'Example amount' });
+    expect(input).toHaveValue('1.234.567');
+    fireEvent.change(input, { target: { value: '7654321' } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue('7.654.321');
+  });
+
+  it('invalid text shows an error and does not report a number', () => {
+    const onChange = vi.fn();
+    render(<NumberInput label="Example amount" value={null} onChange={onChange} format="vnd" />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Example amount' }), { target: { value: 'abc' } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number');
+  });
+
+  it('min and max: an out-of-range number is reported with the range message', () => {
+    const onChange = vi.fn();
+    render(<NumberInput label="Example amount" value={null} onChange={onChange} min={1} max={10} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Example amount' }), { target: { value: '11' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('from 1 to 10');
+  });
+});

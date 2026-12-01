@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Button } from '../Button/Button.js';
 import {
   Accordion,
@@ -58,5 +58,16 @@ describe('Carbon wrappers', () => {
       <Modal open modalHeading="Confirm" primaryButtonText="Yes" secondaryButtonText="No" onRequestClose={() => {}} onRequestSubmit={() => {}} />,
     );
     expect(container.querySelector('.rds-modal')).not.toBeNull();
+  });
+});
+
+describe('Toggle (switch)', () => {
+  it('has role switch, a label, and toggles aria-checked on click', () => {
+    const { container } = render(<Toggle id="example-toggle" labelText="Example notify" labelA="Off" labelB="On" defaultToggled={false} />);
+    const toggle = screen.getByRole('switch', { name: 'Example notify' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(container.querySelector('.rds-toggle')).not.toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
 });
