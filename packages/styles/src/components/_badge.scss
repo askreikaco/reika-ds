@@ -7,8 +7,9 @@
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
-  // Sized to its button, not stretched by a flex or grid parent: the badge pins to the button's corner.
-  align-self: flex-start;
+  // Sized to its button, not stretched by a flex or grid parent (fit-content, not align-self, so a container's
+  // align-self still places it): the badge pins to the button's corner.
+  inline-size: fit-content;
   justify-self: start;
   max-inline-size: 100%;
 }

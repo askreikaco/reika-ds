@@ -44,6 +44,9 @@ export interface ListRowProps {
   onSelectChange?: (checked: boolean) => void;
   /** Accessible name of the checkbox. */
   selectLabel?: string;
+  /** Form name and value of the checkbox (a bulk form posts name=value without JS). */
+  selectName?: string;
+  selectValue?: string;
   /** Disclosure: the row opens a panel below it (native details/summary). */
   details?: ReactNode;
   /** dense: tighter padding. danger: error colour and warning icon (same as error). ghost: accent title, no emphasis. */
@@ -78,6 +81,8 @@ export function ListRow({
   selected = false,
   onSelectChange,
   selectLabel = 'Select row',
+  selectName,
+  selectValue,
   details,
   variant = 'default',
   density = 'default',
@@ -108,6 +113,8 @@ export function ListRow({
       id={checkId}
       labelText={selectLabel}
       hideLabel
+      name={selectName}
+      value={selectValue}
       checked={selected}
       disabled={disabled}
       className="rds-list-row__check"

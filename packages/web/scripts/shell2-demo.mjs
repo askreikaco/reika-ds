@@ -158,7 +158,7 @@ export function renderShell2Demo() {
 </head>
 <body>
 <rds-app-frame app-name="REIKA DS" current="shell2" page-title="Shell part 2" persist-key="s2.shell.nav" intercept-links silent-update="off" theme="system">
-  <span slot="header-end" class="cds--tag cds--tag--blue cds--tag--sm">Example status: open</span>
+  <span slot="header-end" class="rds-tag rds-tag--sm rds-tag--info">Example status: open</span>
   <div class="s2-demo">
     <h1 class="s2-demo__title">Shell part 2: menus, headers, toolbar, frames, states</h1>
     ${sections}

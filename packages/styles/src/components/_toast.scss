@@ -1,8 +1,10 @@
 // Toast: queue region (fixed, bottom) with up to three toasts. The same markup and rules as toast() in @reika-ds/web.
 // Kind is shown by a 4px edge and the role (status or alert), never colour alone.
+// Above the phone bottom tab bar: --rk-bottom-nav-h is set on the page while a bar is shown (below 42rem).
+// Without a bar the region clears only the home-indicator safe area.
 .rds-toast-region {
   position: fixed;
-  inset-block-end: 1rem;
+  inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + 1rem);
   inset-inline: 1rem;
   z-index: var(--rk-z-toast);
   display: grid;
