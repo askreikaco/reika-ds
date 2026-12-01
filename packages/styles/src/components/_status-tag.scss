@@ -2,6 +2,9 @@
 @use '@carbon/styles/scss/spacing' as sp;
 
 .rds-status-tag {
+  display: inline-flex;
+  inline-size: auto;
+  align-self: flex-start;
   max-inline-size: 100%;
 
   &__icon {
@@ -34,4 +37,11 @@
 .rds-status-tag.rds-status-tag--caution {
   background-color: color-mix(in srgb, var(--cds-support-warning) 18%, transparent);
   color: var(--cds-text-primary);
+}
+
+// Person chip: the Avatar sits at the start of the tag, aligned with the text.
+.rds-status-tag__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: sp.$spacing-02;
 }

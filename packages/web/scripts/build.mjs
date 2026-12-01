@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderCatalog } from './catalog.mjs';
 import { renderShellCatalog } from './shell-catalog.mjs';
+import { renderDisplayDemo } from './display-demo.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
 import { renderShell2Demo, renderShell2NoJs } from './shell2-demo.mjs';
 
@@ -37,6 +38,7 @@ export async function build(out = join(root, 'dist')) {
     if (f.endsWith('.woff2') || f === 'fonts.css' || f === 'LICENSE-OFL.txt') await copyFile(join(stylesDir, 'fonts', f), join(out, 'fonts', f));
   }
   await writeFile(join(out, 'web-components.html'), renderShellCatalog());
+  await writeFile(join(out, 'display-demo.html'), renderDisplayDemo());
   await writeFile(join(out, 'web-forms.html'), renderFormsDemo());
   // Shell part 2 demo (1.0): the page and the REIKA logos it shows (light for light backgrounds, dark for dark).
   await writeFile(join(out, 'web-shell2.html'), renderShell2Demo());

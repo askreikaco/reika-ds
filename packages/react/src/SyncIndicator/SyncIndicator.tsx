@@ -1,5 +1,6 @@
-// Sync state as one line. The state has the same shape as the one @reika-ds/data createSync() reports:
-// { status, lastSyncAt, queued, error }. Defined here so the React package does not depend on the data package.
+// Sync state as one line. The shape is the one @reika-ds/data createSync() reports (SyncState): status, lastSyncAt
+// (epoch ms or null), queued and an optional error. Defined here so the React package does not depend on the data package;
+// a SyncState from createSync() can be passed as it is.
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 export interface SyncState {
@@ -8,8 +9,8 @@ export interface SyncState {
   lastSyncAt: Date | number | string | null;
   /** Changes waiting to be sent. */
   queued: number;
-  /** Last error message, or null. */
-  error: string | null;
+  /** Message from the last failed cycle, if any. */
+  error?: string | null;
 }
 
 export interface SyncLabels {

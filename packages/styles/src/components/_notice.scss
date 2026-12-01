@@ -1,0 +1,27 @@
+// InlineNotification full-width variant. Carbon caps the notification at 46rem; the wide variant lifts the cap.
+// Two classes so the rule wins over Carbon's own single-class rule.
+.rds-inline-notification.rds-inline-notification--wide {
+  max-inline-size: none;
+  inline-size: 100%;
+}
+
+.rds-inline-notification__action {
+  margin-block-start: 0.5rem;
+}
+
+.rds-inline-notification__action-button {
+  min-block-size: var(--rk-touch-min);
+  padding-inline: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--cds-link-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+  }
+}

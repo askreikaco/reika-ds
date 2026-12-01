@@ -17,6 +17,30 @@
 - Demo: `dist/web-shell2.html` (every web piece, with `brand/reika-logo-*.png`) and `dist/web-shell2-nojs.html` (no script). Catalog: Menu and tooltip, RecordHeader and toolbar filters, PublicFrame, theme and language, States and sync.
 - Fix: the React catalog loads `@reika-ds/tokens` `tokens.css` (the `--rk-*` custom properties were missing there).
 
+- New: `Button` (`@reika-ds/react`) and `button()` (`@reika-ds/web`) share one markup and styles (`_button.scss`; web.css mirrors them). Kinds follow Carbon: `primary`, `secondary`, `tertiary`, `ghost`, `danger` (red solid fill, Carbon's danger), `danger-tertiary` (red outline), `danger-ghost` (red text). `danger-solid` is an accepted alias of `danger`. Sizes sm 32px, md 44px, lg 48px. Options: `wide`, `iconOnly` with `count`, `icon` (trailing), `loading` (spinner, aria-busy), `brand` (signed-out pages), `idp` (48px identity-provider button with a logo slot).
+- Breaking: `@reika-ds/react` `Button` is the new implementation (it was a Carbon passthrough). Carbon's meanings are kept: `danger` is the red fill, and the web class `rds-btn--danger` is the same fill. Mapping for HUB: `.app-btn--danger` (outline) → `danger-tertiary`; the old text-only red `danger` is now `danger-ghost`.
+- New: `InlineNotification` (`@reika-ds/react`): `text`, `action`, `wide` (no 46rem cap); role status for info and success, alert for warning and error. Web: `notice()`.
+- New: toast queue. `ToastProvider` and `useToast()` (`@reika-ds/react`); `toast()` returns `{ id, dismiss }` (`@reika-ds/web`). At most 3 visible, default timeout 6 s, hover or focus pauses, action (for example Undo), aria-live polite region.
+- Deprecated: `UpdateToast`. Use `useToast()`.
+- New: `Tabs` (`@reika-ds/react`, roving focus, Left/Right/Home/End) and `tabs()` plus `tabsController()` (`@reika-ds/web`).
+- New: `Stepper` (`@reika-ds/react`) and `stepper()` (`@reika-ds/web`): state in words (Done, Current step, Not started, Needs attention), aria-current on the current step.
+- New: `Sheet` contract (`@reika-ds/react`): `primary.onSubmit` (return false or throw to keep open; a thrown message shows in the error slot), `error` slot, `footer` slot, `halves` footer, `size="sm"`, `placement="panel"` (full screen on phone, right-side panel from 42rem), body scrolls with the footer pinned, focus returns to the opener.
+- Fix: the body of a `Sheet` now scrolls while the footer stays pinned.
+
+- New: DataTable props: `caption`, `loading`, `error` (+ `onRetry`), `rowHref`, `rowActions`, `rowMenu` (overflow), `onToggle` (toggle column), `columnVisibility` (picker), `stickyHeader`, `phoneCards` (label: value card mode below md), `pagination.pageBase` (0 or 1).
+- New: ListRow props: `tile`, `selectable`/`selected`/`onSelectChange`, `titleHref`, `menu`, `action`, `details` (disclosure), `variant` dense/danger/ghost; `ListRowGroupHeader` (aria-expanded).
+- New: StatusTag kinds `ok`, `err`, `grey` (aliases of good, bad, neutral); `person` chip with Avatar.
+- New: `Avatar` (circle or crest), `Badge` (count bubble, max+), `Skeleton`, `InlineLoading` (aria-live).
+- New: `Progress` kinds `meter` (width from --rds-meter-value) and `segments` (yes/pending/no with legend).
+- New: `Stat` `variant="kpi"`, `MoneyStat` (VND, source, as-of), `StatGroup` (three figures, never summed), `CardGrid`.
+- New: `CodeSnippet` (copy), `LogView`, `Sparkline`, `BarChart`, `LineChart`, `DonutChart` (plain SVG, --rk-chart-1..5, table fallback).
+- New (web): `dataTable`, `itemGroup`, `avatar`, `badge`, `skeleton`, `inlineLoading`, `meter`, `segmentBar`, `stat`, `moneyStat`, `statGrid`, `statGroup`, `cardGrid`, `clickableCard`, `codeSnippet`, `logView`, `sparkline`, `barChart`, `lineChart`, `donutChart`; `tag` kinds, `person`, `remove`; `listItem` `select`, `disclosure`, `leadingTile`; `timelineItem` `dot` and `redacted`; `section` `untitled`.
+- New (web): `web-container.css` (container-query breakpoints for the DataTable phone cards, stat and card grids). Deviation from the no-width-media rule in `web.css`, kept out of it on purpose; for review.
+- Baseline: `reika-ds.css` size re-baselined (components grew about 13.8 KB across the kit).
+
+- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
+- New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
+- New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.
 - New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
 - New: `Field` `layout="inline"` and a required mark; error text has an icon.
 - Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).

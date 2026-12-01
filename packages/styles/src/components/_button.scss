@@ -1,0 +1,161 @@
+// Button: one visual for React (<Button>) and web (button() in @reika-ds/web; web.css mirrors these rules).
+// Kinds: primary | secondary | tertiary | ghost | danger-ghost (red text) | danger-tertiary (red outline) | danger (red fill).
+// Sizes: sm 32px, md 40px, lg 48px. Phone and touch pointers get a 44px minimum (conv 13). Radius 0 (tokens).
+// Modifiers: --wide (full width, label left, trailing icon right), --icon (icon only, square), --brand (signed-out
+// pages only), --idp (identity-provider button: full width, 48px, logo slot). The count is the shared .rds-badge (_badge.scss).
+
+.rds-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding-inline: 1rem;
+  padding-block: 0;
+  border: 1px solid transparent;
+  border-radius: var(--rk-radius-button);
+  font-family: inherit;
+  font-size: var(--rk-fs-2);
+  line-height: var(--rk-lh-2);
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--rk-dur-fast) var(--rk-ease-standard);
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    background: var(--cds-button-disabled);
+    border-color: transparent;
+    color: var(--cds-text-disabled);
+  }
+
+  &:disabled:hover {
+    background: var(--cds-button-disabled);
+  }
+
+  // Sizes. sm/md are the visual size; the touch minimum below lifts them on phones and coarse pointers.
+  &--sm { min-block-size: var(--rk-tile-sm); padding-inline: 0.75rem; font-size: var(--rk-fs-1); }
+  &--md { min-block-size: var(--rk-touch-min); }
+  &--lg { min-block-size: var(--rk-touch-target); padding-inline: 1.25rem; }
+
+  // Primary (app UI: Carbon blue). Brand green is a separate modifier for signed-out pages.
+  // Kinds use Carbon's button tokens (--cds-button-*): the same values as Carbon in light (g10) and dark (g100).
+  &--primary { background: var(--cds-button-primary); color: var(--cds-text-on-color); }
+  &--secondary { background: var(--cds-button-secondary); color: var(--cds-text-on-color); }
+  &--tertiary { background: transparent; color: var(--cds-button-tertiary); border-color: var(--cds-button-tertiary); }
+  &--ghost { background: transparent; color: var(--cds-link-primary); }
+  &--danger { background: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+  &--danger-tertiary { background: transparent; color: var(--cds-button-danger-secondary); border-color: var(--cds-button-danger-secondary); }
+  &--danger-ghost { background: transparent; color: var(--cds-button-danger-secondary); }
+
+  &--primary:hover { background: var(--cds-button-primary-hover); }
+  &--secondary:hover { background: var(--cds-button-secondary-hover); }
+  &--tertiary:hover { background: var(--cds-button-tertiary); color: var(--cds-text-on-color); }
+  &--ghost:hover,
+  &--danger-ghost:hover { background: var(--cds-layer-hover-01); }
+  &--danger-tertiary:hover { background: var(--cds-button-danger-primary); border-color: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+  &--danger:hover { background: var(--cds-button-danger-hover); }
+
+  &:active:not(:disabled) { background: var(--cds-layer-active-01); }
+  &--primary:active:not(:disabled) { background: var(--cds-button-primary-active); }
+  &--secondary:active:not(:disabled) { background: var(--cds-button-secondary-active); }
+  &--tertiary:active:not(:disabled) { background: var(--cds-button-tertiary-active); color: var(--cds-text-on-color); }
+  &--danger:active:not(:disabled) { background: var(--cds-button-danger-active); }
+
+  // Wide: full width, label stays left (Carbon layout), trailing icon sits at the end edge.
+  &--wide {
+    display: flex;
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  // Label and icon parts.
+  &__label { min-inline-size: 0; }
+  &__icon,
+  &__spinner {
+    display: inline-flex;
+    flex-shrink: 0;
+    inline-size: var(--rk-icon-md);
+    block-size: var(--rk-icon-md);
+  }
+  &__icon > svg { inline-size: 100%; block-size: 100%; fill: currentColor; }
+
+  // Loading: spinner replaces the trailing icon. aria-busy is set by the component.
+  &[aria-busy='true'] { cursor: progress; }
+  &__spinner::before {
+    content: '';
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: rds-btn-spin 0.8s linear infinite;
+  }
+
+  // Icon only: square, centred, accessible name in aria-label. The count is the shared Badge, pinned to the top-end corner.
+  &--icon {
+    justify-content: center;
+    padding-inline: 0;
+    inline-size: 2rem;
+  }
+  &--icon.rds-btn--sm { inline-size: var(--rk-tile-sm); }
+  &--icon.rds-btn--md { inline-size: var(--rk-touch-min); }
+  &--icon.rds-btn--lg { inline-size: var(--rk-touch-target); }
+
+  // Brand: signed-out pages only (public and auth). Green fill, white text.
+  &--brand.rds-btn--primary { background: var(--rk-brand-green); color: var(--rk-brand-white); }
+  &--brand.rds-btn--primary:hover,
+  &--brand.rds-btn--primary:active:not(:disabled) { background: var(--rk-brand-teal); }
+
+  // Identity provider ("Continue with Google"): full width, 48px, logo left, label left, layer background.
+  &--idp {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: var(--rk-touch-target);
+    padding-inline: 1rem;
+    justify-content: flex-start;
+    background: var(--cds-layer-01);
+    border-color: var(--cds-border-subtle-01);
+    color: var(--cds-text-primary);
+  }
+  &--idp:hover { background: var(--cds-layer-hover-01); }
+  &__logo {
+    display: inline-flex;
+    flex-shrink: 0;
+    inline-size: var(--rk-icon-md);
+    block-size: var(--rk-icon-md);
+  }
+  &__logo > img,
+  &__logo > svg { inline-size: 100%; block-size: 100%; }
+}
+
+// Touch pointers: the small size gets the 44px minimum too (md is 44px everywhere).
+@media (pointer: coarse) {
+  .rds-btn--sm {
+    min-block-size: var(--rk-touch-min);
+  }
+  .rds-btn--icon.rds-btn--sm {
+    inline-size: var(--rk-touch-min);
+  }
+}
+
+@keyframes rds-btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-btn,
+  .rds-btn__spinner::before { transition: none; animation-duration: 1.6s; }
+}

@@ -1,0 +1,31 @@
+// CardGrid: cards in a responsive grid. One column below md, then --rds-md-cols (at most 2) from md, then --rds-cols from lg.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/breakpoint' as bp;
+
+.rds-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp.$spacing-05;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+
+  @include bp.breakpoint-up(md) {
+    grid-template-columns: repeat(var(--rds-md-cols, 2), minmax(0, 1fr));
+  }
+
+  @include bp.breakpoint-up(lg) {
+    grid-template-columns: repeat(var(--rds-cols, 3), minmax(0, 1fr));
+  }
+
+  &__cell {
+    min-inline-size: 0;
+    display: flex;
+  }
+
+  &__cell > * {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+}
