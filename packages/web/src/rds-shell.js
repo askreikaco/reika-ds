@@ -100,7 +100,7 @@ function sideItem(item, current, L) {
   const text = `${esc(item.label)}${b ? `<span class="rds-app-shell__side-badge">${b}</span>` : ''}${svg ? '' : dotOf(item, L)}`;
   const cls = `cds--side-nav__link rds-app-shell__side-link${current ? ' cds--side-nav__link--current' : ''}`;
   return (
-    `<li class="cds--side-nav__item"><a class="${cls}" href="${href(item.href)}"${current ? ' aria-current="page"' : ''}>` +
+    `<li class="cds--side-nav__item"><a class="${cls}" href="${href(item.href)}" title="${esc(item.label)}"${current ? ' aria-current="page"' : ''}>` +
     `${icon}<span class="cds--side-nav__link-text">${text}</span></a></li>`
   );
 }

@@ -11,6 +11,9 @@ $_touch: tk.$touch-target;
 
 .rds-app-shell {
   min-inline-size: 0;
+  // The shell fills the viewport: the content background runs to the bottom edge, not just the content height.
+  min-block-size: 100vh;
+  background-color: var(--cds-background);
 
   &__header {
     // The header is a Carbon Header (fixed, topbar-h tall): its name, switch and back sit in one row.
@@ -155,6 +158,28 @@ $_touch: tk.$touch-target;
   &__sidenav {
     inset-block-start: tk.$topbar-h;
     z-index: map.get(tk.$z-layers, 'shell');
+  }
+
+  // Rail (3rem): icons only. Labels, badges and group headings leave the layout; the label stays for
+  // screen readers (and as the title) through the same visually hidden pattern as the dot.
+  &__sidenav--rail {
+    .rds-app-shell__group-title {
+      display: none;
+    }
+
+    // The link's last child is its label span (Carbon's link-text in React, the same span in the web shell).
+    .rds-app-shell__side-link {
+      justify-content: center;
+    }
+
+    .rds-app-shell__side-link > :last-child {
+      position: absolute;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   // React marks a rail with Carbon's collapsed class too, which Carbon sizes to 16rem and moves off-screen.
