@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { FileUpload, matchesAccept } from './FileUpload.js';
+import { FileUpload, matchesAccept, statusFor } from './FileUpload.js';
 
 const item = { id: 'f1', name: 'example.pdf', size: 2048, type: 'application/pdf' };
 
@@ -50,5 +50,46 @@ describe('FileUpload', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Example upload failed');
     fireEvent.click(screen.getByRole('button', { name: 'Remove example.pdf' }));
     expect(onRemove).toHaveBeenCalledWith('f1');
+  });
+
+  it('single mode: one file; a new choice removes the old items, then adds the new file', () => {
+    const calls: string[] = [];
+    const onAdd = vi.fn((files: File[]) => calls.push(`add:${files.map((f) => f.name).join(',')}`));
+    const onRemove = vi.fn((id: string) => calls.push(`remove:${id}`));
+    const { container } = render(<FileUpload label="Example file" items={[item]} onAdd={onAdd} onRemove={onRemove} multiple={false} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).not.toHaveAttribute('multiple');
+    const first = new File(['x'], 'new.pdf', { type: 'application/pdf' });
+    const second = new File(['y'], 'other.pdf', { type: 'application/pdf' });
+    fireEvent.change(input, { target: { files: [first, second] } });
+    expect(onAdd).toHaveBeenCalledWith([first]);
+    expect(calls).toEqual(['remove:f1', 'add:new.pdf']);
+  });
+
+  it('multiple (default): several files are added at once and nothing is removed', () => {
+    const onAdd = vi.fn();
+    const onRemove = vi.fn();
+    const { container } = render(<FileUpload label="Example files" items={[item]} onAdd={onAdd} onRemove={onRemove} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAttribute('multiple');
+    const a = new File(['x'], 'a.pdf', { type: 'application/pdf' });
+    const b = new File(['y'], 'b.pdf', { type: 'application/pdf' });
+    fireEvent.change(input, { target: { files: [a, b] } });
+    expect(onAdd).toHaveBeenCalledWith([a, b]);
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it('live status (role=status): progress while uploading, then the result, failures with their error', () => {
+    const { rerender } = render(<FileUpload label="Example files" items={[{ ...item, progress: 40 }]} onAdd={() => {}} onRemove={() => {}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Uploading example.pdf, 40%');
+    rerender(<FileUpload label="Example files" items={[{ ...item, progress: 100 }]} onAdd={() => {}} onRemove={() => {}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('example.pdf uploaded');
+    rerender(<FileUpload label="Example files" items={[{ ...item, progress: 100, error: 'Example upload failed' }]} onAdd={() => {}} onRemove={() => {}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('example.pdf: Example upload failed');
+    expect(screen.getByRole('status')).toHaveAttribute('data-state', 'error');
+  });
+
+  it('statusFor: empty when nothing has started', () => {
+    expect(statusFor([item])).toEqual({ text: '', state: '' });
   });
 });

@@ -149,12 +149,12 @@ $_touch: tk.$touch-target;
     block-size: tk.$icon-md;
   }
 
-  // Count badge: starts one small token above the icon and one small token inside its end edge. Only the badge's
-  // own corner overlaps the glyph; the rest sits outside it.
+  // Count badge: its start edge is the icon's end edge (100%), one spacing-03 above its top edge, so the badge sits
+  // outside the glyph's central 60% box and clear of the label below. Shared by web and React (phone tabs).
   &__icon-badge {
     position: absolute;
     inset-block-start: calc(-1 * sp.$spacing-03);
-    inset-inline-start: calc(100% - sp.$spacing-02);
+    inset-inline-start: 100%;
   }
 
   // Side-nav footer slot (slot="footer"): account and sign-out rows above the collapse row.

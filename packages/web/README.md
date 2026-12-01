@@ -243,6 +243,17 @@ same DOM and classes as the React `AppShell` (README "Plain HTML" in the repo ro
   theme name (`white`, `g10`, `g90`, `g100`). The header bar stays g100 in every theme.
 - Phone header: the switcher stays first, then the back control (`phone-switcher-with-back="off"` hides the switcher when back shows). The bar title is centred on the bar itself.
 - `<rds-app-frame>` footer: children with `slot="footer"` (account, sign-out rows) sit in the side nav above the collapse row.
+- No-JS fallback (1.0.3): a `<rds-app-frame>` shows its nav before the script runs (JavaScript off, or `rds-shell.js` not yet defined). Put a plain nav as a direct child of the frame, with `<a>` links, and a sign-out form in `slot="footer"`:
+  ```html
+  <a class="rds-skip-link" href="#main">Skip to content</a>
+  <rds-app-frame app-name="Example app" current="home" page-title="Home" intercept-links>
+    <form slot="footer" method="post" action="/logout">…</form>
+    <nav aria-label="Main"><ul><li><a href="/home" aria-current="page">Home</a></li><li><a href="/tasks">Tasks</a></li></ul></nav>
+    <div id="main"><h1>Home</h1>…</div>
+  </rds-app-frame>
+  ```
+  Before the element is defined, the nav shows as one wrapping row of links above the content, at every width (fluid, no breakpoint), and the header-end and footer slots show in the flow. Once `rds-shell.js` defines the element, every direct-child `<nav>` without a slot is removed and the shell draws its own navs (side and tab bar) from the `nav` property, so set `nav` in your script. A `<nav>` inside the page content is not touched. The page content must not be a `<main>` element (the frame wraps it in one). Checked in Chrome with JavaScript off and with the script blocked (`test/release-103.e2e.test.js`).
+- File upload (1.0.3): `fileUpload({ multiple: false })` is single mode (a new choice replaces the file). With JS, each chosen file has a Remove button labelled with its name, and `fileUploadController(wrap)` sets progress (`setProgress(file, pct)`) and the result (`setResult(file, ok, msg)`) on the `role="status"` line. Without JS the native input shows the choice; choosing again replaces it (there is no per-file remove without JS).
 - `listItem({ as: 'button', title })` renders a real `<button class="rds-item__hit">` for action rows (Sign out): same visuals, keyboard and focus ring.
 - Side-nav links are at least 48px tall (the touch-target token).
 - `silent-update` (on by default; `silent-update="off"` to turn it off): a waiting service worker is activated and the page

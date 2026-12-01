@@ -11,7 +11,7 @@ describe('app shell 0.5.1 rules', () => {
   });
 
   it('the count badge sits at the icon top-end corner: above the icon and starting inside its end edge by a small token', () => {
-    expect(appShell).toMatch(/&__icon-badge \{[^}]*inset-block-start: calc\(-1 \* sp\.\$spacing-03\);[^}]*inset-inline-start: calc\(100% - sp\.\$spacing-02\);/s);
+    expect(appShell).toMatch(/&__icon-badge \{[^}]*inset-block-start: calc\(-1 \* sp\.\$spacing-03\);[^}]*inset-inline-start: 100%;/s);
   });
 
   it('the phone tab icon wrapper is sized to the icon, so the badge anchors to the glyph box', () => {

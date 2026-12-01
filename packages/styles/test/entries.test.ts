@@ -22,7 +22,8 @@ const bundle = dist('reika-ds.css');
 // Re-baselined after merging main (#60 extras) with the shell part 2 CSS and the selected-segment and auth-width fixes: 217971 bytes.
 // Re-baselined in 1.0.1 (was 217971): toggle pill and state text, tag touch targets, badge anchor, DataTable truncate,
 // SegmentedControl wrap, dismissible tag close target. The guard still catches unplanned drift.
-const BUNDLE_BYTES_BEFORE = 220607;
+// Re-baselined in 1.0.3 (was 220607): file upload single mode, progress and status line; badge offset; form-actions sticky above the bottom nav.
+const BUNDLE_BYTES_BEFORE = 223040;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {

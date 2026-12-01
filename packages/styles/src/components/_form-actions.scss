@@ -5,8 +5,10 @@
 @use '../tokens' as tk;
 
 .rds-form-actions {
+  // Sticky above the phone bottom nav: --rk-bottom-nav-h (the bar's height plus the safe area) is set on :root only
+  // when a bar is shown (_bottom-bar.scss). With no bar, the bottom edge is the safe area alone.
   position: sticky;
-  inset-block-end: 0;
+  inset-block-end: var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px));
   z-index: map.get(tk.$z-layers, 'sticky');
   display: flex;
   flex-direction: column-reverse;
