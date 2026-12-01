@@ -92,9 +92,9 @@ describe('pack-release', () => {
     }
   });
 
-  it('SHA256SUMS lists all five tarballs with matching hashes', () => {
+  it('SHA256SUMS lists all six tarballs with matching hashes', () => {
     const lines = readFileSync(join(out, 'SHA256SUMS'), 'utf8').trimEnd().split('\n');
-    expect(lines).toHaveLength(5);
+    expect(lines).toHaveLength(6);
     const entries = lines.map((line) => {
       const [hash, name] = line.split('  ');
       return { hash, name };
@@ -112,32 +112,32 @@ describe('pack-release', () => {
 describe('tag guard', () => {
   it('compares the tag when the ref is a tag and it matches', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.0' }),
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.1' }),
     ).not.toThrow();
   });
 
   it('throws when a tag does not match the package version', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.1.3' }),
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.1.3' }),
     ).toThrow(/does not match package version v1.0.1/);
   });
 
   it('skips PR refs such as "20/merge"', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: '20/merge' }),
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: '20/merge' }),
     ).not.toThrow();
   });
 
   it('skips when no ref env is set (local runs)', () => {
-    expect(() => assertTagMatches('1.0.0', {})).not.toThrow();
+    expect(() => assertTagMatches('1.0.1', {})).not.toThrow();
   });
 
   it('compares RELEASE_TAG on a branch run (manual dispatch)', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { RELEASE_TAG: 'v1.0.0', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
+      assertTagMatches('1.0.1', { RELEASE_TAG: 'v1.0.1', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
     ).not.toThrow();
     expect(() =>
-      assertTagMatches('1.0.0', { RELEASE_TAG: 'v0.1.3', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
+      assertTagMatches('1.0.1', { RELEASE_TAG: 'v0.1.3', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
     ).toThrow(/RELEASE_TAG v0.1.3 does not match package version v1.0.1/);
   });
 });
