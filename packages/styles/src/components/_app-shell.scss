@@ -50,8 +50,16 @@ $_touch: tk.$touch-target;
     }
   }
 
+  // Header actions: centred in the bar (Carbon's global bar stretches its children to the top otherwise),
+  // inset from the right edge by the spacing scale.
   &__header-end {
     margin-inline-start: auto;
+    align-items: center;
+    padding-inline-end: sp.$spacing-05;
+
+    > * {
+      align-self: center;
+    }
   }
 
   // Header buttons: switch and back are the same size and colour (light text on the g100 header).
@@ -147,6 +155,13 @@ $_touch: tk.$touch-target;
   &__sidenav {
     inset-block-start: tk.$topbar-h;
     z-index: map.get(tk.$z-layers, 'shell');
+  }
+
+  // React marks a rail with Carbon's collapsed class too, which Carbon sizes to 16rem and moves off-screen.
+  // The rail is always the visible sidenav-rail wide strip, so the override keeps it on screen.
+  &__sidenav--rail.cds--side-nav--collapsed {
+    inline-size: tk.$sidenav-rail;
+    transform: none;
   }
 
   &__sidenav-footer {

@@ -15,6 +15,8 @@ export function renderShellCatalog() {
 .demo { display: grid; gap: var(--rk-sp-05); max-inline-size: var(--rk-measure-text); padding: var(--rk-sp-05); }
 .demo p { margin: 0; }
 .demo code { font-family: 'IBM Plex Mono', monospace; }
+/* the demo action is a text button in the header: centre its label like an icon action */
+.cds--header__action { align-items: center; }
 </style>
 </head>
 <body>
