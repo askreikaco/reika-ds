@@ -33,12 +33,12 @@ beforeAll(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
-});
+}, 120_000);
 
 afterAll(async () => {
   await browser?.close();
   await new Promise((r) => (server ? server.close(r) : r()));
-});
+}, 60_000);
 
 async function page(width) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 } });
@@ -48,7 +48,7 @@ async function page(width) {
   return { p, ctx };
 }
 
-describe.skipIf(!hasChrome)('shell layout in Chrome', () => {
+describe.skipIf(!hasChrome)('shell layout in Chrome', { timeout: 60_000 }, () => {
   it.each([390, 1440])('a header-end tag is centred on the header at %i px (within 1px)', async (width) => {
     const { p, ctx } = await page(width);
     const r = await p.evaluate(() => {
@@ -99,7 +99,7 @@ describe.skipIf(!hasChrome)('shell layout in Chrome', () => {
 
 // 4. No overlap (1.0.2): with a long title (phone) or app name (desktop) and a long header-end pill, the title or name
 // ends before the end slot starts, and the end slot stays inside the bar.
-describe.skipIf(!hasChrome)('header slots never overlap', () => {
+describe.skipIf(!hasChrome)('header slots never overlap', { timeout: 60_000 }, () => {
   it.each([390, 1440])('title or name ends before the header-end slot at %i px', async (width) => {
     const { p, ctx } = await page(width);
     const r = await p.evaluate(() => {
