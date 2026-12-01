@@ -13,6 +13,7 @@ describe('build', () => {
       'catalog.html',
       'components.js',
       'confirm.js',
+      'display-demo.html',
       'fonts',
       'html.js',
       'index.js',

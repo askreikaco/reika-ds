@@ -1,9 +1,12 @@
-// CodeSnippet: monospace block, scrolls sideways inside itself, copy button at the top end.
+// CodeSnippet: monospace block that scrolls sideways inside itself. The copy button sits on its own row below the
+// code (end-aligned), so it never covers the text, on phone or on desktop.
 @use '@carbon/styles/scss/spacing' as sp;
 @use '@carbon/styles/scss/type' as type;
 
 .rds-code {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
   min-inline-size: 0;
   background: var(--cds-layer-01);
   border: 1px solid var(--cds-border-subtle-01);
@@ -11,7 +14,6 @@
   &__pre {
     margin: 0;
     padding: sp.$spacing-04 sp.$spacing-05;
-    padding-inline-end: sp.$spacing-10;
     overflow-x: auto;
     white-space: pre;
     color: var(--cds-text-primary);
@@ -19,8 +21,7 @@
   }
 
   &__copy {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
+    align-self: flex-end;
+    margin: 0 sp.$spacing-02 sp.$spacing-02 0;
   }
 }

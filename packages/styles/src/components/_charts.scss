@@ -4,23 +4,39 @@
 @use '@carbon/styles/scss/type' as type;
 @use '../tokens' as *;
 
+$chart-fallback: interactive, support-info, support-warning, support-error, support-success;
+
 .rds-chart {
   display: grid;
   gap: sp.$spacing-04;
   margin: 0;
   min-inline-size: 0;
 
+  // Responsive: the viewBox scales the drawing to the width; the height is capped (about 240px), never fixed.
   &__svg {
     display: block;
     inline-size: 100%;
-    block-size: $chart-height-sm;
+    block-size: auto;
+    max-block-size: 15rem;
     overflow: visible;
+  }
+
+  &__axis {
+    display: flex;
+    justify-content: space-between;
+    gap: sp.$spacing-02;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
   }
 
   &__donut {
     position: relative;
     inline-size: 100%;
-    max-inline-size: $chart-donut-height;
+    max-inline-size: 12.5rem;
     margin-inline: auto;
     aspect-ratio: 1;
   }
@@ -31,6 +47,7 @@
 
   &__center {
     position: absolute;
+    color: var(--cds-text-primary);
     inset: 0;
     display: flex;
     align-items: center;
@@ -50,17 +67,18 @@
     stroke-width: 6;
   }
 
+  // Paint: --rk-cat-N (the category tokens), else --rk-chart-N, else a Carbon token, so it never resolves to black.
   @for $i from 1 through 5 {
     &__fill#{$i} {
-      fill: var(--rk-chart-#{$i});
+      fill: var(--rk-cat-#{$i}, var(--rk-chart-#{$i}, var(--cds-#{nth($chart-fallback, $i)})));
     }
 
     &__stroke#{$i} {
-      stroke: var(--rk-chart-#{$i});
+      stroke: var(--rk-cat-#{$i}, var(--rk-chart-#{$i}, var(--cds-#{nth($chart-fallback, $i)})));
     }
 
     .rds-chart__swatch.rds-chart__fill#{$i} {
-      background-color: var(--rk-chart-#{$i});
+      background-color: var(--rk-cat-#{$i}, var(--rk-chart-#{$i}, var(--cds-#{nth($chart-fallback, $i)})));
     }
   }
 
@@ -91,6 +109,7 @@
   // Accessible table fallback: closed by default, one tap away.
   &__table {
     color: var(--cds-text-secondary);
+    margin-block-start: sp.$spacing-02;
     @include type.type-style('label-01');
 
     summary {

@@ -632,7 +632,8 @@ export function barChart(o) {
     const bh = (Math.max(0, d.value) / max) * (CHART_H - 2);
     return `<rect class="rds-chart__fill1" x="${(i * band + band * 0.2).toFixed(2)}" y="${(CHART_H - bh).toFixed(2)}" width="${(band * 0.6).toFixed(2)}" height="${bh.toFixed(2)}"></rect>`;
   }).join('');
-  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} ${CHART_H}" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${bars}</svg>${chartTable(['Category', 'Value'], data.map((d) => [d.label, String(d.value)]), 'Data table')}</figure>`;
+  const axis = `<ul class="rds-chart__axis" aria-hidden="true">${data.map((d) => `<li>${esc(d.label)}</li>`).join('')}</ul>`;
+  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} ${CHART_H}" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${bars}</svg>${axis}${chartTable(['Category', 'Value'], data.map((d) => [d.label, String(d.value)]), 'Data table')}</figure>`;
 }
 
 /** @param {{ label: string, xLabels: string[], series: Array<{ name: string, values: number[] }> }} o */
@@ -645,7 +646,8 @@ export function lineChart(o) {
   const step = (o.xLabels || []).length > 1 ? CHART_W / (o.xLabels.length - 1) : 0;
   const lines = series.map((s, i) => `<polyline class="rds-chart__stroke${i + 1} rds-chart__line" points="${chartPoints(s.values, min, span, 50, step)}"></polyline>`).join('');
   const rows = (o.xLabels || []).map((x, j) => [x, ...series.map((s) => String(s.values[j] ?? 0))]);
-  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} 50" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${lines}</svg>${chartLegend(series.map((s) => s.name))}${chartTable(['Category', ...series.map((s) => s.name)], rows, 'Data table')}</figure>`;
+  const axis = `<ul class="rds-chart__axis" aria-hidden="true">${(o.xLabels || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} 50" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${lines}</svg>${axis}${chartLegend(series.map((s) => s.name))}${chartTable(['Category', ...series.map((s) => s.name)], rows, 'Data table')}</figure>`;
 }
 
 /** @param {{ label: string, data: Array<{ label: string, value: number }>, center?: any }} o */

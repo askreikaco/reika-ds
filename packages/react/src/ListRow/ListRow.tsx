@@ -102,6 +102,18 @@ export function ListRow({
     .filter(Boolean)
     .join(' ');
 
+  const check = selectable ? (
+    <Checkbox
+      id={checkId}
+      labelText={selectLabel}
+      hideLabel
+      checked={selected}
+      disabled={disabled}
+      className="rds-list-row__check"
+      onChange={(_e, { checked }) => onSelectChange?.(Boolean(checked))}
+    />
+  ) : null;
+
   const titleNode = titleHref && !disabled ? (
     <a className="rds-list-row__title-link" href={titleHref}>
       {title}
@@ -112,7 +124,12 @@ export function ListRow({
 
   const body = (
     <span className="rds-list-row__body">
-      {leading ? <span className="rds-list-row__leading">{leading}</span> : null}
+      {check || leading ? (
+        <span className="rds-list-row__leading">
+          {check}
+          {leading}
+        </span>
+      ) : null}
       <span className="rds-list-row__main">
         <span className="rds-list-row__title">{titleNode}</span>
         {meta ? <span className="rds-list-row__meta">{meta}</span> : null}
@@ -136,26 +153,12 @@ export function ListRow({
     </span>
   );
 
-  const check = selectable ? (
-    <Checkbox
-      id={checkId}
-      labelText={selectLabel}
-      hideLabel
-      checked={selected}
-      disabled={disabled}
-      className="rds-list-row__check"
-      onChange={(_e, { checked }) => onSelectChange?.(Boolean(checked))}
-    />
-  ) : null;
 
   if (details !== undefined) {
     return (
       <ContainedListItem className={classes}>
         <details className="rds-list-row__disc">
-          <summary className="rds-list-row__summary">
-            {check}
-            {body}
-          </summary>
+          <summary className="rds-list-row__summary">{body}</summary>
           <div className="rds-list-row__more">{details}</div>
         </details>
       </ContainedListItem>
@@ -181,7 +184,6 @@ export function ListRow({
   }
   return (
     <ContainedListItem className={classes} aria-disabled={disabled ? 'true' : undefined}>
-      {check}
       {body}
     </ContainedListItem>
   );

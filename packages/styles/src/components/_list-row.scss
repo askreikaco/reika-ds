@@ -11,6 +11,7 @@
 
   &__body {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: sp.$spacing-04;
     inline-size: 100%;
@@ -47,9 +48,10 @@
     align-items: center;
   }
 
+  // The title column keeps at least 12rem; under that the badge and end slots wrap below the title.
   &__main {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 12rem;
     flex-direction: column;
     gap: sp.$spacing-01;
     min-inline-size: 0;
@@ -76,6 +78,7 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
+    margin-inline-start: auto;
   }
 
   &__chevron {
@@ -155,7 +158,7 @@
     min-block-size: 3rem;
     list-style: none;
     cursor: pointer;
-    padding-inline: sp.$spacing-05;
+    padding-inline: 0;
 
     &::-webkit-details-marker {
       display: none;

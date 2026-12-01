@@ -108,6 +108,11 @@ export function BarChart({ data, label, labels }: BarChartProps) {
           return <rect key={d.label} className="rds-chart__fill1" x={i * band + band * 0.2} y={h - bh} width={band * 0.6} height={bh} />;
         })}
       </svg>
+      <ul className="rds-chart__axis" aria-hidden="true">
+        {data.map((d) => (
+          <li key={d.label}>{d.label}</li>
+        ))}
+      </ul>
       <FallbackTable head={[L.category, L.value]} rows={data.map((d) => [d.label, d.value.toLocaleString('vi-VN')])} labels={L} />
     </figure>
   );
@@ -142,6 +147,11 @@ export function LineChart({ series, xLabels, label, labels }: LineChartProps) {
           />
         ))}
       </svg>
+      <ul className="rds-chart__axis" aria-hidden="true">
+        {xLabels.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
       <Legend items={series.map((s) => s.name)} />
       <FallbackTable
         head={[L.category, ...series.map((s) => s.name)]}
