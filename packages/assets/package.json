@@ -1,0 +1,24 @@
+{
+  "name": "@reika-ds/assets",
+  "version": "0.3.3",
+  "private": false,
+  "description": "REIKA curated IBM Carbon icons and pictograms, recoloured from brand tokens, as SVG and PNG (for Google Slides), with a manifest.",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "icons",
+    "pictograms",
+    "manifest.json",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check"
+  },
+  "devDependencies": {
+    "@carbon/icons": "11.89.0",
+    "@carbon/pictograms": "12.85.0",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
