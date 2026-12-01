@@ -40,11 +40,17 @@ describe('StatusTag', () => {
     ['info', 'blue'],
     ['neutral', 'gray'],
     ['cool', 'cool-gray'],
+    ['caution', 'gray'],
   ])('tone %s maps to Carbon type %s', (tone, type) => {
     expect(STATUS_TONE_TYPE[tone]).toBe(type);
     const { container, unmount } = render(<StatusTag tone={tone}>Example status</StatusTag>);
     expect(container.querySelector('.cds--tag')).toHaveClass(`cds--tag--${type}`);
     unmount();
+  });
+
+  it('caution tone adds the caution class to the tag', () => {
+    const { container } = render(<StatusTag tone="caution">Check this</StatusTag>);
+    expect(container.querySelector('.rds-status-tag.rds-status-tag--caution')).not.toBeNull();
   });
 
   it('defaults to neutral (gray) when tone is omitted', () => {

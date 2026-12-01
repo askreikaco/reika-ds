@@ -248,6 +248,97 @@ function writePref(key, value) {
   }
 }
 
+// Busy keys for the silent update: a form marks itself busy (rdsMarkBusy) so a reload never lands in it.
+const busyKeys = new Set();
+if (typeof window !== 'undefined') {
+  window.rdsMarkBusy = (key) => busyKeys.add(String(key));
+  window.rdsClearBusy = (key) => busyKeys.delete(String(key));
+}
+
+const SILENT_IDLE_MS = 60000;
+const SILENT_HIDDEN_MS = 300000;
+const SILENT_INPUT = ['pointerdown', 'keydown', 'touchstart'];
+
+// Silent service-worker update (rds-app-frame silent-update, on by default): a waiting worker is activated with
+// SKIP_WAITING and the page reloads only at a safe moment: a route change (rds-navigate), the tab visible again
+// after 5 min hidden, or 60 s without input. Never while a busy key is set. No-op without service workers.
+function silentUpdater() {
+  const container = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  let waiting = null;
+  let reloading = false;
+  let hiddenAt = null;
+  let idleTimer = 0;
+  let cleanups = [];
+
+  const attempt = () => {
+    if (!waiting || reloading || busyKeys.size > 0) return;
+    reloading = true;
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  };
+  const armIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = waiting ? setTimeout(attempt, SILENT_IDLE_MS) : 0;
+  };
+  const onInstalled = (worker) => {
+    waiting = worker;
+    armIdle();
+  };
+  const watch = (registration) => {
+    if (registration.waiting && container.controller) onInstalled(registration.waiting);
+    const onUpdateFound = () => {
+      const installing = registration.installing;
+      if (!installing) return;
+      const onState = () => {
+        if (installing.state === 'installed' && container.controller) onInstalled(registration.waiting ?? installing);
+      };
+      installing.addEventListener('statechange', onState);
+      cleanups.push(() => installing.removeEventListener('statechange', onState));
+    };
+    registration.addEventListener('updatefound', onUpdateFound);
+    cleanups.push(() => registration.removeEventListener('updatefound', onUpdateFound));
+  };
+
+  return {
+    start() {
+      if (!container) return;
+      const onController = () => {
+        if (reloading) window.location.reload();
+      };
+      container.addEventListener('controllerchange', onController);
+      cleanups.push(() => container.removeEventListener('controllerchange', onController));
+      const onInput = () => {
+        if (waiting) armIdle();
+      };
+      for (const type of SILENT_INPUT) {
+        window.addEventListener(type, onInput, { passive: true });
+        cleanups.push(() => window.removeEventListener(type, onInput));
+      }
+      const onVisibility = () => {
+        if (document.visibilityState === 'hidden') {
+          hiddenAt = Date.now();
+          return;
+        }
+        if (hiddenAt !== null && Date.now() - hiddenAt >= SILENT_HIDDEN_MS) attempt();
+        hiddenAt = null;
+      };
+      document.addEventListener('visibilitychange', onVisibility);
+      cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
+      Promise.resolve(container.getRegistration?.()).then((registration) => {
+        if (registration && cleanups) watch(registration);
+      });
+    },
+    notify() {
+      attempt();
+    },
+    stop() {
+      clearTimeout(idleTimer);
+      for (const fn of cleanups) fn();
+      cleanups = null;
+      waiting = null;
+    },
+  };
+}
+
 class RdsBase extends HTMLElement {
   static get observedAttributes() {
     return ['theme', 'current', 'persist-key', 'no-collapse', 'app-name', 'page-title', 'task-mode'];
@@ -379,10 +470,27 @@ export class RdsAppFrame extends RdsBase {
     this._modalId = `rds-switcher-${++uid}`;
     this._built = false;
     this._els = null;
+    this._silent = null;
     this.addEventListener('click', (e) => this._onClick(e));
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this._open) this._closeSwitcher();
     });
+    // Own route changes: rds-navigate is a route change for the silent update.
+    this.addEventListener('rds-navigate', () => this._silent?.notify());
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.getAttribute('silent-update') !== 'off' && !this._silent) {
+      this._silent = silentUpdater();
+      this._silent.start();
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._silent?.stop();
+    this._silent = null;
   }
 
   get nav() {
@@ -482,6 +590,8 @@ export class RdsAppFrame extends RdsBase {
     headHtml += `<span class="rds-app-shell__name">${esc(this.getAttribute('app-name') || '')}</span>`;
     // Title in the bar on phone only: tablet and desktop show the page's own heading (React AppShell).
     if (pageTitle && phone) headHtml += `<span class="rds-app-shell__title">${esc(pageTitle)}</span>`;
+    // The bar shows the title on phone: an in-page [data-rds-page-title] heading is hidden there (CSS).
+    this.classList.toggle('rds-app-shell--title-in-bar', Boolean(pageTitle && phone));
     header.setAttribute('aria-label', this.getAttribute('app-name') || '');
     header.innerHTML = headHtml;
     header.append(headerEnd);

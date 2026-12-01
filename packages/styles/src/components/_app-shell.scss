@@ -102,18 +102,21 @@ $_touch: tk.$touch-target;
   }
 
   // Icon with its dot and count: the wrapper is the anchor for both (top-end corner of the icon).
+  // Nav icons take the icon tokens, never the link colour: secondary, primary when the item is current.
   &__icon-wrap {
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    color: var(--cds-icon-secondary);
 
     svg {
       display: block;
       fill: currentColor;
     }
   }
+
 
   &__icon-badge {
     position: absolute;
@@ -410,5 +413,19 @@ $_touch: tk.$touch-target;
 
   &__switcher-signin {
     margin-block-start: sp.$spacing-03;
+  }
+}
+
+// Current nav item: its icon takes the primary icon token (outside the block: a two-class selector).
+.rds-app-shell__tab--current .rds-app-shell__icon-wrap,
+.rds-app-shell__side-link[aria-current='page'] .rds-app-shell__icon-wrap {
+  color: var(--cds-icon-primary);
+}
+
+// Phone (below md): the bar shows the page title, so an in-page [data-rds-page-title] heading is hidden.
+// Tablet and desktop keep the page's own heading (the bar shows no title there).
+@include bp.breakpoint-down(md) {
+  .rds-app-shell--title-in-bar [data-rds-page-title] {
+    display: none;
   }
 }

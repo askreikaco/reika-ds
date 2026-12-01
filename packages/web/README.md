@@ -171,6 +171,13 @@ same DOM and classes as the React `AppShell` (README "Plain HTML" in the repo ro
 - `<rds-app-frame>`: attributes `app-name`, `current` (id of the current item), `page-title` (phone header title), `theme` (white, g10, g90, g100), `persist-key` (rail or expanded choice in localStorage, guarded), `no-collapse`, `task-mode` (no bottom tabs), `intercept-links`. Children with `slot="header-end"` go to the header's right side; other children are the page content. Properties: `nav` ({groups, tabs, more, moreActive}), `switcher` ({apps, currentId, signIn}), `back` ({href | onClick, label, phoneOnly}), `appIcon` (SVG markup), `labels`.
 - `<rds-side-nav>` (42rem and up) and `<rds-bottom-nav>` (below 42rem) work alone: `items` (groups, or a flat list for the side nav; the tabs for the bottom nav), `current`, `more`, `moreActive`, `persist-key`, `no-collapse`, `intercept-links`.
 - Nav items: `{ id, label, href, icon, badge, dot }`. `icon` is SVG markup from the host (a 32-grid Carbon icon); `badge` a count; `dot` a small indicator.
+- `silent-update` (on by default; `silent-update="off"` to turn it off): a waiting service worker is activated and the page
+  reloads only at a safe moment: a route change (`rds-navigate` on the frame counts), the tab visible again after 5 minutes
+  hidden, or 60 s without input. Never while a busy key is set: `window.rdsMarkBusy(key)` before a form or upload,
+  `window.rdsClearBusy(key)` after.
+- `[data-rds-page-title]`: an in-page heading with this attribute is hidden on phone (below 42rem) when `page-title` is set,
+  because the bar shows the title there. Tablet and desktop keep it.
+- Nav icons use the icon tokens: `--cds-icon-secondary`, and `--cds-icon-primary` for the current item (not the link colour).
 - `intercept-links`: a same-origin click on a nav link, tab, back link or switcher row is cancelled and fires `rds-navigate` (bubbles) with `detail.href`. Without it the links behave as normal anchors.
 - The side nav and the bottom tabs switch in CSS only. JS reads the width for the header (switch or back), the tab bar state and the default rail (expanded from 66rem).
 - Aliases `<rk-app-frame>`, `<rk-side-nav>`, `<rk-bottom-nav>` are the same elements.

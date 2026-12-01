@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.1
+
+- New: `useSilentUpdate` (`@reika-ds/react`): a waiting service worker activates and the page reloads only at a safe moment (route change, 5 min hidden, 60 s idle), never while `markBusy` keys are set or `canReload` says no. `UpdateToast` is deprecated (kept).
+- New: `rds-app-frame` `silent-update` (on by default) with `window.rdsMarkBusy` / `rdsClearBusy`, the same behaviour for plain HTML.
+- New: `StatusTag` tone `caution` (low-emphasis warning tint, Carbon tag pattern).
+- New: `HelperText` (Carbon helper-text-01) in `@reika-ds/react`.
+- New: Carbon wrappers in `@reika-ds/react`: Button, IconButton, Grid, Column, Search, FormLabel, Stack, Tag, InlineNotification, Modal, SkeletonText, TextInput, Select, SelectItem, Tile, Toggle, Accordion, AccordionItem. Mapping table in the README.
+- New: token `--rk-font-sans` (IBM Plex Sans stack), in tokens.json, css, scss, json and ts.
+- Fix: `StatGrid` no longer starts about 2rem in from the container edge.
+- Fix: `Toolbar` on phone (below 42rem): search, then filters, then actions, one row each.
+- Fix: `rds-app-frame` nav icons use the icon tokens (secondary, primary when current). Tooltip icon `fill` uses the icon tokens.
+- Fix: `rds-app-frame` hides an in-page `[data-rds-page-title]` heading on phone when the bar shows the title.
+- All packages move to 0.5.1 together (release tarballs are built as one version set).
+
 ## 0.5.0
 
 - New: `@reika-ds/data` 0.5.0. Framework-agnostic encrypted local-first store (IndexedDB per user, AES-GCM-256 at rest, outbox, LWW merge, expiry and revoke wipe, encrypted export). See `packages/data/README.md`.

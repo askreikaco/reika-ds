@@ -328,8 +328,9 @@ thead .rds-item__cell { color: var(--cds-text-secondary); font-size: var(--rk-fs
   cursor: pointer;
 }
 .rds-tip__btn:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
-.rds-tip__icon { inline-size: var(--rk-icon-sm); block-size: var(--rk-icon-sm); fill: currentColor; }
-@media (hover: hover) { .rds-tip__btn:hover { color: var(--cds-icon-primary); } }
+.rds-tip__icon { inline-size: var(--rk-icon-sm); block-size: var(--rk-icon-sm); fill: var(--cds-icon-secondary); }
+.rds-tip__btn[aria-expanded='true'] .rds-tip__icon { fill: var(--cds-icon-primary); }
+@media (hover: hover) { .rds-tip__btn:hover .rds-tip__icon { fill: var(--cds-icon-primary); } }
 .rds-tip__pop:not([hidden]) {
   display: block;
   position: fixed;
