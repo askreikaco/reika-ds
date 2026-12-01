@@ -1,0 +1,6 @@
+{
+  "teal": { "token": "brand.teal", "use": "light page" },
+  "dark": { "token": "brand.dark", "use": "light page" },
+  "white": { "token": "brand.white", "use": "dark page" },
+  "mint": { "token": "brand.mint", "use": "dark page" }
+}

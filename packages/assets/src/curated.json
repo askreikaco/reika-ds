@@ -1,0 +1,1131 @@
+{
+  "icons": [
+    {
+      "name": "idea",
+      "category": "strategy",
+      "tags": [
+        "idea",
+        "insight",
+        "concept"
+      ]
+    },
+    {
+      "name": "rocket",
+      "category": "strategy",
+      "tags": [
+        "launch",
+        "growth",
+        "startup"
+      ]
+    },
+    {
+      "name": "flag",
+      "category": "strategy",
+      "tags": [
+        "goal",
+        "milestone"
+      ]
+    },
+    {
+      "name": "roadmap",
+      "category": "strategy",
+      "tags": [
+        "plan",
+        "timeline"
+      ]
+    },
+    {
+      "name": "task",
+      "category": "strategy",
+      "tags": [
+        "task",
+        "todo"
+      ]
+    },
+    {
+      "name": "list--checked",
+      "category": "strategy",
+      "tags": [
+        "checklist",
+        "plan"
+      ]
+    },
+    {
+      "name": "checkmark--outline",
+      "category": "strategy",
+      "tags": [
+        "done",
+        "approve"
+      ]
+    },
+    {
+      "name": "decision-tree",
+      "category": "strategy",
+      "tags": [
+        "decision",
+        "options"
+      ]
+    },
+    {
+      "name": "flow",
+      "category": "strategy",
+      "tags": [
+        "process",
+        "workflow"
+      ]
+    },
+    {
+      "name": "compass",
+      "category": "strategy",
+      "tags": [
+        "direction",
+        "navigate"
+      ]
+    },
+    {
+      "name": "target",
+      "category": "strategy",
+      "tags": [
+        "target",
+        "objective"
+      ]
+    },
+    {
+      "name": "trophy",
+      "category": "strategy",
+      "tags": [
+        "win",
+        "award"
+      ]
+    },
+    {
+      "name": "star",
+      "category": "strategy",
+      "tags": [
+        "rating",
+        "favourite"
+      ]
+    },
+    {
+      "name": "thumbs-up",
+      "category": "strategy",
+      "tags": [
+        "approve",
+        "like"
+      ]
+    },
+    {
+      "name": "growth",
+      "category": "data",
+      "tags": [
+        "growth",
+        "increase"
+      ]
+    },
+    {
+      "name": "arrow--up-right",
+      "category": "data",
+      "tags": [
+        "increase",
+        "trend"
+      ]
+    },
+    {
+      "name": "arrow--down-right",
+      "category": "data",
+      "tags": [
+        "decrease",
+        "trend"
+      ]
+    },
+    {
+      "name": "arrow--right",
+      "category": "strategy",
+      "tags": [
+        "next",
+        "step"
+      ]
+    },
+    {
+      "name": "chart--bar",
+      "category": "data",
+      "tags": [
+        "chart",
+        "bar"
+      ]
+    },
+    {
+      "name": "chart--line",
+      "category": "data",
+      "tags": [
+        "chart",
+        "line",
+        "trend"
+      ]
+    },
+    {
+      "name": "chart--pie",
+      "category": "data",
+      "tags": [
+        "chart",
+        "share"
+      ]
+    },
+    {
+      "name": "chart--area",
+      "category": "data",
+      "tags": [
+        "chart",
+        "area"
+      ]
+    },
+    {
+      "name": "chart--bubble",
+      "category": "data",
+      "tags": [
+        "chart",
+        "bubble"
+      ]
+    },
+    {
+      "name": "chart--column",
+      "category": "data",
+      "tags": [
+        "chart",
+        "column"
+      ]
+    },
+    {
+      "name": "analytics",
+      "category": "data",
+      "tags": [
+        "analytics",
+        "insight"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "category": "data",
+      "tags": [
+        "dashboard",
+        "kpi"
+      ]
+    },
+    {
+      "name": "report",
+      "category": "data",
+      "tags": [
+        "report",
+        "document"
+      ]
+    },
+    {
+      "name": "data--base",
+      "category": "data",
+      "tags": [
+        "database",
+        "storage"
+      ]
+    },
+    {
+      "name": "search",
+      "category": "data",
+      "tags": [
+        "search",
+        "research"
+      ]
+    },
+    {
+      "name": "filter",
+      "category": "data",
+      "tags": [
+        "filter",
+        "segment"
+      ]
+    },
+    {
+      "name": "calculator",
+      "category": "money",
+      "tags": [
+        "calculate",
+        "budget"
+      ]
+    },
+    {
+      "name": "bullhorn",
+      "category": "marketing",
+      "tags": [
+        "announce",
+        "campaign"
+      ]
+    },
+    {
+      "name": "hashtag",
+      "category": "channels",
+      "tags": [
+        "social",
+        "hashtag"
+      ]
+    },
+    {
+      "name": "share",
+      "category": "channels",
+      "tags": [
+        "share",
+        "social"
+      ]
+    },
+    {
+      "name": "link",
+      "category": "web",
+      "tags": [
+        "link",
+        "url"
+      ]
+    },
+    {
+      "name": "email",
+      "category": "channels",
+      "tags": [
+        "email",
+        "newsletter"
+      ]
+    },
+    {
+      "name": "chat",
+      "category": "channels",
+      "tags": [
+        "chat",
+        "message"
+      ]
+    },
+    {
+      "name": "send",
+      "category": "channels",
+      "tags": [
+        "send",
+        "message"
+      ]
+    },
+    {
+      "name": "phone",
+      "category": "channels",
+      "tags": [
+        "phone",
+        "call"
+      ]
+    },
+    {
+      "name": "notification",
+      "category": "channels",
+      "tags": [
+        "notification",
+        "alert"
+      ]
+    },
+    {
+      "name": "microphone",
+      "category": "channels",
+      "tags": [
+        "podcast",
+        "voice"
+      ]
+    },
+    {
+      "name": "video",
+      "category": "channels",
+      "tags": [
+        "video",
+        "film"
+      ]
+    },
+    {
+      "name": "camera",
+      "category": "brand",
+      "tags": [
+        "photo",
+        "shoot"
+      ]
+    },
+    {
+      "name": "image",
+      "category": "brand",
+      "tags": [
+        "image",
+        "visual"
+      ]
+    },
+    {
+      "name": "play--outline",
+      "category": "channels",
+      "tags": [
+        "play",
+        "video"
+      ]
+    },
+    {
+      "name": "logo--facebook",
+      "category": "channels",
+      "tags": [
+        "facebook",
+        "social"
+      ]
+    },
+    {
+      "name": "logo--instagram",
+      "category": "channels",
+      "tags": [
+        "instagram",
+        "social"
+      ]
+    },
+    {
+      "name": "logo--linkedin",
+      "category": "channels",
+      "tags": [
+        "linkedin",
+        "social"
+      ]
+    },
+    {
+      "name": "logo--youtube",
+      "category": "channels",
+      "tags": [
+        "youtube",
+        "video"
+      ]
+    },
+    {
+      "name": "logo--x",
+      "category": "channels",
+      "tags": [
+        "x",
+        "twitter",
+        "social"
+      ]
+    },
+    {
+      "name": "globe",
+      "category": "web",
+      "tags": [
+        "web",
+        "global"
+      ]
+    },
+    {
+      "name": "earth",
+      "category": "location",
+      "tags": [
+        "world",
+        "global"
+      ]
+    },
+    {
+      "name": "application--web",
+      "category": "web",
+      "tags": [
+        "website",
+        "web app"
+      ]
+    },
+    {
+      "name": "code",
+      "category": "web",
+      "tags": [
+        "code",
+        "development"
+      ]
+    },
+    {
+      "name": "cloud",
+      "category": "web",
+      "tags": [
+        "cloud",
+        "hosting"
+      ]
+    },
+    {
+      "name": "mobile",
+      "category": "web",
+      "tags": [
+        "mobile",
+        "app"
+      ]
+    },
+    {
+      "name": "laptop",
+      "category": "web",
+      "tags": [
+        "laptop",
+        "device"
+      ]
+    },
+    {
+      "name": "devices",
+      "category": "web",
+      "tags": [
+        "devices",
+        "responsive"
+      ]
+    },
+    {
+      "name": "screen",
+      "category": "web",
+      "tags": [
+        "screen",
+        "display"
+      ]
+    },
+    {
+      "name": "wifi",
+      "category": "web",
+      "tags": [
+        "internet",
+        "online"
+      ]
+    },
+    {
+      "name": "security",
+      "category": "web",
+      "tags": [
+        "security",
+        "protect"
+      ]
+    },
+    {
+      "name": "locked",
+      "category": "web",
+      "tags": [
+        "secure",
+        "private"
+      ]
+    },
+    {
+      "name": "settings",
+      "category": "web",
+      "tags": [
+        "settings",
+        "config"
+      ]
+    },
+    {
+      "name": "tools",
+      "category": "web",
+      "tags": [
+        "tools",
+        "build"
+      ]
+    },
+    {
+      "name": "edit",
+      "category": "brand",
+      "tags": [
+        "edit",
+        "write"
+      ]
+    },
+    {
+      "name": "pen",
+      "category": "brand",
+      "tags": [
+        "write",
+        "design"
+      ]
+    },
+    {
+      "name": "color-palette",
+      "category": "brand",
+      "tags": [
+        "colour",
+        "palette",
+        "design"
+      ]
+    },
+    {
+      "name": "paint-brush",
+      "category": "brand",
+      "tags": [
+        "design",
+        "creative"
+      ]
+    },
+    {
+      "name": "text--font",
+      "category": "brand",
+      "tags": [
+        "typography",
+        "font"
+      ]
+    },
+    {
+      "name": "template",
+      "category": "brand",
+      "tags": [
+        "template",
+        "layout"
+      ]
+    },
+    {
+      "name": "layers",
+      "category": "brand",
+      "tags": [
+        "layers",
+        "design"
+      ]
+    },
+    {
+      "name": "cube",
+      "category": "brand",
+      "tags": [
+        "product",
+        "3d"
+      ]
+    },
+    {
+      "name": "view",
+      "category": "brand",
+      "tags": [
+        "view",
+        "visibility"
+      ]
+    },
+    {
+      "name": "user",
+      "category": "people",
+      "tags": [
+        "person",
+        "user"
+      ]
+    },
+    {
+      "name": "user--multiple",
+      "category": "people",
+      "tags": [
+        "team",
+        "audience"
+      ]
+    },
+    {
+      "name": "group",
+      "category": "people",
+      "tags": [
+        "group",
+        "community"
+      ]
+    },
+    {
+      "name": "user--avatar",
+      "category": "people",
+      "tags": [
+        "profile",
+        "persona"
+      ]
+    },
+    {
+      "name": "collaborate",
+      "category": "people",
+      "tags": [
+        "collaboration",
+        "teamwork"
+      ]
+    },
+    {
+      "name": "partnership",
+      "category": "people",
+      "tags": [
+        "partner",
+        "deal"
+      ]
+    },
+    {
+      "name": "education",
+      "category": "people",
+      "tags": [
+        "training",
+        "learning"
+      ]
+    },
+    {
+      "name": "events",
+      "category": "events",
+      "tags": [
+        "event",
+        "people"
+      ]
+    },
+    {
+      "name": "event",
+      "category": "events",
+      "tags": [
+        "event",
+        "calendar"
+      ]
+    },
+    {
+      "name": "ticket",
+      "category": "events",
+      "tags": [
+        "ticket",
+        "admission"
+      ]
+    },
+    {
+      "name": "gift",
+      "category": "events",
+      "tags": [
+        "gift",
+        "promotion"
+      ]
+    },
+    {
+      "name": "calendar",
+      "category": "time",
+      "tags": [
+        "calendar",
+        "date"
+      ]
+    },
+    {
+      "name": "time",
+      "category": "time",
+      "tags": [
+        "time",
+        "clock"
+      ]
+    },
+    {
+      "name": "alarm",
+      "category": "time",
+      "tags": [
+        "deadline",
+        "reminder"
+      ]
+    },
+    {
+      "name": "hourglass",
+      "category": "time",
+      "tags": [
+        "duration",
+        "waiting"
+      ]
+    },
+    {
+      "name": "timer",
+      "category": "time",
+      "tags": [
+        "timer",
+        "countdown"
+      ]
+    },
+    {
+      "name": "location",
+      "category": "location",
+      "tags": [
+        "location",
+        "pin"
+      ]
+    },
+    {
+      "name": "map",
+      "category": "location",
+      "tags": [
+        "map",
+        "area"
+      ]
+    },
+    {
+      "name": "building",
+      "category": "location",
+      "tags": [
+        "office",
+        "building"
+      ]
+    },
+    {
+      "name": "enterprise",
+      "category": "location",
+      "tags": [
+        "company",
+        "enterprise"
+      ]
+    },
+    {
+      "name": "store",
+      "category": "location",
+      "tags": [
+        "store",
+        "retail"
+      ]
+    },
+    {
+      "name": "delivery",
+      "category": "location",
+      "tags": [
+        "delivery",
+        "logistics"
+      ]
+    },
+    {
+      "name": "money",
+      "category": "money",
+      "tags": [
+        "money",
+        "cash"
+      ]
+    },
+    {
+      "name": "currency--dollar",
+      "category": "money",
+      "tags": [
+        "dollar",
+        "price"
+      ]
+    },
+    {
+      "name": "finance",
+      "category": "money",
+      "tags": [
+        "finance",
+        "bank"
+      ]
+    },
+    {
+      "name": "wallet",
+      "category": "money",
+      "tags": [
+        "wallet",
+        "payment"
+      ]
+    },
+    {
+      "name": "purchase",
+      "category": "money",
+      "tags": [
+        "purchase",
+        "payment"
+      ]
+    }
+  ],
+  "pictograms": [
+    {
+      "name": "idea",
+      "category": "strategy",
+      "tags": [
+        "idea",
+        "insight"
+      ]
+    },
+    {
+      "name": "rocket",
+      "category": "strategy",
+      "tags": [
+        "launch",
+        "growth"
+      ]
+    },
+    {
+      "name": "strategy",
+      "category": "strategy",
+      "tags": [
+        "strategy",
+        "plan"
+      ]
+    },
+    {
+      "name": "target",
+      "category": "strategy",
+      "tags": [
+        "target",
+        "objective"
+      ]
+    },
+    {
+      "name": "trophy",
+      "category": "strategy",
+      "tags": [
+        "win",
+        "award"
+      ]
+    },
+    {
+      "name": "growth",
+      "category": "data",
+      "tags": [
+        "growth",
+        "increase"
+      ]
+    },
+    {
+      "name": "analytics",
+      "category": "data",
+      "tags": [
+        "analytics",
+        "insight"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "category": "data",
+      "tags": [
+        "dashboard",
+        "kpi"
+      ]
+    },
+    {
+      "name": "data--insights",
+      "category": "data",
+      "tags": [
+        "insight",
+        "data"
+      ]
+    },
+    {
+      "name": "presentation",
+      "category": "data",
+      "tags": [
+        "presentation",
+        "pitch"
+      ]
+    },
+    {
+      "name": "advocate",
+      "category": "marketing",
+      "tags": [
+        "advocacy",
+        "brand love"
+      ]
+    },
+    {
+      "name": "conversation",
+      "category": "channels",
+      "tags": [
+        "conversation",
+        "chat"
+      ]
+    },
+    {
+      "name": "mobile",
+      "category": "web",
+      "tags": [
+        "mobile",
+        "app"
+      ]
+    },
+    {
+      "name": "laptop",
+      "category": "web",
+      "tags": [
+        "laptop",
+        "web"
+      ]
+    },
+    {
+      "name": "desktop",
+      "category": "web",
+      "tags": [
+        "desktop",
+        "web"
+      ]
+    },
+    {
+      "name": "cloud",
+      "category": "web",
+      "tags": [
+        "cloud",
+        "digital"
+      ]
+    },
+    {
+      "name": "globe",
+      "category": "web",
+      "tags": [
+        "global",
+        "web"
+      ]
+    },
+    {
+      "name": "security",
+      "category": "web",
+      "tags": [
+        "security",
+        "trust"
+      ]
+    },
+    {
+      "name": "camera",
+      "category": "brand",
+      "tags": [
+        "photo",
+        "shoot"
+      ]
+    },
+    {
+      "name": "microphone",
+      "category": "channels",
+      "tags": [
+        "voice",
+        "podcast"
+      ]
+    },
+    {
+      "name": "collaboration",
+      "category": "people",
+      "tags": [
+        "collaboration",
+        "partners"
+      ]
+    },
+    {
+      "name": "handshake",
+      "category": "people",
+      "tags": [
+        "deal",
+        "partnership"
+      ]
+    },
+    {
+      "name": "education",
+      "category": "people",
+      "tags": [
+        "training",
+        "learning"
+      ]
+    },
+    {
+      "name": "calendar",
+      "category": "time",
+      "tags": [
+        "calendar",
+        "schedule"
+      ]
+    },
+    {
+      "name": "time",
+      "category": "time",
+      "tags": [
+        "time",
+        "deadline"
+      ]
+    },
+    {
+      "name": "location",
+      "category": "location",
+      "tags": [
+        "location",
+        "place"
+      ]
+    },
+    {
+      "name": "building",
+      "category": "location",
+      "tags": [
+        "office",
+        "building"
+      ]
+    },
+    {
+      "name": "gift",
+      "category": "events",
+      "tags": [
+        "gift",
+        "promotion"
+      ]
+    },
+    {
+      "name": "calendar--event",
+      "category": "events",
+      "tags": [
+        "event",
+        "calendar"
+      ]
+    },
+    {
+      "name": "research",
+      "category": "data",
+      "tags": [
+        "research",
+        "search"
+      ]
+    },
+    {
+      "name": "marketplace",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "marketplace"
+      ]
+    },
+    {
+      "name": "video--play",
+      "category": "channels",
+      "tags": [
+        "video",
+        "film"
+      ]
+    },
+    {
+      "name": "mobile--chat",
+      "category": "channels",
+      "tags": [
+        "chat",
+        "message"
+      ]
+    },
+    {
+      "name": "teammates",
+      "category": "people",
+      "tags": [
+        "team",
+        "teamwork"
+      ]
+    },
+    {
+      "name": "collaborate-with-teams",
+      "category": "people",
+      "tags": [
+        "community",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "customer--service",
+      "category": "people",
+      "tags": [
+        "service",
+        "support"
+      ]
+    },
+    {
+      "name": "graphic-design",
+      "category": "brand",
+      "tags": [
+        "creative",
+        "design"
+      ]
+    },
+    {
+      "name": "delivery--truck",
+      "category": "location",
+      "tags": [
+        "delivery",
+        "logistics"
+      ]
+    },
+    {
+      "name": "shop",
+      "category": "location",
+      "tags": [
+        "store",
+        "retail"
+      ]
+    },
+    {
+      "name": "finance--strategy",
+      "category": "money",
+      "tags": [
+        "finance",
+        "budget"
+      ]
+    }
+  ]
+}

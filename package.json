@@ -12,7 +12,9 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && vitest run --dir scripts",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "assets:build": "node packages/assets/scripts/build.mjs",
+    "assets:check": "node packages/assets/scripts/build.mjs --check"
   },
   "devDependencies": {
     "typescript": "5.6.3",
