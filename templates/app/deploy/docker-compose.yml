@@ -1,0 +1,27 @@
+# Deploy: run from the app repo's deploy/ folder on the droplet. Replace `app` with your block name everywhere.
+# Values come from /opt/app/.env (chmod 0600, filled from the cred store). Never commit that file.
+name: app
+
+services:
+  api:
+    build:
+      context: ../api
+      args:
+        GIT_SHA: ${GIT_SHA:?set GIT_SHA to the commit being deployed}
+    image: app-api:${GIT_SHA:?set GIT_SHA}
+    restart: unless-stopped
+    env_file: /opt/app/.env
+    environment:
+      GIT_SHA: ${GIT_SHA:?set GIT_SHA}
+      PORT: "3000"
+      AUDIT_LOG_PATH: /app/data/audit.jsonl
+    volumes:
+      - /opt/app/data:/app/data
+    ports:
+      - "127.0.0.1:3000:3000"   # nginx terminates TLS in front; never bind 0.0.0.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
