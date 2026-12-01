@@ -1,0 +1,144 @@
+// FileUpload: drop zone with a 48px browse button, a file list (type icon, name, size, progress, remove) and
+// per-file errors. The drop zone turns highlighted while a file is dragged over it.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp.$spacing-03;
+    padding: sp.$spacing-05;
+    border: 0.0625rem dashed var(--cds-border-strong-01);
+    border-radius: 0;
+    background: var(--cds-layer-01);
+
+    &[data-dragging='true'] {
+      border-style: solid;
+      border-color: var(--cds-interactive);
+      background: var(--cds-highlight);
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__browse {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: tk.$touch-target;
+    margin: 0;
+    padding-inline: sp.$spacing-05;
+    border: 0;
+    border-radius: 0;
+    background: var(--cds-interactive);
+    color: var(--cds-text-on-color);
+    cursor: pointer;
+    @include type.type-style('label-01');
+    @include fi.focus-ring;
+  }
+
+  &__input {
+    display: none;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: sp.$spacing-03;
+    min-block-size: tk.$touch-target;
+    padding-block: sp.$spacing-02;
+    border-block-end: 0.0625rem solid var(--cds-border-subtle-01);
+  }
+
+  &__icon {
+    fill: var(--cds-icon-primary);
+  }
+
+  &__file {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-01;
+    min-inline-size: 0;
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+    color: var(--cds-text-primary);
+    @include type.type-style('body-compact-01');
+  }
+
+  &__meta {
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__track {
+    block-size: 0.25rem;
+    background: var(--cds-border-subtle-01);
+  }
+
+  &__fill {
+    block-size: 100%;
+    background: var(--cds-interactive);
+  }
+
+  &__item-error {
+    margin: 0;
+    color: var(--cds-text-error);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: tk.$touch-min;
+    min-inline-size: tk.$touch-min;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cds-icon-primary);
+    cursor: pointer;
+    @include fi.focus-ring;
+  }
+
+  &__errors {
+    margin: 0;
+    color: var(--cds-text-error);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__helper {
+    margin: 0;
+    color: var(--cds-text-helper);
+    @include type.type-style('helper-text-01');
+  }
+}

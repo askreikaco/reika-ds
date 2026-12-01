@@ -1,0 +1,81 @@
+// Shared look for the custom form inputs (PasswordInput, OtpInput, NumberInput, DateInput, Combobox, CopyField,
+// FileUpload). Filled field, bottom border, radius 0, 48px tall (large control), visible focus ring.
+// Mixins only: nothing is emitted from this file.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use 'tokens' as tk;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 0.125rem solid var(--cds-focus);
+    outline-offset: 0.125rem;
+  }
+}
+
+@mixin input-surface {
+  box-sizing: border-box;
+  min-block-size: tk.$touch-target;
+  inline-size: 100%;
+  margin: 0;
+  padding-inline: sp.$spacing-04;
+  border: 0;
+  border-block-end: 0.0625rem solid var(--cds-border-strong-01);
+  border-radius: 0;
+  background: var(--cds-field-01);
+  color: var(--cds-text-primary);
+  @include type.type-style('body-compact-01');
+
+  &::placeholder {
+    color: var(--cds-text-placeholder);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--cds-text-disabled);
+    border-block-end-color: var(--cds-border-disabled);
+  }
+
+  &[aria-invalid='true'] {
+    border-block-end: 0.125rem solid var(--cds-support-error);
+  }
+
+  @include focus-ring;
+}
+
+// Option row (checkbox, radio): the whole row is the touch target (48px). Selectable rows get a border.
+@mixin option-row {
+  display: flex;
+  align-items: flex-start;
+  gap: sp.$spacing-04;
+  box-sizing: border-box;
+  min-block-size: tk.$touch-target;
+  padding-block: sp.$spacing-03;
+  color: var(--cds-text-primary);
+  cursor: pointer;
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+    color: var(--cds-text-disabled);
+  }
+}
+
+// Native checkbox or radio drawn in the Carbon interactive colour, with a visible focus ring.
+@mixin option-input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0.125rem 0 0;
+  flex-shrink: 0;
+  accent-color: var(--cds-interactive);
+
+  @include focus-ring;
+}
+
+// Text beside an option: label (primary) and helper (secondary). Helper sits under the label.
+@mixin option-text {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-01;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

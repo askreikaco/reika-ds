@@ -1,0 +1,101 @@
+// Combobox: text input with a listbox. Options are 48px rows; the active option has its own highlight (keyboard),
+// the chosen one is marked with aria-selected. The list floats above the page (pop layer).
+@use 'sass:map';
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-combobox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__control {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  &__input {
+    @include fi.input-surface;
+  }
+
+  // The popup floats under the input; it holds the status line and the listbox.
+  &__popup {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: map.get(tk.$z-layers, 'pop');
+    max-block-size: 20rem;
+    overflow-y: auto;
+    background: var(--cds-layer-01);
+    box-shadow: tk.$shadow-pop;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option,
+  &__status,
+  &__add {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: tk.$touch-target;
+    margin: 0;
+    padding-inline: sp.$spacing-04;
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    @include type.type-style('body-compact-01');
+  }
+
+  &__option[data-active='true'],
+  &__add[data-active='true'] {
+    background: var(--cds-layer-hover-01);
+    outline: 0.125rem solid var(--cds-focus);
+    outline-offset: -0.125rem;
+  }
+
+  &__option[aria-selected='true'] {
+    font-weight: 600;
+  }
+
+  &__option[aria-disabled='true'] {
+    cursor: not-allowed;
+    color: var(--cds-text-disabled);
+  }
+
+  &__status {
+    color: var(--cds-text-secondary);
+    cursor: default;
+  }
+
+  &__add {
+    border-block-start: 0.0625rem solid var(--cds-border-subtle-01);
+  }
+
+  &__helper,
+  &__error {
+    margin: 0;
+    @include type.type-style('helper-text-01');
+  }
+
+  &__helper {
+    color: var(--cds-text-helper);
+  }
+
+  &__error {
+    color: var(--cds-text-error);
+  }
+}

@@ -1,0 +1,20 @@
+// FieldGrid: 2 or 3 fields side by side from md; one column on phone (16px gutter from the page).
+@use '@carbon/styles/scss/spacing' as sp;
+@use '../tokens' as tk;
+
+.rds-field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp.$spacing-05;
+  min-inline-size: 0;
+
+  @media (min-width: tk.$breakpoint-md) {
+    &--2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

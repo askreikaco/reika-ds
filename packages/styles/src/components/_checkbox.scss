@@ -1,0 +1,60 @@
+// Checkbox: a row with a native checkbox, label and optional helper. The whole row is the 48px touch target.
+// Variant selectable: the row is bordered and turns highlighted when checked.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../form-input' as fi;
+
+.rds-check {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__row {
+    @include fi.option-row;
+  }
+
+  &__input {
+    @include fi.option-input;
+  }
+
+  &__text {
+    @include fi.option-text;
+  }
+
+  &__label {
+    color: inherit;
+    @include type.type-style('body-compact-01');
+  }
+
+  &__helper {
+    color: var(--cds-text-helper);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cds-text-error);
+    @include type.type-style('helper-text-01');
+  }
+
+  &--selectable &__row {
+    padding-inline: sp.$spacing-04;
+    border: 0.0625rem solid var(--cds-border-subtle-01);
+    background: var(--cds-layer-01);
+
+    &:has(input:checked) {
+      border-color: var(--cds-interactive);
+      background: var(--cds-highlight);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  &--invalid &__row {
+    border-color: var(--cds-support-error);
+  }
+}
