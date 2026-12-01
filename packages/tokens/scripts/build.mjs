@@ -31,9 +31,19 @@ function carbonTheme(name) {
   if (!theme || typeof theme !== 'object') throw new Error(`build: @carbon/themes has no theme "${name}"`);
   const out = {};
   for (const key of Object.keys(theme).sort()) {
+    if (key === 'buttonTokens') continue; // per-theme button values, added below
     const token = kebab(key);
     if (token in out) throw new Error(`build: kebab collision for ${key} in ${name}`);
     out[token] = theme[key];
+  }
+  // Carbon button tokens (--cds-button-*): buttonTokens[key][theme] is the value for this theme (g10 light, g100 dark).
+  const buttons = carbonThemes.buttonTokens || {};
+  for (const key of Object.keys(buttons).sort()) {
+    const token = kebab(key);
+    const value = buttons[key][name];
+    if (value === undefined) throw new Error(`build: buttonTokens.${key} has no value for ${name}`);
+    if (token in out) throw new Error(`build: kebab collision for ${key} in ${name}`);
+    out[token] = value;
   }
   return out;
 }

@@ -35,9 +35,13 @@
   &:disabled,
   &[aria-disabled='true'] {
     cursor: not-allowed;
-    background: var(--cds-layer-accent-01);
+    background: var(--cds-button-disabled);
     border-color: transparent;
     color: var(--cds-text-disabled);
+  }
+
+  &:disabled:hover {
+    background: var(--cds-button-disabled);
   }
 
   // Sizes. sm/md are the visual size; the touch minimum below lifts them on phones and coarse pointers.
@@ -46,25 +50,28 @@
   &--lg { min-block-size: var(--rk-touch-target); padding-inline: 1.25rem; }
 
   // Primary (app UI: Carbon blue). Brand green is a separate modifier for signed-out pages.
-  &--primary { background: var(--cds-interactive); color: var(--cds-text-on-color); }
-  &--secondary { background: var(--cds-layer-accent-01); color: var(--cds-text-primary); }
-  &--secondary:hover { background: var(--cds-layer-accent-hover-01); }
-  &--tertiary { background: transparent; color: var(--cds-link-primary); border-color: var(--cds-interactive); }
+  // Kinds use Carbon's button tokens (--cds-button-*): the same values as Carbon in light (g10) and dark (g100).
+  &--primary { background: var(--cds-button-primary); color: var(--cds-text-on-color); }
+  &--secondary { background: var(--cds-button-secondary); color: var(--cds-text-on-color); }
+  &--tertiary { background: transparent; color: var(--cds-button-tertiary); border-color: var(--cds-button-tertiary); }
   &--ghost { background: transparent; color: var(--cds-link-primary); }
-  &--danger-ghost { background: transparent; color: var(--cds-text-error); }
-  &--danger-tertiary { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
-  &--danger { background: var(--cds-support-error); color: var(--cds-text-on-color); }
+  &--danger { background: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+  &--danger-tertiary { background: transparent; color: var(--cds-button-danger-secondary); border-color: var(--cds-button-danger-secondary); }
+  &--danger-ghost { background: transparent; color: var(--cds-button-danger-secondary); }
 
-  &--primary:hover { background: var(--cds-link-primary-hover); }
-  &--tertiary:hover,
+  &--primary:hover { background: var(--cds-button-primary-hover); }
+  &--secondary:hover { background: var(--cds-button-secondary-hover); }
+  &--tertiary:hover { background: var(--cds-button-tertiary); color: var(--cds-text-on-color); }
   &--ghost:hover,
-  &--danger-ghost:hover,
-  &--danger-tertiary:hover { background: var(--cds-layer-hover-01); }
-  &--danger:hover { background: var(--cds-support-error-inverse); }
+  &--danger-ghost:hover { background: var(--cds-layer-hover-01); }
+  &--danger-tertiary:hover { background: var(--cds-button-danger-primary); border-color: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+  &--danger:hover { background: var(--cds-button-danger-hover); }
 
   &:active:not(:disabled) { background: var(--cds-layer-active-01); }
-  &--primary:active:not(:disabled) { background: var(--cds-link-primary-hover); }
-  &--danger:active:not(:disabled) { background: var(--cds-support-error-inverse); }
+  &--primary:active:not(:disabled) { background: var(--cds-button-primary-active); }
+  &--secondary:active:not(:disabled) { background: var(--cds-button-secondary-active); }
+  &--tertiary:active:not(:disabled) { background: var(--cds-button-tertiary-active); color: var(--cds-text-on-color); }
+  &--danger:active:not(:disabled) { background: var(--cds-button-danger-active); }
 
   // Wide: full width, label stays left (Carbon layout), trailing icon sits at the end edge.
   &--wide {

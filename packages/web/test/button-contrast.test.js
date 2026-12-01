@@ -1,0 +1,64 @@
+// Contrast of white button text on the primary and danger fills, in light (g10) and dark (g100), from resolved token
+// values. The fills are Carbon's button tokens (--cds-button-*), so a theme change keeps the 4.5:1 minimum (WCAG AA).
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+const tokensCss = readFileSync(require.resolve('@reika-ds/tokens/dist/tokens.css'), 'utf8');
+const webCss = readFileSync(new URL('../src/web.css', import.meta.url), 'utf8');
+
+// Body of the first block that starts with `selector {` (the top-level block, not a nested rule).
+function block(css, selector) {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`no block ${selector}`);
+  const open = css.indexOf('{', start) + 1;
+  return css.slice(open, css.indexOf('\n}', open));
+}
+
+// Resolves a --name in a block to its value; var() references are followed inside the same block.
+function resolve(text, name) {
+  const m = text.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!m) throw new Error(`token --${name} not defined`);
+  const v = m[1].trim();
+  const ref = v.match(/^var\(--([\w-]+)\)$/);
+  return ref ? resolve(text, ref[1]) : v;
+}
+
+function luminance(hex) {
+  const h = hex.replace('#', '');
+  const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = c.map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const themes = {
+  light: block(tokensCss, ':root'),
+  dark: block(tokensCss, '[data-theme="dark"]'),
+};
+
+describe('button white-text contrast (WCAG AA 4.5:1), resolved token values', () => {
+  for (const [theme, text] of Object.entries(themes)) {
+    for (const [kind, token] of [['primary', 'cds-button-primary'], ['danger', 'cds-button-danger-primary']]) {
+      it(`${theme}: ${kind} fill with white text is at least 4.5:1`, () => {
+        const fill = resolve(text, token);
+        const on = resolve(text, 'cds-text-on-color');
+        expect(fill).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(contrast(fill, on)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it('the web kinds use the Carbon button tokens, not interactive or support colours', () => {
+    expect(webCss).toMatch(/\.rds-btn--primary \{ background: var\(--cds-button-primary\)/);
+    expect(webCss).toMatch(/\.rds-btn--danger \{ background: var\(--cds-button-danger-primary\)/);
+    expect(webCss).toMatch(/\.rds-btn:disabled,[\s\S]*?background: var\(--cds-button-disabled\)/);
+    const primaryLine = webCss.split('\n').find((l) => l.startsWith('.rds-btn--primary {'));
+    expect(primaryLine).not.toMatch(/--cds-interactive|--cds-support-error/);
+  });
+});

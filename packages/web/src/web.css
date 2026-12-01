@@ -74,27 +74,31 @@
   transition: background-color var(--rk-dur-fast) var(--rk-ease-standard);
 }
 .rds-btn:disabled,
-.rds-btn[aria-disabled='true'] { cursor: not-allowed; background: var(--cds-layer-accent-01); border-color: transparent; color: var(--cds-text-disabled); }
+.rds-btn[aria-disabled='true'] { cursor: not-allowed; background: var(--cds-button-disabled); border-color: transparent; color: var(--cds-text-disabled); }
 .rds-btn--sm { min-block-size: var(--rk-tile-sm); padding-inline: var(--rk-sp-04); font-size: var(--rk-fs-1); }
 .rds-btn--md { min-block-size: var(--rk-touch-min); }
 .rds-btn--lg { min-block-size: var(--rk-touch-target); padding-inline: var(--rk-sp-06); }
-.rds-btn--primary { background: var(--cds-interactive); color: var(--cds-text-on-color); }
-.rds-btn--secondary { background: var(--cds-layer-accent-01); color: var(--cds-text-primary); }
-.rds-btn--tertiary { background: transparent; color: var(--cds-link-primary); border-color: var(--cds-interactive); }
+.rds-btn--primary { background: var(--cds-button-primary); color: var(--cds-text-on-color); }
+.rds-btn--secondary { background: var(--cds-button-secondary); color: var(--cds-text-on-color); }
+.rds-btn--tertiary { background: transparent; color: var(--cds-button-tertiary); border-color: var(--cds-button-tertiary); }
 .rds-btn--ghost { background: transparent; color: var(--cds-link-primary); }
-.rds-btn--danger-ghost { background: transparent; color: var(--cds-text-error); }
-.rds-btn--danger-tertiary { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
-.rds-btn--danger { background: var(--cds-support-error); color: var(--cds-text-on-color); }
+.rds-btn--danger { background: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+.rds-btn--danger-tertiary { background: transparent; color: var(--cds-button-danger-secondary); border-color: var(--cds-button-danger-secondary); }
+.rds-btn--danger-ghost { background: transparent; color: var(--cds-button-danger-secondary); }
 .rds-btn:active:not(:disabled) { background: var(--cds-layer-active-01); }
-.rds-btn--primary:active:not(:disabled) { background: var(--cds-link-primary-hover); }
+.rds-btn--primary:active:not(:disabled) { background: var(--cds-button-primary-active); }
+.rds-btn--secondary:active:not(:disabled) { background: var(--cds-button-secondary-active); }
+.rds-btn--tertiary:active:not(:disabled) { background: var(--cds-button-tertiary-active); color: var(--cds-text-on-color); }
+.rds-btn--danger:active:not(:disabled) { background: var(--cds-button-danger-active); }
 @media (hover: hover) {
-  .rds-btn--primary:hover { background: var(--cds-link-primary-hover); }
-  .rds-btn--secondary:hover { background: var(--cds-layer-accent-hover-01); }
-  .rds-btn--tertiary:hover,
+  .rds-btn:disabled:hover { background: var(--cds-button-disabled); }
+  .rds-btn--primary:hover { background: var(--cds-button-primary-hover); }
+  .rds-btn--secondary:hover { background: var(--cds-button-secondary-hover); }
+  .rds-btn--tertiary:hover { background: var(--cds-button-tertiary); color: var(--cds-text-on-color); }
   .rds-btn--ghost:hover,
-  .rds-btn--danger-ghost:hover,
-  .rds-btn--danger-tertiary:hover { background: var(--cds-layer-hover-01); }
-  .rds-btn--danger:hover { background: var(--cds-support-error-inverse); }
+  .rds-btn--danger-ghost:hover { background: var(--cds-layer-hover-01); }
+  .rds-btn--danger-tertiary:hover { background: var(--cds-button-danger-primary); border-color: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
+  .rds-btn--danger:hover { background: var(--cds-button-danger-hover); }
   .rds-btn--brand.rds-btn--primary:hover { background: var(--rk-brand-teal); }
   .rds-btn--idp:hover { background: var(--cds-layer-hover-01); }
 }
