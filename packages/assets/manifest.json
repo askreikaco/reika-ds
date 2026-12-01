@@ -2739,6 +2739,32 @@
       }
     },
     {
+      "name": "calendar--event",
+      "category": "events",
+      "tags": [
+        "event",
+        "calendar"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/calendar--event.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/calendar--event.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/calendar--event.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/calendar--event.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/calendar--event.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/calendar--event.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/calendar--event.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/calendar--event.png"
+        }
+      }
+    },
+    {
       "name": "camera",
       "category": "brand",
       "tags": [
@@ -2787,6 +2813,32 @@
         "white": {
           "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/cloud.svg",
           "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/cloud.png"
+        }
+      }
+    },
+    {
+      "name": "collaborate-with-teams",
+      "category": "people",
+      "tags": [
+        "community",
+        "collaboration"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/collaborate-with-teams.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/collaborate-with-teams.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/collaborate-with-teams.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/collaborate-with-teams.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/collaborate-with-teams.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/collaborate-with-teams.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/collaborate-with-teams.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/collaborate-with-teams.png"
         }
       }
     },
@@ -2843,6 +2895,32 @@
       }
     },
     {
+      "name": "customer--service",
+      "category": "people",
+      "tags": [
+        "service",
+        "support"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/customer--service.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/customer--service.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/customer--service.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/customer--service.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/customer--service.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/customer--service.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/customer--service.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/customer--service.png"
+        }
+      }
+    },
+    {
       "name": "dashboard",
       "category": "data",
       "tags": [
@@ -2891,6 +2969,32 @@
         "white": {
           "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/data--insights.svg",
           "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/data--insights.png"
+        }
+      }
+    },
+    {
+      "name": "delivery--truck",
+      "category": "location",
+      "tags": [
+        "delivery",
+        "logistics"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/delivery--truck.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/delivery--truck.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/delivery--truck.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/delivery--truck.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/delivery--truck.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/delivery--truck.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/delivery--truck.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/delivery--truck.png"
         }
       }
     },
@@ -2947,6 +3051,32 @@
       }
     },
     {
+      "name": "finance--strategy",
+      "category": "money",
+      "tags": [
+        "finance",
+        "budget"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/finance--strategy.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/finance--strategy.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/finance--strategy.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/finance--strategy.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/finance--strategy.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/finance--strategy.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/finance--strategy.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/finance--strategy.png"
+        }
+      }
+    },
+    {
       "name": "gift",
       "category": "events",
       "tags": [
@@ -2995,6 +3125,32 @@
         "white": {
           "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/globe.svg",
           "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/globe.png"
+        }
+      }
+    },
+    {
+      "name": "graphic-design",
+      "category": "brand",
+      "tags": [
+        "creative",
+        "design"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/graphic-design.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/graphic-design.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/graphic-design.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/graphic-design.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/graphic-design.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/graphic-design.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/graphic-design.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/graphic-design.png"
         }
       }
     },
@@ -3129,6 +3285,32 @@
       }
     },
     {
+      "name": "marketplace",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "marketplace"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/marketplace.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/marketplace.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/marketplace.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/marketplace.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/marketplace.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/marketplace.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/marketplace.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/marketplace.png"
+        }
+      }
+    },
+    {
       "name": "microphone",
       "category": "channels",
       "tags": [
@@ -3181,6 +3363,32 @@
       }
     },
     {
+      "name": "mobile--chat",
+      "category": "channels",
+      "tags": [
+        "chat",
+        "message"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/mobile--chat.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/mobile--chat.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/mobile--chat.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/mobile--chat.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/mobile--chat.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/mobile--chat.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/mobile--chat.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/mobile--chat.png"
+        }
+      }
+    },
+    {
       "name": "presentation",
       "category": "data",
       "tags": [
@@ -3203,6 +3411,32 @@
         "white": {
           "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/presentation.svg",
           "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/presentation.png"
+        }
+      }
+    },
+    {
+      "name": "research",
+      "category": "data",
+      "tags": [
+        "research",
+        "search"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/research.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/research.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/research.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/research.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/research.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/research.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/research.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/research.png"
         }
       }
     },
@@ -3259,6 +3493,32 @@
       }
     },
     {
+      "name": "shop",
+      "category": "location",
+      "tags": [
+        "store",
+        "retail"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/shop.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/shop.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/shop.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/shop.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/shop.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/shop.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/shop.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/shop.png"
+        }
+      }
+    },
+    {
       "name": "strategy",
       "category": "strategy",
       "tags": [
@@ -3311,6 +3571,32 @@
       }
     },
     {
+      "name": "teammates",
+      "category": "people",
+      "tags": [
+        "team",
+        "teamwork"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/teammates.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/teammates.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/teammates.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/teammates.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/teammates.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/teammates.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/teammates.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/teammates.png"
+        }
+      }
+    },
+    {
       "name": "time",
       "category": "time",
       "tags": [
@@ -3359,6 +3645,32 @@
         "white": {
           "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/trophy.svg",
           "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/trophy.png"
+        }
+      }
+    },
+    {
+      "name": "video--play",
+      "category": "channels",
+      "tags": [
+        "video",
+        "film"
+      ],
+      "variants": {
+        "dark": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/dark/video--play.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/dark/video--play.png"
+        },
+        "mint": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/mint/video--play.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/mint/video--play.png"
+        },
+        "teal": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/teal/video--play.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/teal/video--play.png"
+        },
+        "white": {
+          "svg_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/svg/white/video--play.svg",
+          "png_url": "https://raw.githubusercontent.com/askreikaco/reika-ds/main/packages/assets/pictograms/png/white/video--play.png"
         }
       }
     }

@@ -1030,6 +1030,102 @@
         "gift",
         "promotion"
       ]
+    },
+    {
+      "name": "calendar--event",
+      "category": "events",
+      "tags": [
+        "event",
+        "calendar"
+      ]
+    },
+    {
+      "name": "research",
+      "category": "data",
+      "tags": [
+        "research",
+        "search"
+      ]
+    },
+    {
+      "name": "marketplace",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "marketplace"
+      ]
+    },
+    {
+      "name": "video--play",
+      "category": "channels",
+      "tags": [
+        "video",
+        "film"
+      ]
+    },
+    {
+      "name": "mobile--chat",
+      "category": "channels",
+      "tags": [
+        "chat",
+        "message"
+      ]
+    },
+    {
+      "name": "teammates",
+      "category": "people",
+      "tags": [
+        "team",
+        "teamwork"
+      ]
+    },
+    {
+      "name": "collaborate-with-teams",
+      "category": "people",
+      "tags": [
+        "community",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "customer--service",
+      "category": "people",
+      "tags": [
+        "service",
+        "support"
+      ]
+    },
+    {
+      "name": "graphic-design",
+      "category": "brand",
+      "tags": [
+        "creative",
+        "design"
+      ]
+    },
+    {
+      "name": "delivery--truck",
+      "category": "location",
+      "tags": [
+        "delivery",
+        "logistics"
+      ]
+    },
+    {
+      "name": "shop",
+      "category": "location",
+      "tags": [
+        "store",
+        "retail"
+      ]
+    },
+    {
+      "name": "finance--strategy",
+      "category": "money",
+      "tags": [
+        "finance",
+        "budget"
+      ]
     }
   ]
 }
