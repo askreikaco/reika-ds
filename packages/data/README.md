@@ -54,6 +54,29 @@ store.close();                                         // close connection, keep
 - `updatedAt` on local writes uses the device clock. The server should stamp `updatedAt` on sync to limit clock-skew effects on LWW.
 - A store instance is unusable after `wipe`, `onRevoked` or `close`. Create a new one to continue.
 
+## Budgets
+
+Local data is a cache with a size budget, sized for small or old phones.
+
+| Limit | Default | Range | Scope |
+| --- | --- | --- | --- |
+| Device | 200 MB | 50 MB to 1 GB (50, 100, 200, 500, 1000) | Whole browser origin; stored under `reika.storage.limit.v1`, clamped to `navigator.storage.estimate().quota` |
+| Account | 100 MB | any positive | This store (one user's database) |
+| Module | 25 MB | any positive | Applies when `budget.module` is set; the cap is the lower of account and module |
+| Thumbs | 50 MB | n/a | Apps' own blob cache, outside this package |
+
+- `createStore({ ..., budget: { accountMB, moduleMB, module, onOverBudget } })`. All fields optional.
+- `getDeviceLimitMB()` / `setDeviceLimitMB(mb)`: async; `setDeviceLimitMB` rejects values outside the list.
+- `usage()` returns `{ bytes, records, byCollection }` from running totals kept in the same transaction as each write. Bytes are approximate: ciphertext length, plus the clear id, plus 96 bytes per record. `recount()` re-derives them by cursor.
+- Eviction walks a `lastAccess` index with cursors; it never loads a whole store. Opening an upgraded database recounts once.
+- When a write or `applyRemote` pushes the store over its cap, or the origin over the device limit, the store evicts
+  least-recently-used records down to 90% of the limit. `get` counts as use.
+- Never evicted: records with a pending outbox op, and records pinned with `pin(coll, id)` / `unpin(coll, id)`.
+- If still over budget, the write still succeeds. `onOverBudget` receives `{ overBudget: true, unsent, bytes, capBytes }`;
+  `applyRemote` returns `overBudget: true` and `unsent` in its result.
+- `requestPersist()` asks the browser for persistent storage. The store never calls it; call it from the app, e.g. after PWA install or on a trusted device.
+- Local data is a cache. iOS may evict site data after 7 days without use, so the server remains the source of truth.
+
 ## Expiry
 
 `checkExpiry({ maxOfflineDays = 14 })` uses `lastSyncAt` (or the creation time if never synced):
