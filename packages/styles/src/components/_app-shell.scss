@@ -170,6 +170,20 @@ $_touch: tk.$touch-target;
     // The link's last child is its label span (Carbon's link-text in React, the same span in the web shell).
     .rds-app-shell__side-link {
       justify-content: center;
+      padding-inline: 0;
+
+      svg {
+        fill: var(--cds-icon-secondary);
+      }
+    }
+
+    // Carbon's icon wrapper carries an end margin for the label; the rail has no label, so the icon centres.
+    .rds-app-shell__side-link > :first-child {
+      margin: 0;
+    }
+
+    .rds-app-shell__side-link[aria-current='page'] svg {
+      fill: var(--cds-icon-primary);
     }
 
     .rds-app-shell__side-link > :last-child {
