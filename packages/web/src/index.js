@@ -15,6 +15,7 @@ export {
   timeline,
   emptyState,
   button,
+  notice,
   dataTable,
   itemGroup,
   avatar,
@@ -38,6 +39,8 @@ export {
 } from './components.js';
 export { menuController, sheetController, openMenu, openSheet } from './menu-controller.js';
 export { openConfirm } from './confirm.js';
+export { toast } from './toast.js';
+export { tabs, tabsController, stepper } from './tabs.js';
 export {
   input,
   textarea,

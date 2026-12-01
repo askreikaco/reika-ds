@@ -1,0 +1,43 @@
+// Stepper: a row of steps on tablet and up, a column on phone. Each step says its state in words.
+.rds-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--rk-sidenav-w)), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rds-stepper__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+  min-inline-size: 0;
+  padding-block-start: 0.5rem;
+  border-block-start: 3px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-secondary);
+
+  &--complete { border-block-start-color: var(--cds-interactive); }
+  &--current { border-block-start-color: var(--cds-interactive); color: var(--cds-text-primary); }
+  &--error { border-block-start-color: var(--cds-support-error); color: var(--cds-text-primary); }
+}
+
+.rds-stepper__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--rk-fs-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rds-stepper__text { display: grid; min-inline-size: 0; gap: 0.125rem; }
+.rds-stepper__label { color: inherit; font-weight: 600; font-size: var(--rk-fs-2); overflow-wrap: anywhere; }
+.rds-stepper__state { font-size: var(--rk-fs-1); line-height: var(--rk-lh-1); }
+.rds-stepper__detail { font-size: var(--rk-fs-1); line-height: var(--rk-lh-1); color: var(--cds-text-secondary); }
+

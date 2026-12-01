@@ -122,7 +122,6 @@ export type { ChartCardProps, ChartCardEmpty, ChartHeight } from './ChartCard/Ch
 export {
   Accordion,
   AccordionItem,
-  Button,
   Column,
   FormLabel,
   Grid,
@@ -142,7 +141,6 @@ export {
 export type {
   AccordionProps,
   AccordionItemProps,
-  ButtonProps,
   ColumnProps,
   FormLabelProps,
   GridProps,
@@ -159,6 +157,14 @@ export type {
   TextInputProps,
   ToggleProps,
 } from './Wrappers/Wrappers.js';
+export { Button } from './Button/Button.js';
+export type { ButtonProps, ButtonKind, ButtonSize, ButtonIconProps } from './Button/Button.js';
+export { ToastProvider, useToast } from './Toast/Toast.js';
+export type { ToastOptions, ToastHandle, ToastKind, ToastLabels } from './Toast/Toast.js';
+export { Tabs } from './Tabs/Tabs.js';
+export type { TabsProps, TabItem } from './Tabs/Tabs.js';
+export { Stepper } from './Stepper/Stepper.js';
+export type { StepperProps, StepperStep, StepState, StepperLabels } from './Stepper/Stepper.js';
 export { useSilentUpdate, markBusy, clearBusy } from './useSilentUpdate/useSilentUpdate.js';
 export type { SilentUpdate, SilentUpdateOptions } from './useSilentUpdate/useSilentUpdate.js';
 export { useSync } from './useSync/useSync.js';
