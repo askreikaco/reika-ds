@@ -4,6 +4,7 @@
 @use '@carbon/styles/scss/spacing' as sp;
 @use '@carbon/styles/scss/type' as type;
 @use '../tokens' as tk;
+@use '../form-input' as fi;
 
 .rds-field {
   display: flex;
@@ -42,7 +43,30 @@
     fill: var(--cds-support-error);
   }
 
-  // Inline: label on the left, control on the right (from md). Phone stays stacked.
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  // Plain-HTML control: the Field look (see _form-input.scss).
+  &__input {
+    @include fi.input-surface;
+  }
+
+  &__textarea {
+    min-block-size: 6rem;
+    padding-block: sp.$spacing-03;
+    resize: vertical;
+  }
+
+  &__select {
+    cursor: pointer;
+  }
+
+  // Inline: label in the left column, control and messages in the right column (from md). Phone stays stacked.
+  // The Carbon form item (React Field) is a plain div here: display contents lets its label and control take the
+  // grid cells. Element selectors only, so no Carbon class names leak into this bundle.
   &--inline {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -51,7 +75,23 @@
     @media (min-width: tk.$breakpoint-md) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       align-items: start;
-      gap: sp.$spacing-05;
+      column-gap: sp.$spacing-05;
+
+      // Carbon nests: form item > label wrapper > label, and form item > field wrapper > input and helper.
+      > div,
+      > div > div {
+        display: contents;
+      }
+
+      label {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      > :not(label),
+      > div > div > div {
+        grid-column: 2;
+      }
     }
   }
 }

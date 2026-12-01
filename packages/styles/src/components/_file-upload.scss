@@ -77,6 +77,14 @@
     border-block-end: 0.0625rem solid var(--cds-border-subtle-01);
   }
 
+  // Plain-HTML list item: name and size stacked (no icon or remove button).
+  &__item--plain {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp.$spacing-01;
+  }
+
   &__icon {
     fill: var(--cds-icon-primary);
   }

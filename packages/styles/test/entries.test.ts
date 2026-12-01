@@ -14,7 +14,8 @@ const bundle = dist('reika-ds.css');
 // Re-baselined for 0.5.1: caution tone, HelperText, the phone Toolbar rows, StatGrid edges and the nav icon tokens (about 2.4 KB).
 // Re-baselined for 1.0 forms kit: 14 form components (PasswordInput, OtpInput, NumberInput, DateInput, checkbox, radio,
 // SegmentedControl, Combobox, FileUpload, CopyField, FormSection, FormActions, FieldGrid, inline Field), about 31 KB.
-const BUNDLE_BYTES_BEFORE = 153314;
+// Re-baselined again for the plain-HTML forms CSS (toggle, search, segmented radios, details summary): about 6 KB more.
+const BUNDLE_BYTES_BEFORE = 159364;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {

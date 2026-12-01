@@ -46,7 +46,22 @@
     transform: rotate(180deg);
   }
 
+  // Plain-HTML details: the summary line sits inside the toggle and shows only while closed.
+  &__toggle {
+    list-style: none;
+    flex-wrap: wrap;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] &__summary {
+    display: none;
+  }
+
   &__summary {
+    flex-basis: 100%;
     margin: 0;
     padding-block-end: sp.$spacing-03;
     color: var(--cds-text-secondary);
