@@ -24,6 +24,10 @@ export type ExpiryResult =
   | { expired: true; wiped: true }
   | { expired: true; blocked: true; unsent: number };
 
+export type SignOutResult =
+  | { blocked: true; unsent: number; wiped?: false }
+  | { wiped: true; discarded: number; blocked?: false };
+
 export interface ApplyResult {
   applied: number;
   skipped: number;
@@ -47,8 +51,10 @@ export interface Store {
   markSynced(at?: number): Promise<void>;
   /** Wipes when offline longer than maxOfflineDays and nothing is unsent; otherwise reports blocked. */
   checkExpiry(opts?: { maxOfflineDays?: number }): Promise<ExpiryResult>;
-  /** Deletes the database (records, outbox, key). The store is unusable afterwards. */
+  /** Deletes the database (records, outbox, key). The store is unusable afterwards. Apps should call signOut(). */
   wipe(): Promise<void>;
+  /** Sign-out guard: blocks while the outbox has unsent ops unless force is set; otherwise wipes. */
+  signOut(opts?: { force?: boolean }): Promise<SignOutResult>;
   /** Call on server revoke: wipes immediately and reports how many unsent ops were discarded. */
   onRevoked(): Promise<{ discarded: number }>;
   /** All collections plus the outbox, encrypted with a key derived from the passphrase. */

@@ -8,6 +8,7 @@ import type {
   ExportPayload,
   NewRecord,
   OutboxOp,
+  SignOutResult,
   Store,
 } from './types';
 
@@ -276,6 +277,13 @@ class StoreImpl implements Store {
     this.closed = true;
     this.db.close();
     await deleteDb(this.dbName);
+  }
+
+  async signOut(opts: { force?: boolean } = {}): Promise<SignOutResult> {
+    const unsent = (await this.outbox()).length;
+    if (unsent > 0 && !opts.force) return { blocked: true, unsent };
+    await this.wipe();
+    return { wiped: true, discarded: opts.force ? unsent : 0 };
   }
 
   async onRevoked(): Promise<{ discarded: number }> {

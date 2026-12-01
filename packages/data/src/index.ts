@@ -8,5 +8,6 @@ export type {
   ExportPayload,
   NewRecord,
   OutboxOp,
+  SignOutResult,
   Store,
 } from './types';

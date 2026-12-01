@@ -68,7 +68,7 @@ When blocked, the app should warn the owner and offer `exportEncrypted`. The sto
 
 ## Sign-out and revoke
 
-- Sign-out: call `wipe()`. It deletes the database, which removes the records, the outbox and the key.
+- Sign-out: call `signOut()`, not `wipe()`. With unsent ops it returns `{ blocked: true, unsent: n }` and deletes nothing. The app then warns the owner and offers `exportEncrypted`. `signOut({ force: true })` wipes anyway and returns `{ wiped: true, discarded: n }`. With an empty outbox it wipes and returns `{ wiped: true, discarded: 0 }`. The database deletion removes the records, the outbox and the key.
 - Revoke from the server: call `onRevoked()`. It wipes at once, even with unsent ops, and returns how many
   were discarded so the app can tell the owner.
 - Export: `exportEncrypted(passphrase)` is PBKDF2-SHA-256 (210,000 iterations, 16-byte salt) with AES-GCM-256.
@@ -78,7 +78,7 @@ When blocked, the app should warn the owner and offer `exportEncrypted`. The sto
 
 - One store per signed-in account. The DB name is `name` + `sha256(userId)`, and each account has its own non-extractable key.
 - Switching accounts: open the other account's store and close the current one (`close()`). Nothing is wiped.
-- Signing out of one account: call `wipe()` on that account's store only. Before wiping, check its outbox: if `outbox()` is not empty, warn the owner and offer `exportEncrypted` (the same unsent-writes guard as expiry). The app enforces this guard; `wipe()` itself does not check it.
+- Signing out of one account: call `signOut()` on that account's store only. It is blocked while that account has unsent ops (same guard as expiry); `signOut({ force: true })` wipes anyway.
 - Revoke and expiry act on that account's store only.
 - Records are never shared between stores, even with the same `name`.
 

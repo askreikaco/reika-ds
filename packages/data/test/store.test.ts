@@ -216,6 +216,35 @@ describe('checkExpiry', () => {
   });
 });
 
+describe('signOut', () => {
+  it('is blocked with unsent ops and does not wipe', async () => {
+    const s = await createStore(opts(userId));
+    await s.put('notes', { id: 'pending', v: 1 });
+    expect(await s.signOut()).toEqual({ blocked: true, unsent: 1 });
+    expect(await s.get('notes', 'pending')).toBeDefined();
+    s.close();
+  });
+
+  it('force wipes and reports the discarded count', async () => {
+    const s = await createStore(opts(userId));
+    await s.put('notes', { id: 'a', v: 1 });
+    await s.put('tasks', { id: 'b', v: 2 });
+    expect(await s.signOut({ force: true })).toEqual({ wiped: true, discarded: 2 });
+    const fresh = await createStore(opts(userId));
+    expect(await fresh.list('notes')).toEqual([]);
+    expect(await fresh.outbox()).toEqual([]);
+    fresh.close();
+  });
+
+  it('wipes with an empty outbox and reports discarded 0', async () => {
+    const s = await createStore(opts(userId));
+    await s.put('notes', { id: 'done', v: 1 });
+    await s.ackOutbox((await s.outbox()).map((o) => o.id));
+    expect(await s.signOut()).toEqual({ wiped: true, discarded: 0 });
+    await expect(s.list('notes')).rejects.toThrow();
+  });
+});
+
 describe('onRevoked', () => {
   it('wipes immediately and reports discarded outbox ops', async () => {
     const s = await createStore(opts(userId));
