@@ -47,7 +47,8 @@ describe('FileUpload', () => {
     expect(screen.getByText('example.pdf')).toBeInTheDocument();
     expect(screen.getByText('2 KB')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'example.pdf progress' })).toHaveAttribute('aria-valuenow', '40');
-    expect(screen.getByRole('alert')).toHaveTextContent('Example upload failed');
+    expect(screen.getByText('Example upload failed')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove example.pdf' }));
     expect(onRemove).toHaveBeenCalledWith('f1');
   });

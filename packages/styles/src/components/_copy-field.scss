@@ -40,7 +40,7 @@
     padding-inline: sp.$spacing-04;
     border: 0;
     border-radius: 0;
-    background: var(--cds-interactive);
+    background: var(--cds-button-primary);
     color: var(--cds-text-on-color);
     cursor: pointer;
     @include type.type-style('label-01');

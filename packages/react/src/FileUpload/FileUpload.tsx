@@ -172,7 +172,7 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
           ))}
         </div>
       ) : null}
-      <p className="rds-file-upload__status" role="status" aria-live="polite" data-state={status.state || undefined}>
+      <p className="rds-file-upload__status rds-sr-only" role="status" aria-live="polite" data-state={status.state || undefined}>
         {status.text}
       </p>
       {items.length > 0 ? (
@@ -199,7 +199,7 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
                     </div>
                   ) : null}
                   {item.error ? (
-                    <p className="rds-file-upload__item-error" role="alert">
+                    <p className="rds-file-upload__item-error">
                       {item.error}
                     </p>
                   ) : null}

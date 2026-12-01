@@ -574,7 +574,7 @@ a.rds-tl__box:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cd
   block-size: var(--rk-icon-md);
   padding-inline: var(--rk-sp-01);
   border-radius: var(--rk-radius-pill);
-  background: var(--cds-interactive);
+  background: var(--cds-button-primary);
   color: var(--cds-text-on-color);
   font-size: var(--rk-fs-1);
   line-height: var(--rk-lh-1);
@@ -937,6 +937,9 @@ rds-bottom-nav:not(:defined) a[aria-current='page'] { color: var(--cds-text-prim
 rds-side-nav:not(:defined) a:focus-visible,
 rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
 
+/* Visually hidden, still announced (screen readers only): the file-upload status line. */
+.rds-sr-only { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---- no-JS app frame: <rds-app-frame> before it is defined (no script, or the script not yet run). The page shows
    its direct-child <nav> (plain <a> links) as one wrapping row above the content, then its content; header-end and
    footer slots show in the flow. Fluid at every width (no breakpoint here). Once defined, the element removes the
@@ -1183,7 +1186,7 @@ rds-app-frame:not(:defined) > [slot='footer'] { display: block; flex: none; padd
 
 /* ---- badge (count bubble; pinned to its anchor corner) ---- */
 .rds-badge-anchor { position: relative; display: inline-flex; flex-shrink: 0; }
-.rds-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-01); border-radius: var(--rk-radius-pill); background: var(--cds-interactive); color: var(--cds-text-on-color); font-size: var(--rk-fs-1); font-variant-numeric: tabular-nums; }
+.rds-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-01); border-radius: var(--rk-radius-pill); background: var(--cds-button-primary); color: var(--cds-text-on-color); font-size: var(--rk-fs-1); font-variant-numeric: tabular-nums; }
 .rds-badge--danger { background: var(--cds-support-error); }
 .rds-badge-anchor > .rds-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; transform: translate(40%, -40%); pointer-events: none; }
 

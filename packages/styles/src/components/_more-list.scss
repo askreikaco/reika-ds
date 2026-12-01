@@ -35,7 +35,7 @@ $_row-inset: sp.$spacing-05 + $_tile + sp.$spacing-04;
     inline-size: $_avatar;
     block-size: $_avatar;
     border-radius: 50%;
-    background: var(--cds-interactive);
+    background: var(--cds-button-primary);
     color: var(--cds-text-on-color);
     @include type.type-style('heading-compact-02');
   }

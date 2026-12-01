@@ -313,7 +313,7 @@ export function fileUpload(o = {}) {
     ${has(o.helper) ? `<p class="rds-file-upload__helper" id="${esc(helperId)}">${content(o.helper)}</p>` : ''}
   </div>
   <ul class="rds-file-upload__list" aria-label="${esc(o.label)}" data-rds-file-list></ul>
-  <p class="rds-file-upload__status" role="status" aria-live="polite" data-rds-file-status></p>
+  <p class="rds-file-upload__status rds-sr-only" role="status" aria-live="polite" data-rds-file-status></p>
   ${m.html.replace('rds-field__error', 'rds-file-upload__item-error').replace('rds-field__helper', 'rds-file-upload__helper')}
 </div>`;
 }

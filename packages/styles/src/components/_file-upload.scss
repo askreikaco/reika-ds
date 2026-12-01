@@ -48,11 +48,26 @@
     padding-inline: sp.$spacing-05;
     border: 0;
     border-radius: 0;
-    background: var(--cds-interactive);
+    background: var(--cds-button-primary);
     color: var(--cds-text-on-color);
     cursor: pointer;
     @include type.type-style('label-01');
     @include fi.focus-ring;
+
+    // The DS primary button fill (white text passes 4.5:1 in both themes); not --cds-interactive, which is too light.
+    &:hover:not(:disabled) {
+      background: var(--cds-button-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--cds-button-primary-active);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background: var(--cds-button-disabled);
+      color: var(--cds-text-disabled);
+    }
   }
 
   &__input {
@@ -209,4 +224,18 @@
     color: var(--cds-text-helper);
     @include type.type-style('helper-text-01');
   }
+}
+
+// Visually hidden, still in the accessibility tree: the status line (role=status) is read by screen readers only,
+// so each message is shown once (the visible file row carries the per-file text).
+.rds-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
