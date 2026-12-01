@@ -10,8 +10,12 @@ describe('app shell 0.5.1 rules', () => {
     expect(appShell).toMatch(/\.rds-app-shell__sidenav \.rds-app-shell__side-link \{\s*min-block-size: tk\.\$touch-target;/);
   });
 
-  it('the count badge sits at the icon top-end corner, offset outward by a spacing token', () => {
-    expect(appShell).toMatch(/&__icon-badge \{[^}]*inset-block-start: calc\(-1 \* sp\.\$spacing-05\);[^}]*inset-inline-end: calc\(-1 \* sp\.\$spacing-05\);/s);
+  it('the count badge sits at the icon top-end corner: above the icon and starting inside its end edge by a small token', () => {
+    expect(appShell).toMatch(/&__icon-badge \{[^}]*inset-block-start: calc\(-1 \* sp\.\$spacing-03\);[^}]*inset-inline-start: calc\(100% - sp\.\$spacing-02\);/s);
+  });
+
+  it('the phone tab icon wrapper is sized to the icon, so the badge anchors to the glyph box', () => {
+    expect(appShell).toMatch(/&__tab &__icon-wrap \{\s*inline-size: tk\.\$icon-md;\s*block-size: tk\.\$icon-md;/);
   });
 
   it('the footer slot block exists above the collapse row with a token border', () => {
