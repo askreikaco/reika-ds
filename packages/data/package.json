@@ -1,0 +1,29 @@
+{
+  "name": "@reika-ds/data",
+  "version": "0.5.0",
+  "private": false,
+  "description": "Framework-agnostic encrypted local-first store: IndexedDB per user, AES-GCM at rest, outbox for offline writes, LWW remote merge, expiry and revoke wipe, encrypted export.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8"
+  }
+}

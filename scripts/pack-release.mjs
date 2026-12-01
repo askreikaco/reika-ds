@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_URL = 'https://github.com/askreikaco/reika-ds';
-export const PACKAGE_DIRS = ['tokens', 'styles', 'react', 'web'];
+export const PACKAGE_DIRS = ['tokens', 'styles', 'react', 'web', 'data'];
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function tarballName(pkgName, version) {
