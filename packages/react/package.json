@@ -1,6 +1,6 @@
 {
   "name": "@reika-ds/react",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": false,
   "description": "REIKA global React components on Carbon (StatusTag, StateBlock, Card, Stat, StatGrid, ListRow, PageHeader).",
   "type": "module",
@@ -22,13 +22,13 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": ">=18.3.1 <20",
+    "react-dom": ">=18.3.1 <20",
     "@carbon/react": "1.118.0"
   },
   "dependencies": {
     "@carbon/icons-react": "11.90.0",
-    "@reika-ds/styles": "0.5.1"
+    "@reika-ds/styles": "0.5.2"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",

@@ -1,8 +1,8 @@
 {
   "name": "@reika-ds/tokens",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
-  "main": "dist/tokens.json",
+  "main": "dist/tokens.js",
   "files": [
     "dist"
   ],

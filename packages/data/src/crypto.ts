@@ -1,4 +1,4 @@
-import type { ExportPayload } from './types';
+import type { ExportPayload } from './types.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

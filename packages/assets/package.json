@@ -1,6 +1,6 @@
 {
   "name": "@reika-ds/assets",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": false,
   "description": "REIKA curated IBM Carbon icons and pictograms, recoloured from brand tokens, as SVG and PNG (for Google Slides), with a manifest.",
   "type": "module",

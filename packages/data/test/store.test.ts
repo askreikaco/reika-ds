@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createStore, decryptExport } from '../src/index';
-import type { DataRecord, Store } from '../src/index';
+import { createStore, decryptExport } from '../src/index.js';
+import type { DataRecord, Store } from '../src/index.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MARKER = 'MARKER-PLAINTEXT-7f3a9c';
