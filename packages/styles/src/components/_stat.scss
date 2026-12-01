@@ -35,6 +35,15 @@
       }
     }
 
+    // kpi: the headline figure, the largest type on a page (heading-06 on lg, heading-05 below).
+    &--kpi {
+      @include type.type-style('heading-05');
+
+      @include bp.breakpoint-up(lg) {
+        @include type.type-style('heading-06');
+      }
+    }
+
     &--lg {
       @include type.type-style('heading-05');
 
@@ -96,5 +105,38 @@
 
   > * {
     margin-inline: 0;
+  }
+}
+
+// MoneyStat: the amount is the figure; the as-of caption sits under the source line.
+.rds-stat__asof {
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+// StatGroup: three figures in a row (one per row on phone), never summed; the note says so.
+.rds-stat-group {
+  display: grid;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  &__items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp.$spacing-05;
+
+    @include bp.breakpoint-up(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__item {
+    min-inline-size: 0;
+  }
+
+  &__note {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
   }
 }

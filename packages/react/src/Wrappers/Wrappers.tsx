@@ -4,8 +4,8 @@
 import type { ComponentProps } from 'react';
 import {
   Accordion as CarbonAccordion,
+  ActionableNotification,
   AccordionItem as CarbonAccordionItem,
-  Button as CarbonButton,
   Column as CarbonColumn,
   FormLabel as CarbonFormLabel,
   Grid as CarbonGrid,
@@ -25,11 +25,6 @@ import {
 
 function cx(base: string, className?: string): string {
   return className ? `${base} ${className}` : base;
-}
-
-export type ButtonProps = ComponentProps<typeof CarbonButton>;
-export function Button({ className, ...rest }: ButtonProps) {
-  return <CarbonButton {...rest} className={cx('rds-button', className)} />;
 }
 
 export type GridProps = ComponentProps<typeof CarbonGrid>;
@@ -62,9 +57,42 @@ export function Tag({ className, ...rest }: TagProps) {
   return <CarbonTag {...rest} className={cx('rds-tag', className)} />;
 }
 
-export type InlineNotificationProps = ComponentProps<typeof CarbonInlineNotification>;
-export function InlineNotification({ className, ...rest }: InlineNotificationProps) {
-  return <CarbonInlineNotification {...rest} className={cx('rds-inline-notification', className)} />;
+export type InlineNotificationKind = 'info' | 'success' | 'warning' | 'error';
+export interface InlineNotificationProps extends Omit<ComponentProps<typeof CarbonInlineNotification>, 'kind' | 'subtitle' | 'role'> {
+  /** info and success announce as status; warning and error as alert. */
+  kind?: InlineNotificationKind;
+  /** Body text under the title. */
+  text?: string;
+  /** Optional action button after the text (label and handler). */
+  action?: { label: string; onClick: () => void };
+  /** Full-width variant: no 46rem cap, for page-wide banners. */
+  wide?: boolean;
+}
+export function InlineNotification({ className, kind = 'info', text, action, wide = false, children, ...rest }: InlineNotificationProps) {
+  const role = kind === 'warning' || kind === 'error' ? 'alert' : 'status';
+  const classes = ['rds-inline-notification', wide ? 'rds-inline-notification--wide' : '', className].filter(Boolean).join(' ');
+  // Carbon's InlineNotification takes no interactive children, so an action uses ActionableNotification (inline).
+  if (action) {
+    return (
+      <ActionableNotification
+        {...(rest as Record<string, unknown>)}
+        kind={kind}
+        role={role}
+        inline
+        subtitle={text}
+        actionButtonLabel={action.label}
+        onActionButtonClick={action.onClick}
+        className={classes}
+      >
+        {children}
+      </ActionableNotification>
+    );
+  }
+  return (
+    <CarbonInlineNotification {...rest} kind={kind} role={role} subtitle={text} className={classes}>
+      {children}
+    </CarbonInlineNotification>
+  );
 }
 
 export type ModalProps = ComponentProps<typeof CarbonModal>;

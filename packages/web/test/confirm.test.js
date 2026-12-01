@@ -48,7 +48,7 @@ describe('confirm(): backward compatibility of the old options', () => {
     const legacy = v2
       .replace(' role="alertdialog"', '')
       .replace(' data-danger', '')
-      .replace('<p class="rds-confirm__error" role="alert" hidden></p>', '');
+      .replace('<p class="rds-confirm__error" role="alert" hidden></p>', '')
     expect(legacy).toBe(OLD_DANGER);
     expect(v2).toContain(' role="alertdialog"');
     expect(v2).toContain('data-rds-confirm data-danger>Delete</button>');

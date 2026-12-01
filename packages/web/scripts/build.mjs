@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderCatalog } from './catalog.mjs';
 import { renderShellCatalog } from './shell-catalog.mjs';
+import { renderDisplayDemo } from './display-demo.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
 import { renderExtrasDemo } from './extras-demo.mjs';
 
@@ -37,6 +38,7 @@ export async function build(out = join(root, 'dist')) {
     if (f.endsWith('.woff2') || f === 'fonts.css' || f === 'LICENSE-OFL.txt') await copyFile(join(stylesDir, 'fonts', f), join(out, 'fonts', f));
   }
   await writeFile(join(out, 'web-components.html'), renderShellCatalog());
+  await writeFile(join(out, 'display-demo.html'), renderDisplayDemo());
   await writeFile(join(out, 'web-forms.html'), renderFormsDemo());
   await writeFile(join(out, 'web-extras.html'), renderExtrasDemo());
   return out;

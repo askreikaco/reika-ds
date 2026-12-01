@@ -1,0 +1,56 @@
+// Tabs: tablist with an underline on the selected tab (not colour alone: weight and the bar). 44px tab targets.
+.rds-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  scrollbar-width: thin;
+}
+
+.rds-tabs__tab {
+  position: relative;
+  flex: 0 0 auto;
+  min-block-size: var(--rk-touch-min);
+  padding-inline: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--cds-text-secondary);
+  font: inherit;
+  font-size: var(--rk-fs-2);
+  line-height: var(--rk-lh-2);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: transparent;
+  }
+
+  &:hover:not(:disabled) { color: var(--cds-text-primary); }
+
+  &--selected {
+    color: var(--cds-text-primary);
+    font-weight: 600;
+
+    &::after { background: var(--cds-interactive); }
+  }
+
+  &:disabled { color: var(--cds-text-disabled); cursor: not-allowed; }
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+  }
+}
+
+.rds-tabs__panel {
+  padding-block-start: 1rem;
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: 2px;
+  }
+}

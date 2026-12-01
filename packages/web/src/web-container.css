@@ -1,0 +1,20 @@
+/* web-container.css: container-query breakpoints for the data display kit (accepted deviation from web.css's
+   "no width @media" rule, reviewed on PR #58). Why here: the DataTable phone card mode, the stat grid and the card grid
+   must switch columns by the width of their own box, not the viewport, so a card inside a narrow sidebar still
+   gets one column. Container queries do that; media queries cannot. A custom property cannot be used inside
+   @container, so the 42rem and 66rem breakpoints are written as literals (the Carbon md and lg breakpoints).
+   Loaded after web.css. Same token rules apply to the rest of this file. */
+@container rds-dt (max-width: 41.98rem) {
+  .rds-dt__table, .rds-dt__table tbody { display: block; }
+  .rds-dt__table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rds-dt__row { display: grid; gap: var(--rk-sp-02); padding: var(--rk-sp-04); margin-block-end: var(--rk-sp-03); border: 1px solid var(--cds-border-subtle-01); background: var(--cds-layer-01); }
+  .rds-dt__td { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: var(--rk-sp-03); padding: 0; border: 0; text-align: start; }
+  .rds-dt__td::before { content: attr(data-label); color: var(--cds-text-secondary); font-size: var(--rk-fs-1); overflow-wrap: anywhere; }
+  .rds-dt__td[data-label=''] { display: flex; justify-content: flex-end; }
+  .rds-dt__td[data-label='']::before { content: none; }
+  .rds-dt__actions { inline-size: auto; }
+  .rds-dt__caption { display: block; }
+}
+@container (max-width: 41.98rem) { .rds-stat-grid__inner { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 41.98rem) { .rds-card-grid__inner { grid-template-columns: minmax(0, 1fr); } }
+@container (min-width: 42rem) and (max-width: 65.98rem) { .rds-card-grid__inner { grid-template-columns: repeat(var(--rds-md-cols, 2), minmax(0, 1fr)); } }

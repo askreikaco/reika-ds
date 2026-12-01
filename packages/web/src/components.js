@@ -29,15 +29,35 @@ export function iconButton(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // tag: short label. Tones carry meaning with a border and a dot, never colour alone (text stays primary).
 // ---------------------------------------------------------------------------------------------------------------
-const TONES = ['gray', 'info', 'success', 'warning', 'error', 'accent'];
+const TONES = ['gray', 'info', 'success', 'warning', 'error', 'accent', 'caution'];
+// Kind names (ok, warn, err, grey) map to the same tones as the React StatusTag.
+const TONE_ALIAS = { ok: 'success', warn: 'warning', err: 'error', grey: 'gray' };
+/** Removable tag: the × button has an accessible name (remove.label) and posts/clicks as the caller's markup says. */
+function removeButton(r) {
+  if (!r || !r.label) throw new Error('rds: tag remove needs a label (accessible name of the × button)');
+  return `<button${attrs({ type: 'button', class: 'rds-tag__remove', 'aria-label': r.label, title: r.label, ...(r.attrs || {}) })}>${icon('close', 'rds-tag__remove-icon')}</button>`;
+}
+
 /**
  * @param {string|object} text
- * @param {{ tone?: string, size?: 'sm'|'md', as?: 'span'|'button', pressed?: boolean, attrs?: object }} [o]
+ * @param {{ tone?: string, size?: 'sm'|'md', as?: 'span'|'button', pressed?: boolean, attrs?: object,
+ *   person?: { name: string, src?: string }, remove?: { label: string, attrs?: object } }} [o]
+ *   tone: gray|info|success|warning|error|accent|caution (or kind names ok|warn|err|grey). person: a chip with an avatar lead.
+ *   remove: adds the × button (aria-label = remove.label). Its attrs go on the button (e.g. data-rds-remove).
  */
 export function tag(text, o = {}) {
-  const tone = TONES.includes(o.tone) ? o.tone : 'gray';
+  const named = TONE_ALIAS[o.tone] || o.tone;
+  const tone = TONES.includes(named) ? named : 'gray';
   const size = o.size === 'sm' ? 'sm' : 'md';
   const cls = cx('rds-tag', `rds-tag--${tone}`, `rds-tag--${size}`);
+  if (o.person) {
+    const lead = avatar(o.person.name, { size: 'sm', src: o.person.src });
+    const removeBtn = o.remove ? removeButton(o.remove) : '';
+    return `<span${attrs({ class: cx(cls, 'rds-tag--person'), ...(o.attrs || {}) })}>${lead}${content(text)}${removeBtn}</span>`;
+  }
+  if (o.remove) {
+    return `<span${attrs({ class: cx(cls, 'rds-tag--removable'), ...(o.attrs || {}) })}>${content(text)}${removeButton(o.remove)}</span>`;
+  }
   if (o.as === 'button') {
     const a = { type: 'button', class: cx(cls, 'rds-tag--button'), 'aria-pressed': o.pressed === undefined ? undefined : String(Boolean(o.pressed)), ...(o.attrs || {}) };
     return `<button${attrs(a)}>${content(text)}</button>`;
@@ -46,7 +66,7 @@ export function tag(text, o = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// listItem: one item in a list. Variants: row | card | compact | tree | table-row.
+// listItem: one item in a list. Variants: row | card | compact | tree | table-row | ghost.
 // One link per item (the whole item) plus at most one trailing action; never nested interactive elements.
 // ---------------------------------------------------------------------------------------------------------------
 const VARIANTS = ['row', 'card', 'compact', 'tree', 'table-row', 'ghost'];
@@ -80,8 +100,15 @@ export function listItem(o) {
     'rds-item--action': action,
     'rds-item--dense': o.density === 'dense',
     'rds-item--danger': o.tone === 'danger',
+    'rds-item--tile': o.leadingTile,
+    'rds-item--select': o.select,
+    'rds-item--disclosure': o.disclosure,
     [`rds-item--d${depth}`]: variant === 'tree',
   });
+  // select: a native checkbox before the row (never inside the link). Checked state is the checkbox's own.
+  const check = o.select
+    ? `<input${attrs({ type: 'checkbox', class: 'rds-item__check', id: o.select.id, name: o.select.name, checked: Boolean(o.select.checked), 'aria-label': o.select.label })}>`
+    : '';
 
   if (variant === 'table-row') {
     const cells = (o.cells || []).map((c) => `<td class="rds-item__cell">${content(c)}</td>`).join('');
@@ -97,13 +124,26 @@ export function listItem(o) {
     show.trailing && has(o.trailing) ? `<span class="rds-item__trailing">${content(o.trailing)}</span>` : '',
     chevron ? icon('chevron-right', 'rds-item__chevron') : '',
   ].join('');
+  // disclosure: a native details/summary row; the summary is the row, the disclosure text opens below it.
+  if (o.disclosure) {
+    return `<li${tagAttrs({ class: cls }, o.attrs)}>${check}<details class="rds-item__disc"><summary class="rds-item__hit rds-item__hit--static">${body}</summary><div class="rds-item__more">${content(o.disclosure)}</div></details>${action}</li>`;
+  }
   // as: 'button' is an action row (form or summary, e.g. Sign out): a real button, same visuals, keyboard and focus.
   const hit = o.as === 'button'
     ? `<button${attrs({ type: 'button', class: 'rds-item__hit rds-item__hit--button', ...(o.linkAttrs || {}) })}>${body}</button>`
     : o.href
       ? `<a${attrs({ class: 'rds-item__hit', href: safeHref(o.href), 'aria-current': o.current ? 'page' : undefined, ...(o.linkAttrs || {}) })}>${body}</a>`
       : `<div class="rds-item__hit rds-item__hit--static">${body}</div>`;
-  return `<li${tagAttrs({ class: cls }, o.attrs)}>${hit}${action}</li>`;
+  return `<li${tagAttrs({ class: cls }, o.attrs)}>${check}${hit}${action}</li>`;
+}
+
+/**
+ * itemGroup: a group header with an expand toggle (native details, works without JS) over a list of items.
+ * @param {{ title: string, count?: number|string, items: string, expanded?: boolean }} o  items: raw markup (a list() or listItem() string, trusted)
+ */
+export function itemGroup(o) {
+  const count = has(o.count) ? ` <span class="rds-item__count">${esc(o.count)}</span>` : '';
+  return `<li class="rds-item-group"><details class="rds-item-group__fold"${o.expanded === false ? '' : ' open'}><summary class="rds-item-group__summary"><span class="rds-item__title">${esc(o.title)}${count}</span>${icon('chevron-down', 'rds-item__caret')}</summary><ul class="rds-item-group__items">${o.items || ''}</ul></details></li>`;
 }
 
 /** List wrapper for listItem(): <ul> for row/card/compact/tree, <table> for table-row (with optional head). */
@@ -122,12 +162,18 @@ export function list(items, o = {}) {
 // fold (native <details>, so it works without JS) and footer.
 // ---------------------------------------------------------------------------------------------------------------
 /**
- * @param {{ title: string, body: any, count?: number|string, toolbar?: object, footer?: any,
- *   variant?: 'card'|'plain', level?: 2|3|4, fold?: { open?: boolean }, id?: string, attrs?: object }} o
+ * @param {{ title?: string, body: any, count?: number|string, toolbar?: object, footer?: any,
+ *   variant?: 'card'|'plain', level?: 2|3|4, fold?: { open?: boolean }, id?: string, attrs?: object,
+ *   untitled?: boolean, label?: string }} o
+ *   untitled: no heading; label (optional) names the region for screen readers.
  */
 export function section(o) {
   const level = [2, 3, 4].includes(o.level) ? o.level : 2;
   const variant = o.variant === 'plain' ? 'plain' : 'card';
+  // untitled: no heading (the body stands alone, same box and padding). Use for a block the page already labels.
+  if (o.untitled) {
+    return `<section${attrs({ class: cx('rds-section', `rds-section--${variant}`, 'rds-section--untitled'), id: o.id, 'aria-label': o.label, ...(o.attrs || {}) })}>${has(o.toolbar) ? `<div class="rds-section__toolbar">${content(o.toolbar)}</div>` : ''}<div class="rds-section__body">${content(o.body)}</div>${has(o.footer) ? `<div class="rds-section__footer">${content(o.footer)}</div>` : ''}</section>`;
+  }
   const count = has(o.count) ? ` <span class="rds-section__count">${esc(o.count)}</span>` : '';
   const head = `<h${level} class="rds-section__title">${esc(o.title)}${count}</h${level}>`;
   const inner = `${has(o.toolbar) ? `<div class="rds-section__toolbar">${content(o.toolbar)}</div>` : ''}<div class="rds-section__body">${content(o.body)}</div>${has(o.footer) ? `<div class="rds-section__footer">${content(o.footer)}</div>` : ''}`;
@@ -259,7 +305,13 @@ export function infoTip(text, o = {}) {
  *   variant?: 'card'|'band'|'quiet', external?: boolean, attrs?: object }} o
  */
 export function timelineItem(o) {
-  const variant = ['card', 'band', 'quiet'].includes(o.variant) ? o.variant : 'card';
+  const variant = ['card', 'band', 'quiet', 'dot'].includes(o.variant) ? o.variant : 'card';
+  // redacted: a private entry. The title and body are replaced by a bar; the date stays so the order makes sense.
+  if (o.redacted) {
+    const red = `<span class="rds-tl__redacted" role="img" aria-label="${esc(o.redactedLabel || 'Private entry, not shown')}"></span>`;
+    const date0 = `<div class="rds-tl__date"><span class="rds-tl__year">${esc(o.date)}</span>${has(o.sub) ? `<span class="rds-tl__sub">${esc(o.sub)}</span>` : ''}</div>`;
+    return `<li${attrs({ class: cx('rds-tl', `rds-tl--${variant}`, 'rds-tl--redacted'), ...(o.attrs || {}) })}>${date0}<div class="rds-tl__rail" aria-hidden="true"><span class="rds-tl__dot"></span></div><div class="rds-tl__box">${red}</div></li>`;
+  }
   const date = `<div class="rds-tl__date"><span class="rds-tl__year">${esc(o.date)}</span>${has(o.sub) ? `<span class="rds-tl__sub">${esc(o.sub)}</span>` : ''}</div>`;
   const rail = `<div class="rds-tl__rail" aria-hidden="true"><span class="rds-tl__dot"></span></div>`;
   const inner = `${has(o.kind) ? `<span class="rds-tl__kind">${content(o.kind)}</span>` : ''}<span class="rds-tl__title">${has(o.tag) ? `${content(o.tag)} ` : ''}${content(o.title)}</span>${has(o.body) ? `<span class="rds-tl__body">${content(o.body)}</span>` : ''}`;
@@ -283,9 +335,396 @@ export function emptyState(o) {
   return `<div class="rds-empty rds-empty--${variant}" role="status"><p class="rds-empty__title">${esc(o.title)}</p>${has(o.text) ? `<p class="rds-empty__text">${esc(o.text)}</p>` : ''}${has(o.action) ? `<div class="rds-empty__action">${content(o.action)}</div>` : ''}</div>`;
 }
 
-/** Text button (for sheets, empty states). Variants: primary | ghost | danger | outline. */
+// ---------------------------------------------------------------------------------------------------------------
+// button: one button for every web app; markup and classes match <Button> in @reika-ds/react (styles: _button.scss,
+// mirrored in web.css). kind: primary | secondary | tertiary | ghost | danger | danger-ghost | danger-solid.
+// Legacy variant names still work: primary, ghost, danger (solid), outline (tertiary).
+// ---------------------------------------------------------------------------------------------------------------
+const KINDS = ['primary', 'secondary', 'tertiary', 'ghost', 'danger', 'danger-tertiary', 'danger-ghost', 'danger-solid'];
+const LEGACY_KIND = { primary: 'primary', ghost: 'ghost', danger: 'danger', outline: 'tertiary' };
+const SIZES = ['sm', 'md', 'lg'];
+
+/**
+ * @param {string|object} label  visible label (escaped); for iconOnly pass the accessible name here
+ * @param {{ kind?: string, variant?: string, size?: 'sm'|'md'|'lg', wide?: boolean, iconOnly?: boolean, icon?: string,
+ *   count?: number, loading?: boolean, brand?: boolean, idp?: boolean, logo?: any, href?: string, type?: string,
+ *   attrs?: object }} [o]
+ *   icon: an icon name from iconNames (trailing; replaced by a spinner while loading).
+ *   logo: raw() markup for an idp button (20px slot). loading: sets aria-busy="true" and blocks clicks via the class.
+ */
 export function button(label, o = {}) {
-  const v = ['primary', 'ghost', 'danger', 'outline'].includes(o.variant) ? o.variant : 'primary';
-  if (o.href) return `<a${attrs({ class: cx('rds-btn', `rds-btn--${v}`), href: safeHref(o.href), ...(o.attrs || {}) })}>${esc(label)}</a>`;
-  return `<button${attrs({ type: o.type || 'button', class: cx('rds-btn', `rds-btn--${v}`), ...(o.attrs || {}) })}>${esc(label)}</button>`;
+  const picked = KINDS.includes(o.kind) ? o.kind : LEGACY_KIND[o.variant] || 'primary';
+  const kind = picked === 'danger-solid' ? 'danger' : picked; // alias (HUB)
+  const size = SIZES.includes(o.size) ? o.size : 'md';
+  const cls = cx('rds-btn', `rds-btn--${kind}`, `rds-btn--${size}`, {
+    'rds-btn--wide': o.wide && !o.idp,
+    'rds-btn--icon': o.iconOnly,
+    'rds-btn--brand': o.brand,
+    'rds-btn--idp': o.idp,
+  });
+  const spinner = '<span class="rds-btn__spinner" aria-hidden="true"></span>';
+  const trailing = o.loading ? spinner : o.icon ? `<span class="rds-btn__icon" aria-hidden="true">${icon(o.icon)}</span>` : '';
+  const body = o.iconOnly
+    ? (o.loading ? spinner : o.icon ? icon(o.icon) : '')
+    : `${o.idp ? `<span class="rds-btn__logo" aria-hidden="true">${content(o.logo)}</span>` : ''}<span class="rds-btn__label">${content(label)}</span>${trailing}`;
+  const n = Number(o.count);
+  const showCount = o.iconOnly && n > 0;
+  const common = {
+    class: cls,
+    'aria-label': o.iconOnly ? (typeof label === 'string' ? label : undefined) : undefined,
+    title: o.iconOnly && typeof label === 'string' ? label : undefined,
+    'aria-busy': o.loading ? 'true' : undefined,
+    ...(o.attrs || {}),
+  };
+  const btn = o.href
+    ? `<a${attrs({ ...common, href: safeHref(o.href) })}>${body}</a>`
+    : `<button${attrs({ ...common, type: o.type || 'button' })}>${body}</button>`;
+  if (!showCount) return btn;
+  // The count is the shared badge (rds-badge, the same markup as badge()), pinned to the button's top-right corner.
+  const shown = n > 99 ? '99+' : String(n);
+  return `<span class="rds-badge-anchor">${btn}<span class="rds-badge rds-badge--danger" role="status" aria-label="${esc(shown)}"><span aria-hidden="true">${esc(shown)}</span></span></span>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// notice: inline notification. kind info|success (role status) or warning|error (role alert). Optional action
+// (label + attrs for the page script, e.g. data-rds-action) and close button (data-rds-notice-close: the page hides it).
+// wide: full-width, no 46rem cap. Icon shape and colour carry the kind; the title says it in words.
+// ---------------------------------------------------------------------------------------------------------------
+/**
+ * @param {{ kind?: 'info'|'success'|'warning'|'error', title: string, text?: any, wide?: boolean,
+ *   action?: { label: string, attrs?: object }, closeLabel?: string, attrs?: object }} o
+ */
+export function notice(o) {
+  const kind = ['info', 'success', 'warning', 'error'].includes(o.kind) ? o.kind : 'info';
+  const role = kind === 'warning' || kind === 'error' ? 'alert' : 'status';
+  const cls = cx('rds-notice', `rds-notice--${kind}`, { 'rds-notice--wide': o.wide });
+  const close = o.closeLabel
+    ? `<button${attrs({ type: 'button', class: 'rds-notice__close', 'aria-label': o.closeLabel, title: o.closeLabel, 'data-rds-notice-close': true })}><span aria-hidden="true">×</span></button>`
+    : '';
+  const action = o.action ? `<button${attrs({ type: 'button', class: 'rds-notice__action', ...(o.action.attrs || {}) })}>${esc(o.action.label)}</button>` : '';
+  return `<div${attrs({ class: cls, role, ...(o.attrs || {}) })}><div class="rds-notice__body"><p class="rds-notice__title">${esc(o.title)}</p>${has(o.text) ? `<p class="rds-notice__text">${content(o.text)}</p>` : ''}${action}</div>${close}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// dataTable: a plain HTML table for apps without React. No JS needed: sortable headers are links (sortHref), paging
+// is links (prevHref, nextHref), a row link is one anchor stretched over the row, row actions use the menu() pattern.
+// Phone (below md, container query): each row becomes a card; every cell carries data-label (the header text).
+// ---------------------------------------------------------------------------------------------------------------
+/**
+ * @param {{ id: string, label: string, caption?: string, columns: Array<{ key: string, header: string, numeric?: boolean,
+ *   sort?: 'asc'|'desc'|null, sortHref?: string, hidden?: boolean }>,
+ *   rows?: Array<{ id: string, href?: string, cells: Record<string, any>, actions?: any, menu?: Array<{label: string, value?: string, href?: string, tone?: 'default'|'danger'}> }>,
+ *   sticky?: boolean, empty?: { title: string, text?: string }, loading?: string, error?: string,
+ *   pagination?: { page: number, pageSize: number, total: number, pageBase?: 0|1, range?: string, prevHref?: string, nextHref?: string, prevLabel?: string, nextLabel?: string },
+ *   rowMenuLabel?: string }} o
+ *  cells: content per column key (escaped text, or raw() markup, for example a Toggle or a Tag). row.href makes the row a link
+ *  (put the link on the first column only; the row is stretched over it). menu: a row's ⋯ items (menuItems rules).
+ *  pageBase: 0 or 1, the first page number used by page (display is page + 1 - pageBase).
+ */
+export function dataTable(o) {
+  if (!o || !o.id) throw new Error('rds: dataTable needs an id (menus are named from it)');
+  if (!o.label) throw new Error('rds: dataTable needs a label (the table name for screen readers)');
+  const cols = (o.columns || []).filter((c) => !c.hidden);
+  const hasActions = (o.rows || []).some((r) => r.actions || (r.menu && r.menu.length));
+  const hasPager = Boolean(o.pagination);
+  if (o.loading) {
+    return `<div${attrs({ class: 'rds-dt rds-dt--loading', role: 'status', 'aria-busy': 'true' })}><p class="rds-dt__state">${esc(o.loading)}</p></div>`;
+  }
+  if (o.error) {
+    return `<div${attrs({ class: 'rds-dt rds-dt--error', role: 'alert' })}><p class="rds-dt__state">${esc(o.error)}</p></div>`;
+  }
+  if (!o.rows || o.rows.length === 0) {
+    return `<div${attrs({ class: cx('rds-dt', 'rds-dt--empty') })}>${emptyState({ title: o.empty?.title ?? 'No results', text: o.empty?.text, variant: 'inline' })}</div>`;
+  }
+  const head = cols
+    .map((c) => {
+      const dir = c.sort === 'asc' || c.sort === 'desc' ? c.sort : null;
+      const aria = dir ? (dir === 'asc' ? 'ascending' : 'descending') : c.sortHref ? 'none' : undefined;
+      const inner = c.sortHref
+        ? `<a class="rds-dt__sort" href="${esc(safeHref(c.sortHref))}">${esc(c.header)}<span class="rds-dt__sort-mark" aria-hidden="true">${dir ? (dir === 'asc' ? '▲' : '▼') : '↕'}</span></a>`
+        : esc(c.header);
+      return `<th${attrs({ scope: 'col', class: cx('rds-dt__th', { 'rds-dt__numeric': c.numeric }), 'aria-sort': aria })}>${inner}</th>`;
+    })
+    .join('');
+  const body = o.rows
+    .map((r) => {
+      const cells = cols
+        .map((c, i) => {
+          const value = r.cells?.[c.key];
+          const inner = i === 0 && r.href ? `<a class="rds-dt__rowlink" href="${esc(safeHref(r.href))}">${content(value)}</a>` : content(value);
+          return `<td${attrs({ class: cx('rds-dt__td', { 'rds-dt__numeric': c.numeric, 'rds-tabular': c.numeric }), 'data-label': c.header })}>${inner}</td>`;
+        })
+        .join('');
+      let act = '';
+      if (hasActions) {
+        const menuId = r.menu && r.menu.length ? `${o.id}-m-${r.id}` : null;
+        const trigger = menuId ? iconButton({ label: o.rowMenuLabel || 'Row actions', icon: 'overflow-menu-vertical', haspopup: 'menu', controls: menuId, cls: 'rds-dt__more' }) : '';
+        const menuHtml = menuId ? menu({ id: menuId, label: o.rowMenuLabel || 'Row actions', items: r.menu }) : '';
+        act = `<td class="rds-dt__td rds-dt__actions" data-label="">${content(r.actions)}${trigger}${menuHtml}</td>`;
+      }
+      return `<tr${attrs({ class: cx('rds-dt__row', { 'rds-dt__row--link': r.href }) })}>${cells}${act}</tr>`;
+    })
+    .join('');
+  const pager = hasPager ? dtPager(o.pagination) : '';
+  return `<div${attrs({ class: cx('rds-dt', { 'rds-dt--sticky': o.sticky }) })}>`
+    + `<div class="rds-dt__scroll"><table${attrs({ class: 'rds-dt__table', 'aria-label': o.label })}>`
+    + (o.caption ? `<caption class="rds-dt__caption">${esc(o.caption)}</caption>` : '')
+    + `<thead><tr>${head}${hasActions ? '<th scope="col" class="rds-dt__th rds-dt__actions-head"><span class="rds-vh">' + esc(o.rowMenuLabel || 'Row actions') + '</span></th>' : ''}</tr></thead>`
+    + `<tbody>${body}</tbody></table></div>${pager}</div>`;
+}
+
+/** Pager for dataTable(): a range line and prev/next links (no JS). Hidden links are omitted at the ends. */
+function dtPager(p) {
+  const base = p.pageBase === 0 ? 0 : 1;
+  const first = p.page * p.pageSize + 1;
+  const last = Math.min(p.total, (p.page + 1) * p.pageSize);
+  const range = p.range ?? `${first}-${last} / ${p.total}`;
+  const prev = p.prevHref && p.page > base ? `<a class="rds-btn rds-btn--ghost" href="${esc(safeHref(p.prevHref))}">${esc(p.prevLabel || 'Previous page')}</a>` : '';
+  const next = p.nextHref && last < p.total ? `<a class="rds-btn rds-btn--ghost" href="${esc(safeHref(p.nextHref))}">${esc(p.nextLabel || 'Next page')}</a>` : '';
+  return `<nav class="rds-dt__pager" aria-label="${esc(p.label || 'Pages')}"><p class="rds-dt__range">${esc(range)}</p><div class="rds-dt__pager-actions">${prev}${next}</div></nav>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// avatar: a person (circle) or a crest tile (square). Photo when src is set (alt = name), else initials on a token
+// background with role img and the name as its label. Same box size either way (CSS).
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {string} name  @param {{ size?: 'sm'|'md'|'lg', shape?: 'circle'|'crest', src?: string, initials?: string }} [o] */
+export function avatar(name, o = {}) {
+  const size = ['sm', 'md', 'lg'].includes(o.size) ? o.size : 'md';
+  const shape = o.shape === 'crest' ? 'crest' : 'circle';
+  const cls = cx('rds-avatar', `rds-avatar--${size}`, `rds-avatar--${shape}`);
+  if (o.src) return `<img${attrs({ class: cls, src: safeHref(o.src), alt: name, loading: 'lazy' })}>`;
+  const initials = o.initials ?? initialsOf(name);
+  return `<span${attrs({ class: cls, role: 'img', 'aria-label': name })}><span aria-hidden="true">${esc(initials)}</span></span>`;
+}
+
+/** Initials from a name: first and last word, upper case (one word: its first two letters). Same rule as React initialsOf. */
+function initialsOf(name) {
+  const parts = String(name).split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return Array.from(parts[0]).slice(0, 2).join('').toUpperCase();
+  return `${Array.from(parts[0])[0]}${Array.from(parts[parts.length - 1])[0]}`.toUpperCase();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// badge: count bubble. Inline, or pinned to the corner of its child (an icon button) through rds-badge-anchor.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {number} count @param {{ max?: number, label?: string, tone?: 'default'|'danger', children?: any }} [o] */
+export function badge(count, o = {}) {
+  const n = Number(count) || 0;
+  if (n <= 0) return content(o.children);
+  const max = Number.isFinite(o.max) ? o.max : 99;
+  const shown = n > max ? `${max}+` : String(n);
+  const bubble = `<span${attrs({ class: cx('rds-badge', { 'rds-badge--danger': o.tone === 'danger' }), role: 'status', 'aria-label': o.label ?? shown })}><span aria-hidden="true">${esc(shown)}</span></span>`;
+  if (!has(o.children)) return bubble;
+  return `<span class="rds-badge-anchor">${content(o.children)}${bubble}</span>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// skeleton + inlineLoading: placeholders and a spinner line. Loading state is announced by the parent (role status).
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {{ variant?: 'lines'|'block', lines?: number, height?: 'sm'|'md'|'lg' }} [o] */
+export function skeleton(o = {}) {
+  if (o.variant === 'block') {
+    const h = ['sm', 'md', 'lg'].includes(o.height) ? o.height : 'md';
+    return `<div${attrs({ class: cx('rds-skeleton', 'rds-skeleton--block', `rds-skeleton--${h}`), 'aria-hidden': 'true' })}></div>`;
+  }
+  const n = Math.max(1, Math.min(12, Number(o.lines) || 3));
+  const lines = Array.from({ length: n }, (_, i) => `<span class="rds-skeleton__line${i === n - 1 ? ' rds-skeleton__line--short' : ''}"></span>`).join('');
+  return `<div${attrs({ class: 'rds-skeleton rds-skeleton--lines', 'aria-hidden': 'true' })}>${lines}</div>`;
+}
+
+/** @param {string} text @param {{ status?: 'active'|'finished'|'error' }} [o] */
+export function inlineLoading(text, o = {}) {
+  const status = ['active', 'finished', 'error'].includes(o.status) ? o.status : 'active';
+  return `<div${attrs({ class: 'rds-inline-loading', role: 'status', 'aria-live': 'polite', 'data-status': status })}><span class="rds-inline-loading__spin" aria-hidden="true"></span><span>${esc(text)}</span></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// meter + segmentBar: value bar (width from --rds-meter-value, no width classes), and yes/pending/no split with legend.
+// ---------------------------------------------------------------------------------------------------------------
+/** Percent 0..100 of value in max (same rule as React meterPercent). */
+export function meterPercent(value, max = 100) {
+  if (!Number.isFinite(value) || !(max > 0)) return 0;
+  return Math.min(100, Math.max(0, Math.round((value / max) * 100)));
+}
+
+/** @param {{ value: number, max?: number, label: string, showCount?: boolean }} o */
+export function meter(o) {
+  if (!o || !o.label) throw new Error('rds: meter needs a label');
+  const max = o.max ?? 100;
+  const pct = meterPercent(o.value, max);
+  const count = o.showCount ? `<p class="rds-progress__count">${esc(`${o.value} / ${max} (${pct}%)`)}</p>` : '';
+  return `<div class="rds-progress rds-progress--meter"><p class="rds-progress__label">${esc(o.label)}</p>`
+    + `<div${attrs({ class: 'rds-meter', role: 'meter', 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': o.value })} style="--rds-meter-value: ${pct}"><span class="rds-meter__fill" aria-hidden="true"></span></div>`
+    + `${count}</div>`;
+}
+
+/** @param {{ label: string, legend?: boolean, segments: Array<{ label: string, value: number, tone: 'yes'|'pending'|'no' }> }} o */
+export function segmentBar(o) {
+  if (!o || !o.label) throw new Error('rds: segmentBar needs a label');
+  const segs = o.segments || [];
+  const total = segs.reduce((s, x) => s + Math.max(0, x.value), 0);
+  const pct = segs.map((x) => (total > 0 ? (Math.max(0, x.value) / total) * 100 : 0));
+  const bar = segs.map((x, i) => `<span class="rds-segbar__seg rds-segbar__tone--${esc(x.tone)}" style="--rds-seg: ${pct[i]}"></span>`).join('');
+  const legend = o.legend === false ? '' : `<ul class="rds-segbar__legend">${segs.map((x, i) => `<li class="rds-segbar__item"><span class="rds-segbar__swatch rds-segbar__tone--${esc(x.tone)}" aria-hidden="true"></span><span>${esc(`${x.label}: ${x.value} (${Math.round(pct[i])}%)`)}</span></li>`).join('')}</ul>`;
+  return `<div${attrs({ class: 'rds-progress rds-progress--segments', role: 'group', 'aria-label': o.label })}><div class="rds-segbar" aria-hidden="true">${bar}</div>${legend}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// stat (KPI variant too), moneyStat (VND, source, as-of), statGrid and statGroup (three figures, never summed).
+// ---------------------------------------------------------------------------------------------------------------
+const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
+const TREND = { up: '▲', down: '▼', flat: '▬' };
+
+/**
+ * @param {{ label: string, value: any, sub?: any, tone?: 'neutral'|'success'|'error', variant?: 'default'|'kpi',
+ *   trend?: { dir: 'up'|'down'|'flat', text: string } }} o
+ */
+export function stat(o) {
+  const tone = ['success', 'error'].includes(o.tone) ? o.tone : 'neutral';
+  const variant = o.variant === 'kpi' ? 'kpi' : 'default';
+  const trend = o.trend ? `<span class="rds-stat__trend rds-stat__trend--${esc(o.trend.dir)}"><span aria-hidden="true">${TREND[o.trend.dir] || ''}</span> ${esc(o.trend.text)}</span>` : '';
+  return `<div${attrs({ class: cx('rds-stat', { 'rds-stat--kpi': variant === 'kpi' }) })}><span class="rds-stat__label">${esc(o.label)}</span><span class="rds-stat__figure"><span class="rds-stat__value rds-stat__value--${variant === 'kpi' ? 'kpi' : 'md'} rds-stat__value--${tone}">${content(o.value)}</span></span>${has(o.sub) ? `<span class="rds-stat__sub">${content(o.sub)}</span>` : ''}${trend}</div>`;
+}
+
+/** @param {{ label: string, amount: number, source?: any, asOf?: string }} o  asOf: pre-formatted time text, shown as "as of <time>". */
+export function moneyStat(o) {
+  const asOf = has(o.asOf) ? `<span class="rds-stat__asof">as of <time>${esc(o.asOf)}</time></span>` : '';
+  return `<div class="rds-stat rds-stat--money"><span class="rds-stat__label">${esc(o.label)}</span><span class="rds-stat__figure"><span class="rds-stat__value rds-stat__value--md rds-tabular">${esc(VND.format(o.amount))}</span></span>${has(o.source) ? `<span class="rds-stat__sub">${content(o.source)}</span>` : ''}${asOf}</div>`;
+}
+
+/** @param {string[]} items  stat()/moneyStat() markup; the grid is fluid (1 column on phone, then as many as fit). */
+export function statGrid(items, o = {}) {
+  const cols = [2, 3, 4].includes(o.cols) ? o.cols : 3;
+  // style is set here, not through attrs(): the value is a number from the allow-list above (no user text).
+  return `<div class="rds-stat-grid"><div${attrs({ class: 'rds-stat-grid__inner', role: o.label ? 'group' : undefined, 'aria-label': o.label })} style="--rds-cols: ${cols}">${(items || []).map((i) => `<div class="rds-stat-grid__cell">${i}</div>`).join('')}</div></div>`;
+}
+
+/** @param {string[]} items up to three figures; never summed. @param {{ label: string, note?: string }} o */
+export function statGroup(items, o) {
+  if (!o || !o.label) throw new Error('rds: statGroup needs a label');
+  const note = o.note === undefined ? 'Figures are not added together.' : o.note;
+  return `<div class="rds-stat-group" role="group" aria-label="${esc(o.label)}"><div class="rds-stat-group__items">${items.slice(0, 3).map((i) => `<div class="rds-stat-group__item">${i}</div>`).join('')}</div>${note ? `<p class="rds-stat-group__note">${esc(note)}</p>` : ''}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// cardGrid: cards in a grid of cols columns (1, 2, 3 or 4); 1 column under 42rem and 2 under 66rem (container queries).
+// Each item is card markup (for example section() with variant card, or raw() markup). A clickable card is an <a>.
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {string[]} items  @param {{ cols?: 1|2|3|4, label?: string }} [o] */
+export function cardGrid(items, o = {}) {
+  const cols = [1, 2, 3, 4].includes(o.cols) ? o.cols : 3;
+  // Outer box is the container (fluid width); the inner grid takes 1 column under 42rem, 2 under 66rem, then cols.
+  return `<div class="rds-card-grid"><div${attrs({ class: 'rds-card-grid__inner', role: o.label ? 'list' : undefined, 'aria-label': o.label })} style="--rds-cols: ${cols}; --rds-md-cols: ${Math.min(cols, 2)}">${(items || []).map((i) => `<div class="rds-card-grid__cell" role="listitem">${content(i)}</div>`).join('')}</div></div>`;
+}
+
+/**
+ * clickableCard: a card that is one link (the whole card is the target); title and meta inside it.
+ * @param {{ href: string, title: string, meta?: any, body?: any, tone?: 'default'|'danger' }} o
+ */
+export function clickableCard(o) {
+  const cls = cx('rds-card', 'rds-card--clickable', { 'rds-card--danger': o.tone === 'danger' });
+  return `<a${attrs({ class: cls, href: safeHref(o.href) })}><span class="rds-card__title">${esc(o.title)}</span>${has(o.meta) ? `<span class="rds-card__meta">${content(o.meta)}</span>` : ''}${has(o.body) ? `<span class="rds-card__body">${content(o.body)}</span>` : ''}${icon('chevron-right', 'rds-card__chevron')}</a>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// codeSnippet: monospace block (selectable without JS) and a copy button (data-rds-copy; the page script copies).
+// ---------------------------------------------------------------------------------------------------------------
+/** @param {string} code @param {{ label?: string, copyLabel?: string }} [o] */
+export function codeSnippet(code, o = {}) {
+  const btn = `<button${attrs({ type: 'button', class: 'rds-code__copy rds-btn rds-btn--ghost', 'data-rds-copy': true, 'aria-label': o.copyLabel || 'Copy code' })}>${esc(o.copyLabel || 'Copy code')}</button>`;
+  return `<div class="rds-code"><pre${attrs({ class: 'rds-code__pre', tabindex: '0', 'aria-label': o.label || 'Code' })}><code>${esc(code)}</code></pre>${btn}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// logView: monospace rows (time, level tag with text, message), scrolling inside its own box.
+// ---------------------------------------------------------------------------------------------------------------
+const LOG_LEVELS = ['info', 'warn', 'error', 'debug'];
+/** @param {Array<{ time: string, level: 'info'|'warn'|'error'|'debug', message: any }>} rows @param {{ label: string, empty?: string }} o */
+export function logView(rows, o) {
+  if (!o || !o.label) throw new Error('rds: logView needs a label');
+  const body = (rows || []).length === 0
+    ? `<p class="rds-log__empty">${esc(o.empty || 'No entries')}</p>`
+    : `<ol class="rds-log__rows">${rows.map((r) => {
+        const level = LOG_LEVELS.includes(r.level) ? r.level : 'info';
+        return `<li class="rds-log__row"><span class="rds-log__time">${esc(r.time)}</span><span class="rds-tag rds-tag--gray rds-tag--sm rds-log__level">${esc(level.toUpperCase())}</span><span class="rds-log__msg">${content(r.message)}</span></li>`;
+      }).join('')}</ol>`;
+  return `<div${attrs({ class: 'rds-log', role: 'log', 'aria-label': o.label, tabindex: '0' })}>${body}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Charts (plain SVG). Paint from --rk-chart-1..5 through fill/stroke classes. Each chart carries an accessible
+// data table in a closed details element, and a legend with swatches. Values are numbers; labels are escaped.
+// ---------------------------------------------------------------------------------------------------------------
+const CHART_W = 100;
+const CHART_H = 60;
+
+function chartPoints(values, min, span, h, step) {
+  return values.map((v, j) => `${(j * step).toFixed(2)},${(h - ((v - min) / span) * h).toFixed(2)}`).join(' ');
+}
+
+function chartTable(head, rows, label) {
+  const th = head.map((h) => `<th scope="col">${esc(h)}</th>`).join('');
+  const tb = rows.map((cells) => `<tr>${cells.map((c, j) => `<td${attrs({ class: j > 0 ? "rds-chart__num" : undefined })}>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<details class="rds-chart__table"><summary>${esc(label)}</summary><table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></details>`;
+}
+
+function chartLegend(names) {
+  return `<ul class="rds-chart__legend">${names.map((n, i) => `<li class="rds-chart__legend-item"><span class="rds-chart__swatch rds-chart__fill${(i % 5) + 1}" aria-hidden="true"></span>${esc(n)}</li>`).join('')}</ul>`;
+}
+
+/** Sparkline: a small line, no axes. @param {number[]} values @param {{ label: string }} o */
+export function sparkline(values, o) {
+  if (!o || !o.label) throw new Error('rds: sparkline needs a label');
+  const v = values || [];
+  if (v.length === 0) return `<svg class="rds-spark" viewBox="0 0 ${CHART_W} 24" role="img" aria-label="${esc(o.label)}"></svg>`;
+  const min = Math.min(...v);
+  const span = Math.max(...v) - min || 1;
+  const step = v.length > 1 ? CHART_W / (v.length - 1) : 0;
+  return `<svg class="rds-spark" viewBox="0 0 ${CHART_W} 24" role="img" aria-label="${esc(o.label)}"><polyline class="rds-chart__stroke1 rds-spark__line" points="${chartPoints(v, min, span, 24, step)}"></polyline></svg>`;
+}
+
+/** @param {{ label: string, data: Array<{ label: string, value: number }> }} o */
+export function barChart(o) {
+  if (!o || !o.label) throw new Error('rds: barChart needs a label');
+  const data = o.data || [];
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const band = data.length ? CHART_W / data.length : CHART_W;
+  const bars = data.map((d, i) => {
+    const bh = (Math.max(0, d.value) / max) * (CHART_H - 2);
+    return `<rect class="rds-chart__fill1" x="${(i * band + band * 0.2).toFixed(2)}" y="${(CHART_H - bh).toFixed(2)}" width="${(band * 0.6).toFixed(2)}" height="${bh.toFixed(2)}"></rect>`;
+  }).join('');
+  const axis = `<ul class="rds-chart__axis" aria-hidden="true">${data.map((d) => `<li>${esc(d.label)}</li>`).join('')}</ul>`;
+  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} ${CHART_H}" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${bars}</svg>${axis}${chartTable(['Category', 'Value'], data.map((d) => [d.label, String(d.value)]), 'Data table')}</figure>`;
+}
+
+/** @param {{ label: string, xLabels: string[], series: Array<{ name: string, values: number[] }> }} o */
+export function lineChart(o) {
+  if (!o || !o.label) throw new Error('rds: lineChart needs a label');
+  const series = (o.series || []).slice(0, 5);
+  const all = series.flatMap((s) => s.values);
+  const min = Math.min(0, ...all);
+  const span = Math.max(1, ...all) - min || 1;
+  const step = (o.xLabels || []).length > 1 ? CHART_W / (o.xLabels.length - 1) : 0;
+  const lines = series.map((s, i) => `<polyline class="rds-chart__stroke${i + 1} rds-chart__line" points="${chartPoints(s.values, min, span, 50, step)}"></polyline>`).join('');
+  const rows = (o.xLabels || []).map((x, j) => [x, ...series.map((s) => String(s.values[j] ?? 0))]);
+  const axis = `<ul class="rds-chart__axis" aria-hidden="true">${(o.xLabels || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<figure class="rds-chart"><svg class="rds-chart__svg" viewBox="0 0 ${CHART_W} 50" role="img" aria-label="${esc(o.label)}" preserveAspectRatio="none">${lines}</svg>${axis}${chartLegend(series.map((s) => s.name))}${chartTable(['Category', ...series.map((s) => s.name)], rows, 'Data table')}</figure>`;
+}
+
+/** @param {{ label: string, data: Array<{ label: string, value: number }>, center?: any }} o */
+export function donutChart(o) {
+  if (!o || !o.label) throw new Error('rds: donutChart needs a label');
+  const data = o.data || [];
+  const total = data.reduce((s, d) => s + Math.max(0, d.value), 0);
+  let offset = 25;
+  const slices = data.map((d, i) => {
+    const frac = total > 0 ? (Math.max(0, d.value) / total) * 100 : 0;
+    const el = `<circle class="rds-chart__slice rds-chart__stroke${(i % 5) + 1}" cx="21" cy="21" r="15.9155" fill="none" stroke-dasharray="${frac.toFixed(2)} ${(100 - frac).toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>`;
+    offset -= frac;
+    return el;
+  }).join('');
+  const center = has(o.center) ? `<div class="rds-chart__center">${content(o.center)}</div>` : '';
+  return `<figure class="rds-chart rds-chart--donut"><div class="rds-chart__donut"><svg class="rds-chart__svg" viewBox="0 0 42 42" role="img" aria-label="${esc(o.label)}">${slices}</svg>${center}</div>${chartLegend(data.map((d) => `${d.label}: ${d.value}`))}${chartTable(['Category', 'Value'], data.map((d) => [d.label, String(d.value)]), 'Data table')}</figure>`;
 }

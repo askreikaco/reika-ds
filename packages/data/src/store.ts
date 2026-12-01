@@ -14,6 +14,7 @@ import {
 import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto.js';
 import { deviceState } from './device.js';
 import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb.js';
+import { trackDatabase, untrackDatabase } from './wipe.js';
 import type {
   ApplyResult,
   CreateStoreOptions,
@@ -42,6 +43,8 @@ interface RecordRow {
 }
 
 const PINS = 'pins';
+/** META key for the sync pull cursor (server-issued string). */
+const PULL_CURSOR = 'pullCursor';
 
 interface BudgetReport {
   overBudget: boolean;
@@ -117,6 +120,7 @@ export async function createStore(options: CreateStoreOptions): Promise<Store> {
   validateOptions(options);
   const dbName = `reika-data:${options.name}:${await sha256Hex(options.userId)}`;
   const db = await openDb(dbName, idbVersion(options.schemaVersion), options.collections);
+  trackDatabase(dbName);
   for (const c of options.collections) {
     if (!db.objectStoreNames.contains(colStore(c))) {
       db.close();
@@ -303,6 +307,21 @@ class StoreImpl implements Store {
     });
   }
 
+  async pullCursor(): Promise<string | null> {
+    const db = this.live();
+    const v = await reqP(db.transaction(META, 'readonly').objectStore(META).get(PULL_CURSOR));
+    return typeof v === 'string' ? v : null;
+  }
+
+  async setPullCursor(cursor: string | null): Promise<void> {
+    if (cursor !== null && typeof cursor !== 'string') throw new Error('cursor must be a string or null');
+    const db = this.live();
+    const tx = db.transaction(META, 'readwrite');
+    if (cursor === null) tx.objectStore(META).delete(PULL_CURSOR);
+    else tx.objectStore(META).put(cursor, PULL_CURSOR);
+    await txDone(tx);
+  }
+
   async lastSyncAt(): Promise<number | null> {
     const db = this.live();
     const v = await reqP(db.transaction(META, 'readonly').objectStore(META).get('lastSyncAt'));
@@ -335,6 +354,7 @@ class StoreImpl implements Store {
     this.closed = true;
     this.db.close();
     await deleteDb(this.dbName);
+    untrackDatabase(this.dbName);
   }
 
   async signOut(opts: { force?: boolean } = {}): Promise<SignOutResult> {
