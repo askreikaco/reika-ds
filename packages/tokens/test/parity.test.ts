@@ -45,6 +45,8 @@ describe('parity: dist equals the reika-app values in the fixture', () => {
       mint: '#00F7B8',
       dark: '#000000',
       white: '#FFFFFF',
+      'green-hover': '#163E39',
+      'green-active': '#133732',
     };
     expect(d.brand).toEqual(brand);
     const css = dist('tokens.css');

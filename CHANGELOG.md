@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (1.0.0): shell, feedback and overlays (part 1)
+## Unreleased (1.0.0)
 
 - New: `Button` (`@reika-ds/react`) and `button()` (`@reika-ds/web`) share one markup and styles (`_button.scss`; web.css mirrors them). Kinds: primary, secondary, tertiary, ghost, danger (red text), danger-ghost (red outline), danger-solid (red fill). Sizes sm 32px, md 44px, lg 48px. Options: `wide`, `iconOnly` with `count`, `icon` (trailing), `loading` (spinner, aria-busy), `brand` (signed-out pages), `idp` (48px identity-provider button with a logo slot).
 - Breaking: `@reika-ds/react` `Button` is the new implementation (it was a Carbon passthrough). Carbon `kind` values map as: `danger` is now red text, `danger-solid` is the red fill. Web: `variant: 'danger'` still works and renders danger-solid; the class `rds-btn--danger` now means red text, so use `rds-btn--danger-solid` for the fill.
@@ -11,6 +11,14 @@
 - New: `Stepper` (`@reika-ds/react`) and `stepper()` (`@reika-ds/web`): state in words (Done, Current step, Not started, Needs attention), aria-current on the current step.
 - New: `Sheet` contract (`@reika-ds/react`): `primary.onSubmit` (return false or throw to keep open; a thrown message shows in the error slot), `error` slot, `footer` slot, `halves` footer, `size="sm"`, `placement="panel"` (full screen on phone, right-side panel from 42rem), body scrolls with the footer pinned, focus returns to the opener.
 - Fix: the body of a `Sheet` now scrolls while the footer stays pinned.
+
+- New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
+- New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
+- New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.
+- New: `@reika-ds/tokens` `--rk-radius` (0), `--rk-cat-1..5` (per theme), `--rk-brand-green-hover` and `-active`.
+- Changed: `--rk-radius-pill` is 999px (was 62.5rem); tags and chips only.
+- New: `dist/tokens.literal.json`: email-safe export (`light`, `dark`, `email`; literals only, no `var()` or `color-mix`). `dist/tokens.json` keeps its resolved shape.
+- New: `dist/frappe-bridge.css`: Frappe desk variables mapped to REIKA tokens.
 
 ## 0.5.2: packaging — ESM import extensions, React 19 peer range
 
