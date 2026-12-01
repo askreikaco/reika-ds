@@ -213,7 +213,7 @@ $rk-measures: (
   display: grid;
   gap: var(--rk-sp-05);
   inline-size: 100%;
-  max-inline-size: min(100%, var(--rk-content-w));
+  max-inline-size: min(100%, var(--rk-auth-w));
   padding: var(--rk-sp-06) var(--rk-sp-05);
   background: var(--cds-layer-01);
   color: var(--cds-text-primary);

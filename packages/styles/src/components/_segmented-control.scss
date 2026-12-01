@@ -32,7 +32,7 @@
 
     &[aria-checked='true'],
     &:has(input:checked) {
-      background: var(--cds-interactive);
+      background: var(--cds-button-primary);
       color: var(--cds-text-on-color);
     }
 

@@ -17,9 +17,29 @@ describe('icons are Carbon shapes', () => {
     expect([...iconNames].sort()).toEqual(Object.keys(carbon).sort());
   });
 
-  it('the set has 40 Carbon icons (11 original + 17 added in 0.2.1 + 4 form icons + 8 shell 1.0 icons)', () => {
-    expect(Object.keys(carbon)).toHaveLength(40);
-    expect(iconNames).toHaveLength(40);
+  it('the set has 79 Carbon icons (32 before 1.0, 8 shell 1.0 icons, 39 more reika-app icons for 1.0 extras)', () => {
+    expect(Object.keys(carbon)).toHaveLength(79);
+    expect(iconNames).toHaveLength(79);
+  });
+
+  it('every reika-app icon name is present', () => {
+    const required = ['chevron-right', 'chevron-left', 'chevron-down', 'add', 'information', 'close', 'trash-can', 'launch',
+      'chart-column', 'download', 'edit', 'logout', 'checkmark', 'checkmark-filled', 'checkmark-outline', 'time', 'user',
+      'user-multiple', 'calendar', 'shopping-bag', 'renew', 'locked', 'error-filled', 'warning-filled', 'warning-alt-filled',
+      'settings', 'idea', 'document', 'map', 'plug', 'building', 'share', 'overflow-menu-vertical', 'overflow-menu-horizontal',
+      'menu', 'search', 'enterprise', 'location', 'calculator', 'star', 'notification', 'wallet', 'view', 'view-off', 'activity',
+      'bot', 'cloud', 'home', 'list', 'money', 'policy', 'chart-line-data', 'data-backup', 'password', 'rocket', 'in-progress',
+      'mobile-download', 'send', 'link', 'laptop', 'login', 'switcher', 'fingerprint-recognition', 'arrows-vertical', 'filter',
+      'email', 'flash', 'portfolio', 'upload', 'copy', 'cloud-offline', 'arrow-left'];
+    for (const name of required) expect(iconNames).toContain(name);
+  });
+
+  it('every name renders an svg with viewBox 0 0 32 32', () => {
+    for (const name of iconNames) {
+      const el = new DOMParser().parseFromString(icon(name), 'image/svg+xml').documentElement;
+      expect(el.tagName.toLowerCase(), name).toBe('svg');
+      expect(el.getAttribute('viewBox'), name).toBe('0 0 32 32');
+    }
   });
 
   for (const name of Object.keys(carbon)) {

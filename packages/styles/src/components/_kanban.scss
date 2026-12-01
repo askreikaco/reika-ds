@@ -1,0 +1,137 @@
+// Kanban: columns side by side. On a phone they scroll sideways with snap; each card has a Move to menu.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-kanban {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: sp.$spacing-04;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  padding-block-end: sp.$spacing-02;
+
+  &__col {
+    display: flex;
+    flex: 0 0 min(85%, 20rem);
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    min-inline-size: 0;
+    padding: sp.$spacing-03;
+    background: var(--cds-layer-01);
+    scroll-snap-align: start;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+
+    &--over {
+      outline-color: var(--cds-border-interactive);
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp.$spacing-02;
+    min-block-size: 44px;
+  }
+
+  &__title {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--cds-text-primary);
+    overflow-wrap: anywhere;
+    @include type.type-style('heading-compact-01');
+  }
+
+  &__count {
+    flex-shrink: 0;
+    padding-inline: sp.$spacing-02;
+    background: var(--cds-layer-accent-01);
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
+  }
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    padding: sp.$spacing-03;
+    color: var(--cds-text-secondary);
+    @include type.type-style('body-compact-01');
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+    padding: sp.$spacing-03;
+    background: var(--cds-layer-02);
+    border-block-start: 1px solid var(--cds-border-subtle-01);
+    overflow-wrap: anywhere;
+
+    &[draggable='true'] {
+      cursor: grab;
+    }
+  }
+
+  &__card-title {
+    display: block;
+    color: var(--cds-text-primary);
+    @include type.type-style('body-compact-01');
+  }
+
+  &__card-meta {
+    display: block;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__move {
+    position: relative;
+  }
+
+  &__move-btn,
+  &__move-item {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: sp.$spacing-03;
+    border: 0;
+    background: transparent;
+    color: var(--cds-link-primary);
+    text-align: start;
+    cursor: pointer;
+    @include type.type-style('label-01');
+  }
+
+  &__move-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--cds-layer-01);
+    box-shadow: var(--rk-shadow-pop);
+  }
+
+  &__move-item {
+    color: var(--cds-text-primary);
+    &:hover { background: var(--cds-layer-hover-01); }
+  }
+
+  &__move-btn:focus-visible,
+  &__move-item:focus-visible {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+}

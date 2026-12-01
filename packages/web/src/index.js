@@ -85,3 +85,4 @@ export {
   resetFormIds,
 } from './forms.js';
 export { enhanceForms } from './forms-controller.js';
+export { pictogram, kanban, ratingBars, scoreBadge, ratingInput, redactedText, thumbGrid } from './extras.js';

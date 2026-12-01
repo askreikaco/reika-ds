@@ -841,6 +841,7 @@ export function skipLink(o = {}) {
 /**
  * @param {{ brand?: any, barEnd?: any, body?: any, footer?: any, skipLabel?: string, mainId?: string }} o
  *   brand: the wordmark (e.g. raw('<img ...>') with reika-logo-dark.png on the dark bar). body: usually authCard().
+ *   Primary actions inside it use the brand modifier: button(label, { brand: true }) (rds-btn--brand).
  */
 export function publicFrame(o = {}) {
   const id = o.mainId || 'main';

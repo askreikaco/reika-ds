@@ -100,7 +100,7 @@ export function renderShell2Demo() {
       cell('signed-out page (frame sits in this box)', `<div class="s2-demo__frame">${publicFrame({
         skipLabel: 'Example skip to content',
         brand: raw('<img src="brand/reika-logo-dark.png" alt="REIKA" class="rds-logo">'),
-        body: raw(authCard({ logo: raw('<img src="brand/reika-logo-dark.png" alt="" class="rds-logo">'), title: 'Example sign in', body: raw('<p class="s2-demo__note">Example form fields go here.</p>' + button('Example continue')) })),
+        body: raw(authCard({ logo: raw('<img src="brand/reika-logo-dark.png" alt="" class="rds-logo">'), title: 'Example sign in', body: raw('<p class="s2-demo__note">Example form fields go here.</p>' + button('Example continue', { brand: true })) })),
         footer: 'Example footer: help and terms',
       })}</div>`),
     ].join('')),

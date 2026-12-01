@@ -136,9 +136,56 @@ card). Options: `date`, `sub`, `title`, `kind`, `body`, `tag`, `href`, `external
 ### emptyState
 `emptyState({ title, text, action, variant: 'block' | 'inline' })`, `role="status"`.
 
+### pictogram(name, { label })
+`'passkey' | 'authenticator' | 'email-code'`: 64px simple SVG (no Carbon pictogram exists). Colours come from `--cds-*` classes.
+Decorative unless `label` is set.
+
+### kanban({ label, columns, moveHref, labels })
+Columns (`{ id, title, cards: [{ id, title, meta }] }`) with header and count. On a phone the columns scroll sideways with
+snap. Each card has a `Move to…` `<details>` menu of links; `moveHref(card, fromId, toId)` builds each link (default `#`).
+No JS needed.
+
+### ratingBars, scoreBadge, ratingInput
+`ratingBars({ criteria: [{ id, label, value }], max, label })`: one 1-5 bar per criterion with its value.
+`scoreBadge({ score, max, label })`: overall score, one decimal. `ratingInput({ name, label, criteria, value })`: a
+radiogroup per criterion with five 44px native radios; the form submits `name-criterionId`.
+
+### redactedText({ label, block })
+`Hidden for privacy` placeholder (accessible name = `label`). `block: true` fills the line. Pass a translated label.
+
+### thumbGrid({ images: [{ src, alt }], label })
+Square thumbnails in a grid; each links to the full image (opens without JS). The React `ImageViewer` (dialog gallery)
+needs JS and is React only for now.
+
+### Shell part 2 helpers
+One line each; all return markup (use `raw()` to pass markup into another helper). Controllers are JS; the markup works without them where noted.
+- `menuController(document, { onSelect })`: menus, Home and End, Tab closes. `tooltipController(document)`: hover and focus tooltips, Escape hides.
+- `popover({ id, label, body })`: a text button that opens a panel (e.g. filters or a summary); second tap, Escape or outside tap closes it.
+- `sheet({ id, title, body, placement: 'panel', size: 'sm', halves: true, submit: true })`: `placement: 'panel'` is a right panel from md and full screen on phone; `submit` adds an error slot; `sheetController(document, { onSubmit })` keeps the sheet open when the handler returns false or throws (the message shows in the slot).
+- `pageHeader({ title, back: { label, href }, subtitle, meta, actions, level })`: title block with back link and actions (wraps on phone).
+- `recordHeader({ title, back, tags, external: { label, href }, actions })`: record page header; the external link opens in a new tab.
+- `toolbar({ id, filters, filterCount, chips: [{ label, href }], clear: { href } })`: filters inline from md; below 42rem they move behind a Filter button with a count (`toolbarController`).
+- `publicFrame({ brand, barEnd, body, footer })`: signed-out page on the g100 top bar; primary actions inside use `button(label, { brand: true })`.
+- `authCard({ logo, title, body, footer })`: the sign-in card, at most `--rk-auth-w` (27.5rem), 16px gutters on phone.
+- `themeChoice({ name, value })`: light, system or dark as three 44px segments; `themeController(document)` applies it.
+- `languageSelect({ id, name, value })`: select for vi, en, 简体中文, 日本語, 한국어 (each option carries its `lang`).
+- `stateBlock({ kind, title, message, action })`: kinds `success`, `error`, `expired`, `redirecting`, `empty`.
+- `syncIndicator({ status, lastSyncAt, queued, error })`: live status line (`role="status"`); `syncText()` gives the text alone.
+- `outboxBanner({ count, action })`: "N changes waiting to send" with a retry slot; renders nothing at 0.
+- `maskedValue(value, { keep, canReveal })`: "•••• 123"; the full value is written into the markup only when `canReveal` is true.
+- `lockedState({ title, role, message, action })`: a locked or no-access note with the lock icon.
+
 ### Icons and tokens
 Icons are Carbon shapes: `ICONS` in `src/html.js` holds the 32px paths copied from `@carbon/icons-react` 11.92.0
-(Apache-2.0). No custom icon files and no hand-drawn icons: a new icon is a new `ICONS` entry copied from Carbon, and
+(Apache-2.0), and the 1.0 additions from `@carbon/icons` 11.89 `svg/32`. Every name renders an `<svg>` with `viewBox="0 0 32 32"` (tested).
+
+Full list (77): chevron-left, chevron-right, chevron-down, add, information, close, trash-can, launch, chart-column, download, edit,
+logout, checkmark, checkmark-filled, checkmark-outline, time, user, user-multiple, calendar, shopping-bag, renew, locked, error-filled,
+warning-filled, warning-alt-filled, settings, idea, document, map, plug, building, share, overflow-menu-vertical,
+overflow-menu-horizontal, menu, search, enterprise, location, calculator, star, notification, wallet, view, view-off, activity, bot,
+cloud, home, list, money, policy, chart-line-data, data-backup, password, rocket, in-progress, mobile-download, send, link, laptop,
+login, switcher, fingerprint-recognition, arrows-vertical, filter, email, flash, portfolio, upload, copy; plus star-filled, sun, moon,
+tree-view-alt, book, flag, chart-bar, checkmark (earlier set: see `iconNames`). No custom icon files and no hand-drawn icons: a new icon is a new `ICONS` entry copied from Carbon, and
 `test/fixtures/carbon-icons-32.json` must list it. Colours, sizes and motion come only from `--rk-*` / `--cds-*` (`@reika-ds/tokens`);
 the modal scrim is `--rk-scrim` (Carbon overlay in both themes).
 

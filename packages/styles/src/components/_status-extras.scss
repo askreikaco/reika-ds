@@ -62,7 +62,7 @@
 }
 
 .rds-theme-choice__input:checked + .rds-theme-choice__label {
-  background: var(--cds-interactive);
+  background: var(--cds-button-primary);
   color: var(--cds-text-on-color);
 }
 
@@ -77,7 +77,7 @@
   }
 
   .rds-theme-choice__input:checked + .rds-theme-choice__label:hover {
-    background: var(--cds-interactive);
+    background: var(--cds-button-primary);
   }
 }
 

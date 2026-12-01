@@ -11,6 +11,7 @@ import { renderShellCatalog } from './shell-catalog.mjs';
 import { renderDisplayDemo } from './display-demo.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
 import { renderShell2Demo, renderShell2NoJs } from './shell2-demo.mjs';
+import { renderExtrasDemo } from './extras-demo.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +47,7 @@ export async function build(out = join(root, 'dist')) {
   await mkdir(join(out, 'brand'), { recursive: true });
   const brandDir = join(root, '..', 'assets', 'brand');
   for (const f of ['reika-logo-light.png', 'reika-logo-dark.png']) await copyFile(join(brandDir, f), join(out, 'brand', f));
+  await writeFile(join(out, 'web-extras.html'), renderExtrasDemo());
   return out;
 }
 

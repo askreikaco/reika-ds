@@ -173,7 +173,7 @@ export function PublicFramePage() {
                 title="Example sign in"
               >
                 <p className="catalog__note">Example form fields go here.</p>
-                <Button kind="primary" onClick={noop}>Example continue</Button>
+                <Button kind="primary" brand onClick={noop}>Example continue</Button>
               </AuthCard>
             </PublicFrame>
           </div>

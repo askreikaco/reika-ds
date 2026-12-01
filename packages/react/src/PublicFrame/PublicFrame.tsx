@@ -7,7 +7,7 @@ export interface PublicFrameProps {
   brand?: ReactNode;
   /** Right side of the top bar (language select, help link). */
   barEnd?: ReactNode;
-  /** The page body: usually an AuthCard. */
+  /** The page body: usually an AuthCard. Primary actions inside it use the brand modifier (Button brand). */
   children?: ReactNode;
   /** Footer line under the card. */
   footer?: ReactNode;
@@ -18,6 +18,7 @@ export interface PublicFrameProps {
 }
 
 // Signed-out page: skip link, g100 top bar with the wordmark, the content centred at the content width, and a footer.
+// Brand green is for signed-out pages only: primary actions inside this frame use brand (Button brand / rds-btn--brand).
 export function PublicFrame({ brand, barEnd, children, footer, skipLabel, mainId = 'main' }: PublicFrameProps) {
   return (
     <div className="rk-public">
