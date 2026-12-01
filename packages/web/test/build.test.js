@@ -13,6 +13,7 @@ describe('build', () => {
       'catalog.html',
       'components.js',
       'confirm.js',
+      'extras.js',
       'fonts',
       'forms-controller.js',
       'forms.js',
@@ -23,6 +24,7 @@ describe('build', () => {
       'reika-ds.min.css',
       'tokens.css',
       'web-components.html',
+      'web-extras.html',
       'web-forms.html',
       'web.css',
     ]);

@@ -1,0 +1,116 @@
+// ImageViewer: full-screen gallery dialog (opaque background so both themes read) and a thumbnail grid.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rk-z-pop);
+  display: flex;
+  flex-direction: column;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp.$spacing-03;
+    min-block-size: 44px;
+    padding-inline: sp.$spacing-03;
+  }
+
+  &__counter {
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
+  }
+
+  &__stage {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: sp.$spacing-02;
+    min-block-size: 0;
+    padding: sp.$spacing-03;
+  }
+
+  &__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp.$spacing-03;
+    margin: 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  &__img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 70vh;
+    object-fit: contain;
+  }
+
+  &__caption {
+    max-inline-size: 100%;
+    color: var(--cds-text-secondary);
+    overflow-wrap: anywhere;
+    text-align: center;
+    @include type.type-style('body-compact-01');
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--cds-icon-primary);
+    cursor: pointer;
+    font-size: 1.5rem;
+
+    &:disabled {
+      color: var(--cds-icon-disabled);
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.rds-thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--rk-w-xs)), 1fr));
+  gap: sp.$spacing-02;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__btn {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--cds-layer-accent-01);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+}

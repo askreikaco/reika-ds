@@ -1,0 +1,28 @@
+// Pictogram: a 64px square illustration. Colours come from --cds-* tokens through classes (no SVG attributes).
+@use '@carbon/styles/scss/spacing' as sp;
+
+.rds-pictogram {
+  display: block;
+  flex-shrink: 0;
+  inline-size: sp.$spacing-10;
+  block-size: sp.$spacing-10;
+  max-inline-size: 100%;
+
+  &__bg {
+    fill: var(--cds-layer-accent-01);
+  }
+
+  &__fg {
+    fill: var(--cds-icon-primary);
+  }
+
+  &__hole {
+    fill: var(--cds-layer-accent-01);
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--cds-layer-accent-01);
+    stroke-width: 2;
+  }
+}

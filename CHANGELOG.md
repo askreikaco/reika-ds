@@ -2,6 +2,11 @@
 
 ## Unreleased (1.0.0)
 
+- New: extras in `@reika-ds/react`: `Kanban` (columns with count, phone snap scroll, per-card Move to menu, optional native drag and drop), `RatingBars`, `ScoreBadge`, `RatingInput` (segmented 1-5 radiogroup, 44px), `ImageViewer` (dialog gallery: prev/next, ←/→, counter, caption, Esc, focus trap) and `ImageThumbGrid`, `RedactedText` (block variant), `PasskeyPictogram`, `AuthenticatorPictogram`, `EmailCodePictogram` (64px, token colours).
+- New: extras in `@reika-ds/web`: `kanban`, `ratingBars`, `scoreBadge`, `ratingInput`, `redactedText`, `thumbGrid`, `pictogram(name)`; the move menu is a `<details>` (no JS). `web-extras.html` demo.
+- New: 45 Carbon icons in `@reika-ds/web` `icon()` (Carbon 32px paths from `@carbon/icons`; the set is now 77). Full list in `packages/web/README.md`.
+- Styles: `_kanban`, `_rating`, `_image-viewer`, `_redacted-text`, `_pictogram`, `_visually-hidden` partials; bundle size guard re-baselined (about 11.8 KB).
+- Not in this release: QR code (`QRBlock`). No verified encoder yet; it is skipped rather than shipped unverified.
 - New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
 - New: `Field` `layout="inline"` and a required mark; error text has an icon.
 - Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).
