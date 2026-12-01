@@ -90,13 +90,19 @@ function iconWrap(item, size, L) {
   return `<span class="rds-app-shell__icon-wrap">${iconOf(item.icon, size)}${b ? `<span class="rds-app-shell__icon-badge">${b}</span>` : ''}${dotOf(item, L)}</span>`;
 }
 
+// Same markup as the React SideNavLink: li.cds--side-nav__item > a.cds--side-nav__link > [icon] + span.cds--side-nav__link-text.
 function sideItem(item, current, L) {
   const svg = iconOf(item.icon, 16);
-  const icon = svg ? `<span class="cds--side-nav__icon"><span class="rds-app-shell__icon-wrap">${svg}${dotOf(item, L)}</span></span>` : '';
+  const icon = svg
+    ? `<div class="cds--side-nav__icon cds--side-nav__icon--small"><span class="rds-app-shell__icon-wrap">${svg}${dotOf(item, L)}</span></div>`
+    : '';
   const b = badgeOf(item);
-  const label = `${esc(item.label)}${b ? `<span class="rds-app-shell__side-badge">${b}</span>` : ''}${svg ? '' : dotOf(item, L)}`;
-  const cls = `cds--side-nav__link${current ? ' cds--side-nav__link--current' : ''}`;
-  return `<li><a class="${cls}" href="${href(item.href)}"${current ? ' aria-current="page"' : ''}>${icon}${label}</a></li>`;
+  const text = `${esc(item.label)}${b ? `<span class="rds-app-shell__side-badge">${b}</span>` : ''}${svg ? '' : dotOf(item, L)}`;
+  const cls = `cds--side-nav__link rds-app-shell__side-link${current ? ' cds--side-nav__link--current' : ''}`;
+  return (
+    `<li class="cds--side-nav__item"><a class="${cls}" href="${href(item.href)}" title="${esc(item.label)}"${current ? ' aria-current="page"' : ''}>` +
+    `${icon}<span class="cds--side-nav__link-text">${text}</span></a></li>`
+  );
 }
 
 // Side nav inner markup: groups (labelled heading or divider), then the pinned collapse row.
@@ -417,13 +423,16 @@ export class RdsAppFrame extends RdsBase {
   }
 
   // Children with slot="header-end" move to the header's right side; every other child is the page content.
+  // Header inside a g100 theme scope (React: <Theme theme="g100"><Header/></Theme>); side nav, tabs and content follow it.
   _build() {
+    const themeScope = document.createElement('div');
+    themeScope.className = 'cds--g100 cds--layer-one';
     const header = document.createElement('header');
     header.className = 'cds--header rds-app-shell__header';
     const headerEnd = document.createElement('div');
     headerEnd.className = 'cds--header__global rds-app-shell__header-end';
     const side = document.createElement('nav');
-    side.className = 'cds--side-nav rds-app-shell__sidenav';
+    side.className = 'cds--side-nav__navigation rds-app-shell__sidenav';
     const bar = document.createElement('nav');
     bar.className = 'rds-app-shell__tabbar';
     const main = document.createElement('main');
@@ -432,7 +441,8 @@ export class RdsAppFrame extends RdsBase {
       if (node.nodeType === 1 && node.getAttribute('slot') === 'header-end') headerEnd.append(node);
       else main.append(node);
     }
-    this.replaceChildren(header, side, bar, main);
+    themeScope.append(header);
+    this.replaceChildren(themeScope, side, bar, main);
     this._els = { header, headerEnd, side, bar, main };
     this._built = true;
   }
@@ -457,6 +467,7 @@ export class RdsAppFrame extends RdsBase {
 
     this.classList.add('rds-app-shell');
     this._applyTheme('white');
+    this.classList.add('cds--layer-one');
     this.classList.toggle('rds-app-shell--tabs', phone && barVisible);
 
     const pageTitle = this.getAttribute('page-title');
@@ -469,12 +480,13 @@ export class RdsAppFrame extends RdsBase {
     if (showBack) headHtml += backControl(back, L);
     if (this._appIcon) headHtml += iconOf(this._appIcon, 20, 'rds-app-shell__app-icon');
     headHtml += `<span class="rds-app-shell__name">${esc(this.getAttribute('app-name') || '')}</span>`;
-    if (pageTitle) headHtml += `<span class="rds-app-shell__title">${esc(pageTitle)}</span>`;
+    // Title in the bar on phone only: tablet and desktop show the page's own heading (React AppShell).
+    if (pageTitle && phone) headHtml += `<span class="rds-app-shell__title">${esc(pageTitle)}</span>`;
     header.setAttribute('aria-label', this.getAttribute('app-name') || '');
     header.innerHTML = headHtml;
     header.append(headerEnd);
 
-    side.className = `cds--side-nav rds-app-shell__sidenav${expanded ? ' cds--side-nav--expanded' : ' rds-app-shell__sidenav--rail'}`;
+    side.className = `cds--side-nav cds--side-nav__navigation rds-app-shell__sidenav${expanded ? ' cds--side-nav--expanded' : ' rds-app-shell__sidenav--rail'}`;
     side.setAttribute('aria-label', L.mainNav);
     side.innerHTML = sideInner(normalizeGroups(nav.groups), current, expanded, !this.hasAttribute('no-collapse'), L);
 

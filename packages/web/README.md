@@ -174,7 +174,8 @@ same DOM and classes as the React `AppShell` (README "Plain HTML" in the repo ro
 - `intercept-links`: a same-origin click on a nav link, tab, back link or switcher row is cancelled and fires `rds-navigate` (bubbles) with `detail.href`. Without it the links behave as normal anchors.
 - The side nav and the bottom tabs switch in CSS only. JS reads the width for the header (switch or back), the tab bar state and the default rail (expanded from 66rem).
 - Aliases `<rk-app-frame>`, `<rk-side-nav>`, `<rk-bottom-nav>` are the same elements.
-- Offline: `rds-shell.js`, `reika-ds.min.css` and `fonts/` (copied from `@reika-ds/styles`) are everything a page needs. The catalogue page `web-components.html` is the demo.
+- Offline: `rds-shell.js`, `reika-ds.min.css` and `fonts/` are everything a page needs. The catalogue page `web-components.html` is the demo.
+- `reika-ds.min.css` in this package is Carbon's full CSS (base reset, body font, component rules) followed by the reika-ds styles, for plain-HTML pages only. React apps must NOT load it: they already load Carbon through `@carbon/styles` and `@reika-ds/styles`, and a second copy duplicates the Carbon rules. Its `@font-face` rules are removed; `fonts/fonts.css` provides the fonts.
 
 ## Tests
 `npm test -w packages/web`: escaping and unsafe links, structure and a11y attributes per component and variant, the

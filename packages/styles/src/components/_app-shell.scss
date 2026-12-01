@@ -11,6 +11,9 @@ $_touch: tk.$touch-target;
 
 .rds-app-shell {
   min-inline-size: 0;
+  // The shell fills the viewport: the content background runs to the bottom edge, not just the content height.
+  min-block-size: 100vh;
+  background-color: var(--cds-background);
 
   &__header {
     // The header is a Carbon Header (fixed, topbar-h tall): its name, switch and back sit in one row.
@@ -50,8 +53,16 @@ $_touch: tk.$touch-target;
     }
   }
 
+  // Header actions: centred in the bar (Carbon's global bar stretches its children to the top otherwise),
+  // inset from the right edge by the spacing scale.
   &__header-end {
     margin-inline-start: auto;
+    align-items: center;
+    padding-inline-end: sp.$spacing-05;
+
+    > * {
+      align-self: center;
+    }
   }
 
   // Header buttons: switch and back are the same size and colour (light text on the g100 header).
@@ -147,6 +158,49 @@ $_touch: tk.$touch-target;
   &__sidenav {
     inset-block-start: tk.$topbar-h;
     z-index: map.get(tk.$z-layers, 'shell');
+  }
+
+  // Rail (3rem): icons only. Labels, badges and group headings leave the layout; the label stays for
+  // screen readers (and as the title) through the same visually hidden pattern as the dot.
+  &__sidenav--rail {
+    .rds-app-shell__group-title {
+      display: none;
+    }
+
+    // The link's last child is its label span (Carbon's link-text in React, the same span in the web shell).
+    .rds-app-shell__side-link {
+      justify-content: center;
+      padding-inline: 0;
+
+      svg {
+        fill: var(--cds-icon-secondary);
+      }
+    }
+
+    // Carbon's icon wrapper carries an end margin for the label; the rail has no label, so the icon centres.
+    .rds-app-shell__side-link > :first-child {
+      margin: 0;
+    }
+
+    .rds-app-shell__side-link[aria-current='page'] svg {
+      fill: var(--cds-icon-primary);
+    }
+
+    .rds-app-shell__side-link > :last-child {
+      position: absolute;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  // React marks a rail with Carbon's collapsed class too, which Carbon sizes to 16rem and moves off-screen.
+  // The rail is always the visible sidenav-rail wide strip, so the override keeps it on screen.
+  &__sidenav--rail.cds--side-nav--collapsed {
+    inline-size: tk.$sidenav-rail;
+    transform: none;
   }
 
   &__sidenav-footer {

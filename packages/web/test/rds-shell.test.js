@@ -73,10 +73,11 @@ describe('rds-app-frame markup', () => {
     const el = mountFrame({ pageTitle: 'Tasks' });
     expect(el.classList.contains('rds-app-shell')).toBe(true);
     expect(el.classList.contains('cds--white')).toBe(true);
-    const header = q(el, ':scope > header.cds--header.rds-app-shell__header');
+    // Header sits in a g100 theme scope, as in the React AppShell; the page title shows in the bar on phone only.
+    const header = q(el, ':scope > div.cds--g100 > header.cds--header.rds-app-shell__header');
     expect(header.getAttribute('aria-label')).toBe('Example app');
     expect(q(header, '.rds-app-shell__name').textContent).toBe('Example app');
-    expect(q(header, '.rds-app-shell__title').textContent).toBe('Tasks');
+    expect(header.querySelector('.rds-app-shell__title')).toBeNull();
     expect(q(header, '.rds-app-shell__header-end .header-action')).not.toBeNull();
     const side = q(el, ':scope > nav.cds--side-nav.rds-app-shell__sidenav');
     expect(side.getAttribute('aria-label')).toBe('Main navigation');
