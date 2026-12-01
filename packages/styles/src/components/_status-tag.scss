@@ -2,6 +2,9 @@
 @use '@carbon/styles/scss/spacing' as sp;
 
 .rds-status-tag {
+  display: inline-flex;
+  inline-size: auto;
+  align-self: flex-start;
   max-inline-size: 100%;
 
   &__icon {

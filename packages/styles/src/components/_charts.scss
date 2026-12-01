@@ -4,7 +4,7 @@
 @use '@carbon/styles/scss/type' as type;
 @use '../tokens' as *;
 
-$chart-fallback: interactive, support-info, support-warning, support-error, support-success;
+$chart-fallback: interactive, support-success, support-warning, support-error, icon-secondary;
 
 .rds-chart {
   display: grid;

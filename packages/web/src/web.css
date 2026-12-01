@@ -73,6 +73,9 @@
 .rds-tag {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
+  justify-self: start;
+  inline-size: auto;
   gap: var(--rk-sp-02);
   max-inline-size: 100%;
   padding-inline: var(--rk-sp-03);
@@ -664,23 +667,23 @@ a.rds-tl__box:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cd
 .rds-chart__line { fill: none; stroke-width: 2; }
 .rds-chart__slice { fill: none; stroke-width: 6; }
 .rds-chart__fill1 { fill: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive))); }
-.rds-chart__fill2 { fill: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-info))); }
+.rds-chart__fill2 { fill: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-success))); }
 .rds-chart__fill3 { fill: var(--rk-cat-3, var(--rk-chart-3, var(--cds-support-warning))); }
 .rds-chart__fill4 { fill: var(--rk-cat-4, var(--rk-chart-4, var(--cds-support-error))); }
-.rds-chart__fill5 { fill: var(--rk-cat-5, var(--rk-chart-5, var(--cds-support-success))); }
+.rds-chart__fill5 { fill: var(--rk-cat-5, var(--rk-chart-5, var(--cds-icon-secondary))); }
 .rds-chart__stroke1 { stroke: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive))); }
-.rds-chart__stroke2 { stroke: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-info))); }
+.rds-chart__stroke2 { stroke: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-success))); }
 .rds-chart__stroke3 { stroke: var(--rk-cat-3, var(--rk-chart-3, var(--cds-support-warning))); }
 .rds-chart__stroke4 { stroke: var(--rk-cat-4, var(--rk-chart-4, var(--cds-support-error))); }
-.rds-chart__stroke5 { stroke: var(--rk-cat-5, var(--rk-chart-5, var(--cds-support-success))); }
+.rds-chart__stroke5 { stroke: var(--rk-cat-5, var(--rk-chart-5, var(--cds-icon-secondary))); }
 .rds-chart__legend { display: flex; flex-wrap: wrap; gap: var(--rk-sp-02) var(--rk-sp-05); margin: 0; padding: 0; list-style: none; color: var(--cds-text-secondary); font-size: var(--rk-fs-1); }
 .rds-chart__legend-item { display: inline-flex; align-items: center; gap: var(--rk-sp-02); }
 .rds-chart__swatch { display: inline-block; flex-shrink: 0; inline-size: var(--rk-sp-03); block-size: var(--rk-sp-03); }
 .rds-chart__swatch.rds-chart__fill1 { background-color: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive))); }
-.rds-chart__swatch.rds-chart__fill2 { background-color: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-info))); }
+.rds-chart__swatch.rds-chart__fill2 { background-color: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-success))); }
 .rds-chart__swatch.rds-chart__fill3 { background-color: var(--rk-cat-3, var(--rk-chart-3, var(--cds-support-warning))); }
 .rds-chart__swatch.rds-chart__fill4 { background-color: var(--rk-cat-4, var(--rk-chart-4, var(--cds-support-error))); }
-.rds-chart__swatch.rds-chart__fill5 { background-color: var(--rk-cat-5, var(--rk-chart-5, var(--cds-support-success))); }
+.rds-chart__swatch.rds-chart__fill5 { background-color: var(--rk-cat-5, var(--rk-chart-5, var(--cds-icon-secondary))); }
 .rds-chart__table { color: var(--cds-text-secondary); font-size: var(--rk-fs-1); }
 .rds-chart__table summary { display: flex; align-items: center; min-block-size: var(--rk-touch-min); cursor: pointer; }
 .rds-chart__table table { inline-size: 100%; border-collapse: collapse; }

@@ -43,9 +43,9 @@ function body() {
     W.dataTable({ id: 'demo-l', label: 'Đang tải', columns: cols, rows: [], loading: 'Đang tải danh sách' }) +
     W.dataTable({ id: 'demo-x', label: 'Lỗi', columns: cols, rows: [], error: 'Không tải được danh sách hồ sơ' })));
   parts.push(section('Tags, badges, avatars',
-    [W.tag('Đã duyệt', { tone: 'ok' }), W.tag('Chờ xử lý', { tone: 'warn' }), W.tag('Từ chối', { tone: 'err' }), W.tag('Thông tin', { tone: 'info' }),
+    '<div class="demo-row">' + [W.tag('Đã duyệt', { tone: 'ok' }), W.tag('Chờ xử lý', { tone: 'warn' }), W.tag('Từ chối', { tone: 'err' }), W.tag('Thông tin', { tone: 'info' }),
       W.tag('Nháp', { tone: 'grey' }), W.tag('Cần xem lại trước hạn nộp', { tone: 'caution' }), W.tag('Có thể gỡ', { tone: 'ok', remove: { label: 'Gỡ Có thể gỡ' } }),
-      W.tag('Nguyễn Hương Giang', { person: { name: 'Nguyễn Hương Giang' }, tone: 'info' })].join(' ') +
+      W.tag('Nguyễn Hương Giang', { person: { name: 'Nguyễn Hương Giang' }, tone: 'info' })].join(' ') + '</div>' +
     '<div class="demo-row">' +
       W.badge(3, { label: '3 thông báo mới', children: raw( W.iconButton({ label: 'Thông báo', icon: 'flag' })) }) +
       W.badge(120, { max: 99 }) + W.avatar('Văn An Nguyễn', { size: 'lg' }) + W.avatar('Lê Cúc', { shape: 'crest' }) +
@@ -122,8 +122,8 @@ body { margin: 0; background: var(--cds-background); color: var(--cds-text-prima
 .demo-theme { min-block-size: var(--rk-touch-min); padding-inline: var(--rk-sp-05); border: 1px solid var(--cds-border-strong-01); background: var(--cds-layer-01); color: var(--cds-text-primary); cursor: pointer; }
 .demo-block { display: grid; gap: var(--rk-sp-04); min-inline-size: 0; }
 .demo-h { margin: 0; color: var(--cds-text-secondary); font-size: var(--rk-fs-1); line-height: var(--rk-lh-1); font-weight: 400; }
-.demo-body { display: grid; gap: var(--rk-sp-04); min-inline-size: 0; align-items: start; }
-.demo-body > * { min-inline-size: 0; }
+.demo-body { display: grid; gap: var(--rk-sp-04); min-inline-size: 0; align-items: start; justify-items: start; }
+.demo-body > * { min-inline-size: 0; justify-self: stretch; }
 .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rk-sp-03); }
 .demo-body .rds-list, .demo-body .rds-dt, .demo-body .rds-item-group { inline-size: 100%; }
 </style>
