@@ -22,4 +22,13 @@ describe('app shell 0.5.1 rules', () => {
     expect(appShell).toMatch(/&__icon-wrap \{[^}]*color: var\(--cds-icon-secondary\)/s);
     expect(appShell).toMatch(/\.rds-app-shell__tab--current \.rds-app-shell__icon-wrap,\s*\.rds-app-shell__side-link\[aria-current='page'\] \.rds-app-shell__icon-wrap/);
   });
+
+  it('the phone title is centred on the bar (inset 25% each side), not by its slots', () => {
+    expect(appShell).toMatch(/&__title \{[\s\S]*?position: absolute;\s*inset-inline: 25%;\s*text-align: center;/);
+  });
+
+  it('expanded side-nav icons take the icon tokens, primary when current', () => {
+    expect(appShell).toMatch(/\.rds-app-shell__sidenav \.rds-app-shell__icon-wrap \{\s*color: var\(--cds-icon-secondary\);/);
+    expect(appShell).toMatch(/\.rds-app-shell__sidenav \.rds-app-shell__side-link\[aria-current='page'\] \.rds-app-shell__icon-wrap \{\s*color: var\(--cds-icon-primary\);/);
+  });
 });

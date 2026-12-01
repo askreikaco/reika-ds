@@ -147,13 +147,14 @@ describe('rail persistence', () => {
 });
 
 describe('phone and desktop', () => {
-  it('shows the bottom tabs on phone only, and the header switch or back by width', () => {
+  it('shows the bottom tabs on phone only, and the header switch and back by width', () => {
     setViewport(400);
     const phone = mountFrame({ pageTitle: 'Tasks' }, { switcher: SWITCHER, back: { href: '#/home', phoneOnly: true } });
     expect(phone.classList.contains('rds-app-shell--tabs')).toBe(true);
     expect(q(phone, ':scope > nav.rds-app-shell__tabbar').hidden).toBe(false);
     expect(q(phone, '.rds-app-shell__back')).not.toBeNull();
-    expect(q(phone, '.rds-app-shell__switch')).toBeNull();
+    // Phone keeps the switcher with back (owner rule): switch first, then back.
+    expect(q(phone, '.rds-app-shell__switch')).not.toBeNull();
     phone.remove();
 
     setViewport(1200);

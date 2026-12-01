@@ -595,7 +595,8 @@ export class RdsAppFrame extends RdsBase {
     const barVisible = !taskMode && tabCount >= 2;
     const phone = this._phone;
     const back = this._back;
-    const showSwitch = Boolean(this._switcher) && !(phone && back);
+    // Phone with a back control: the switcher stays first, then back (phone-switcher-with-back="off" hides it).
+    const showSwitch = Boolean(this._switcher) && (!(phone && back) || this.getAttribute('phone-switcher-with-back') !== 'off');
     const showBack = Boolean(back) && (phone || !back.phoneOnly);
     const expanded = this._isExpanded();
     const current = this.getAttribute('current') || '';

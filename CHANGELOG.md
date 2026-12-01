@@ -17,6 +17,7 @@
 - New: `listItem({ as: 'button' })` for action rows (Sign out), a real button with the row visuals.
 - Fix: side-nav links at least 48px tall; bottom-nav count badge sits outside the icon glyph.
 - Data: `@reika-ds/data` storage budgets, LRU eviction, pin, usage, running totals (#49).
+- Phone header: switcher stays with Back (`phoneSwitcherWithBack`, `phone-switcher-with-back`); title centred on the bar; expanded side-nav icons use the icon tokens.
 - All packages move to 0.5.1 together (release tarballs are built as one version set).
 
 ## 0.5.0

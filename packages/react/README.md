@@ -14,6 +14,12 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `StateBlock`, `Card`, `Stat`, `ListRow`, `PageHeader`, `AppShell`, `DataTable`, `Sheet`, and the others listed in the
   catalog (`apps/catalog`).
 
+## AppShell (phone header)
+
+- `phoneSwitcherWithBack` (default `true`): on phone the switcher stays visible when a Back control is shown, switcher first, then back. `false` hides the switcher.
+- The phone `title` is centred on the bar itself (inset 25% each side), so the slots on either side never push it off centre.
+- `sideNavFooter`: content above the side nav collapse row (account, sign-out rows).
+
 ## Silent updates: `useSilentUpdate`
 
 ```tsx
