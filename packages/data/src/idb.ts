@@ -23,7 +23,11 @@ export function openDb(name: string, version: number, collections: string[]): Pr
     req.onupgradeneeded = () => {
       const db = req.result;
       for (const c of collections) {
-        if (!db.objectStoreNames.contains(colStore(c))) db.createObjectStore(colStore(c));
+        const os = db.objectStoreNames.contains(colStore(c))
+          ? req.transaction!.objectStore(colStore(c))
+          : db.createObjectStore(colStore(c));
+        // lastAccess index for LRU eviction; added by migration to existing stores.
+        if (!os.indexNames.contains('la')) os.createIndex('la', 'la');
       }
       if (!db.objectStoreNames.contains(OUTBOX)) {
         const outbox = db.createObjectStore(OUTBOX, { autoIncrement: true });

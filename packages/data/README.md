@@ -67,7 +67,8 @@ Local data is a cache with a size budget, sized for small or old phones.
 
 - `createStore({ ..., budget: { accountMB, moduleMB, module, onOverBudget } })`. All fields optional.
 - `getDeviceLimitMB()` / `setDeviceLimitMB(mb)`: async; `setDeviceLimitMB` rejects values outside the list.
-- `usage()` returns `{ bytes, records, byCollection }`. Bytes are approximate: ciphertext length, plus the clear id, plus 96 bytes per record.
+- `usage()` returns `{ bytes, records, byCollection }` from running totals kept in the same transaction as each write. Bytes are approximate: ciphertext length, plus the clear id, plus 96 bytes per record. `recount()` re-derives them by cursor.
+- Eviction walks a `lastAccess` index with cursors; it never loads a whole store. Opening an upgraded database recounts once.
 - When a write or `applyRemote` pushes the store over its cap, or the origin over the device limit, the store evicts
   least-recently-used records down to 90% of the limit. `get` counts as use.
 - Never evicted: records with a pending outbox op, and records pinned with `pin(coll, id)` / `unpin(coll, id)`.

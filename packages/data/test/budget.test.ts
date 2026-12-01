@@ -207,6 +207,78 @@ describe('device limit', () => {
   });
 });
 
+describe('running totals and cursor eviction', () => {
+  it('totals match a full recount across put, delete, eviction and applyRemote', async () => {
+    const s = await small();
+    for (let i = 0; i < 12; i++) await putAndAck(s, 'notes', `a${i}`);
+    for (let i = 0; i < 6; i++) await s.put('tasks', { id: `t${i}`, body: BIG }); // unsent, protected
+    await s.delete('notes', 'a11');
+    await s.applyRemote('notes', Array.from({ length: 8 }, (_, i) => ({ id: `srv${i}`, body: BIG, updatedAt: Date.now() })));
+    for (let i = 12; i < 30; i++) await putAndAck(s, 'notes', `a${i}`); // forces eviction
+
+    const live = await s.usage();
+    expect(live.records).toBeLessThan(30 + 6 + 8);
+    expect(live).toEqual(await s.recount());
+    expect(live.records).toBe((await s.list('notes')).length + (await s.list('tasks')).length);
+    expect(live.bytes).toBeLessThanOrEqual(0.02 * MB);
+    s.close();
+  });
+
+  it('eviction walks the lastAccess cursor and never calls getAll on a record store', async () => {
+    const proto = IDBObjectStore.prototype;
+    const original = proto.getAll;
+    const seen: string[] = [];
+    proto.getAll = function (this: IDBObjectStore, ...args: unknown[]) {
+      if (this.name.startsWith('col:')) seen.push(this.name);
+      return (original as (...a: unknown[]) => IDBRequest).apply(this, args);
+    } as typeof proto.getAll;
+    try {
+      const s = await small();
+      for (let i = 0; i < 25; i++) await putAndAck(s, 'notes', `c${i}`);
+      expect(seen).toEqual([]);
+      expect(await s.get('notes', 'c0')).toBeUndefined(); // eviction did happen
+      s.close();
+    } finally {
+      proto.getAll = original;
+    }
+  });
+});
+
+describe('migration from schema v1 (no index, no totals)', () => {
+  it('adds the lastAccess index and recounts totals on open', async () => {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(userId));
+    const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    // Hand-built v1 database: record store without an index, no totals, rows without lastAccess.
+    const old = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open(`reika-data:test-store:${hash}`, 1);
+      r.onupgradeneeded = () => {
+        r.result.createObjectStore('col:notes');
+        r.result.createObjectStore('outbox', { autoIncrement: true }).createIndex('id', 'id', { unique: true });
+        r.result.createObjectStore('meta');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise<void>((res, rej) => {
+      const tx = old.transaction('col:notes', 'readwrite');
+      tx.objectStore('col:notes').put({ id: 'legacy', updatedAt: 5, iv: new Uint8Array(12), ct: new Uint8Array(500).buffer }, 'legacy');
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    old.close();
+
+    const s = await small();
+    const u = await s.usage();
+    expect(u.records).toBe(1);
+    expect(u.bytes).toBe(500 + 'legacy'.length * 2 + 96);
+    expect(u).toEqual(await s.recount());
+    // Index exists now: a new put is visible to the cursor walk and eviction works.
+    for (let i = 0; i < 25; i++) await putAndAck(s, 'notes', `m${i}`);
+    expect(await s.get('notes', 'legacy')).toBeUndefined();
+    s.close();
+  });
+});
+
 describe('requestPersist', () => {
   it('is not called by the store; only by the app through requestPersist()', async () => {
     const { storage } = stubStorage();

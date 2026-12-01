@@ -1,4 +1,16 @@
-import { planEviction, pinKey, resolveCapBytes, scanRows, TARGET_RATIO, type ScannedRow } from './budget';
+import {
+  idbVersion,
+  pinKey,
+  readTotals,
+  recountTotals,
+  resolveCapBytes,
+  TARGET_RATIO,
+  TOTALS_KEY,
+  walkLru,
+  writeRecord,
+  type ScannedRow,
+  type Totals,
+} from './budget';
 import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto';
 import { deviceState } from './device';
 import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb';
@@ -104,7 +116,7 @@ async function loadOrCreateKey(db: IDBDatabase): Promise<CryptoKey> {
 export async function createStore(options: CreateStoreOptions): Promise<Store> {
   validateOptions(options);
   const dbName = `reika-data:${options.name}:${await sha256Hex(options.userId)}`;
-  const db = await openDb(dbName, options.schemaVersion, options.collections);
+  const db = await openDb(dbName, idbVersion(options.schemaVersion), options.collections);
   for (const c of options.collections) {
     if (!db.objectStoreNames.contains(colStore(c))) {
       db.close();
@@ -113,6 +125,10 @@ export async function createStore(options: CreateStoreOptions): Promise<Store> {
   }
   db.onversionchange = () => db.close();
   const key = await loadOrCreateKey(db);
+  // Running totals are missing on first open and after a schema migration: recount once.
+  if ((await reqP(db.transaction(META, 'readonly').objectStore(META).get(TOTALS_KEY))) === undefined) {
+    await recountTotals(db, options.collections);
+  }
   return new StoreImpl(options, dbName, db, key);
 }
 
@@ -191,9 +207,11 @@ class StoreImpl implements Store {
       };
       const opId = crypto.randomUUID();
       const outRow = await this.sealOp(opId, stored.updatedAt, { coll, op: 'put', record: stored });
-      const tx = db.transaction([store, OUTBOX], 'readwrite');
-      tx.objectStore(store).put(row, stored.id);
+      const tx = db.transaction([store, OUTBOX, META], 'readwrite');
+      const totals = await readTotals(tx);
+      await writeRecord(tx, totals, coll, stored.id, row);
       tx.objectStore(OUTBOX).add(outRow);
+      tx.objectStore(META).put(totals, TOTALS_KEY);
       await txDone(tx);
       await this.reportBudget(await this.runBudget());
       return stored;
@@ -209,9 +227,11 @@ class StoreImpl implements Store {
       const ts = Date.now();
       const opId = crypto.randomUUID();
       const outRow = await this.sealOp(opId, ts, { coll, op: 'delete', record: { id, updatedAt: ts } });
-      const tx = db.transaction([store, OUTBOX], 'readwrite');
-      tx.objectStore(store).delete(id);
+      const tx = db.transaction([store, OUTBOX, META], 'readwrite');
+      const totals = await readTotals(tx);
+      await writeRecord(tx, totals, coll, id, null);
       tx.objectStore(OUTBOX).add(outRow);
+      tx.objectStore(META).put(totals, TOTALS_KEY);
       await txDone(tx);
     });
   }
@@ -264,25 +284,18 @@ class StoreImpl implements Store {
         const prev = latest.get(r.id);
         if (!prev || r.updatedAt >= prev.updatedAt) latest.set(r.id, r);
       }
-      const read = db.transaction(store, 'readonly').objectStore(store);
-      const keysReq = read.getAllKeys();
-      const rowsReq = read.getAll();
-      await txDone(read.transaction);
-      const localAt = new Map<string, number>();
-      keysReq.result.forEach((k, i) => localAt.set(String(k), (rowsReq.result[i] as RecordRow).updatedAt));
-
-      const writes: RecordRow[] = [];
+      const sealed: RecordRow[] = [];
       for (const r of latest.values()) {
-        const cur = localAt.get(r.id);
-        if (cur !== undefined && cur >= r.updatedAt) continue; // local is newer or equal: keep local
-        writes.push({ id: r.id, updatedAt: r.updatedAt, la: Date.now(), ...(await seal(this.key, r, recordAad(coll, r.id))) });
+        sealed.push({ id: r.id, updatedAt: r.updatedAt, la: Date.now(), ...(await seal(this.key, r, recordAad(coll, r.id))) });
       }
-      if (writes.length > 0) {
-        const tx = db.transaction(store, 'readwrite');
-        for (const w of writes) tx.objectStore(store).put(w, w.id);
-        await txDone(tx);
-      }
-      const result: ApplyResult = { applied: writes.length, skipped: records.length - writes.length };
+      // Newer-or-equal local rows are kept; the comparison happens inside the write transaction.
+      const tx = db.transaction([store, META], 'readwrite');
+      const totals = await readTotals(tx);
+      let applied = 0;
+      for (const row of sealed) if (await writeRecord(tx, totals, coll, row.id, row, true)) applied += 1;
+      tx.objectStore(META).put(totals, TOTALS_KEY);
+      await txDone(tx);
+      const result: ApplyResult = { applied, skipped: records.length - applied };
       const budget = await this.runBudget();
       await this.reportBudget(budget);
       if (budget.overBudget) return { ...result, overBudget: true, unsent: budget.unsent };
@@ -355,16 +368,14 @@ class StoreImpl implements Store {
 
   async usage(): Promise<UsageReport> {
     const db = this.live();
-    const rows = await scanRows(db, [...this.options.collections]);
-    const report: UsageReport = { bytes: 0, records: 0, byCollection: {} };
-    for (const r of rows) {
-      report.bytes += r.bytes;
-      report.records += 1;
-      const c = (report.byCollection[r.coll] ??= { bytes: 0, records: 0 });
-      c.bytes += r.bytes;
-      c.records += 1;
-    }
-    return report;
+    const tx = db.transaction(META, 'readonly');
+    return readTotals(tx);
+  }
+
+  /** Full recount by cursor. Totals are kept current by every write, so this is for repair and checks. */
+  async recount(): Promise<UsageReport> {
+    const db = this.live();
+    return recountTotals(db, [...this.options.collections]);
   }
 
   async pin(coll: string, id: string): Promise<void> {
@@ -415,8 +426,8 @@ class StoreImpl implements Store {
   private async enforceBudget(): Promise<BudgetReport> {
     const db = this.live();
     const capBytes = resolveCapBytes(this.options.budget);
-    const rows: ScannedRow[] = await scanRows(db, [...this.options.collections]);
-    const bytes = rows.reduce((n, r) => n + r.bytes, 0);
+    const collections = [...this.options.collections];
+    const bytes = (await readTotals(db.transaction(META, 'readonly'))).bytes;
     const ops = await this.outbox();
     const protectedKeys = new Set<string>([...(await this.pinList()), ...ops.map((o) => pinKey(o.coll, o.record.id))]);
 
@@ -427,11 +438,20 @@ class StoreImpl implements Store {
 
     let freed = 0;
     if (needFree > 0) {
-      const plan = planEviction(rows, protectedKeys, needFree);
-      freed = plan.freed;
-      if (plan.victims.length > 0) {
-        const tx = db.transaction(plan.victims.map((v) => colStore(v.coll)), 'readwrite');
-        for (const v of plan.victims) tx.objectStore(colStore(v.coll)).delete(v.id);
+      const victims: ScannedRow[] = [];
+      // LRU walk over the lastAccess index; stops as soon as enough bytes are planned.
+      await walkLru(db, collections, (r) => {
+        if (protectedKeys.has(pinKey(r.coll, r.id))) return 'skip';
+        victims.push(r);
+        freed += r.bytes;
+        return freed >= needFree ? 'stop' : 'take';
+      });
+      if (victims.length > 0) {
+        const colls = [...new Set(victims.map((v) => v.coll))];
+        const tx = db.transaction([...colls.map((c) => colStore(c)), META], 'readwrite');
+        const totals: Totals = await readTotals(tx);
+        for (const v of victims) await writeRecord(tx, totals, v.coll, v.id, null);
+        tx.objectStore(META).put(totals, TOTALS_KEY);
         await txDone(tx);
       }
     }

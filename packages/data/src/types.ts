@@ -91,6 +91,8 @@ export interface Store {
   exportEncrypted(passphrase: string): Promise<Uint8Array>;
   /** Approximate bytes and record counts, total and per collection. */
   usage(): Promise<UsageReport>;
+  /** Full recount from the stored rows (repair and checks; totals are otherwise kept current). */
+  recount(): Promise<UsageReport>;
   /** Pinned records are never evicted. Pinning does not need the record to exist yet. */
   pin(coll: string, id: string): Promise<void>;
   unpin(coll: string, id: string): Promise<void>;
