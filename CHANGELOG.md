@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased (1.0.0)
+## Unreleased
+
+## 1.0.0 — 2026-12-02
+
+First stable release. The DS API is frozen from 1.0.0 onward.
+
+- Frozen API: all six `@reika-ds/*` packages ship at 1.0.0.
+- Batches: tokens, forms, data display, shell parts 1 and 2, data sync, extras, and the badge fix.
+- Breaking notes: `dist/tokens.json` is unchanged. `danger` follows Carbon (red solid fill). `UpdateToast` is deprecated; use `useToast()`.
 
 - New: shell part 2 in `@reika-ds/react`: `Popover` (anchored panel, closes on outside click and Escape, flips at the viewport edge), `Menu` (arrows, Home and End, Escape returns focus, Tab closes), `Tooltip` (hover and focus, Escape hides, `aria-describedby`), `SkipLink`, `PublicFrame` and `AuthCard` (g100 top bar with the wordmark slot, card at the content width), `RecordHeader` (back link, title, tags, external link in a new tab, actions), `LanguageSelect` (vi, en, 简体中文, 日本語, 한국어), `SyncIndicator` (structural state `{ status, lastSyncAt, queued, error }`), `OutboxBanner`, `MaskedValue` (reveal only when `canReveal`), `LockedState`.
 - New: `StateBlock` kinds `success`, `expired`, `redirecting` (React).
