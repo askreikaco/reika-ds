@@ -14,6 +14,7 @@ describe('build', () => {
       'components.js',
       'confirm.js',
       'display-demo.html',
+      'extras.js',
       'fonts',
       'forms-controller.js',
       'forms.js',
@@ -27,6 +28,7 @@ describe('build', () => {
       'tokens.css',
       'web-components.html',
       'web-container.css',
+      'web-extras.html',
       'web-forms.html',
       'web.css',
     ]);

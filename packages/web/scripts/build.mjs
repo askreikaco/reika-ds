@@ -10,6 +10,7 @@ import { renderCatalog } from './catalog.mjs';
 import { renderShellCatalog } from './shell-catalog.mjs';
 import { renderDisplayDemo } from './display-demo.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
+import { renderExtrasDemo } from './extras-demo.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,6 +40,7 @@ export async function build(out = join(root, 'dist')) {
   await writeFile(join(out, 'web-components.html'), renderShellCatalog());
   await writeFile(join(out, 'display-demo.html'), renderDisplayDemo());
   await writeFile(join(out, 'web-forms.html'), renderFormsDemo());
+  await writeFile(join(out, 'web-extras.html'), renderExtrasDemo());
   return out;
 }
 

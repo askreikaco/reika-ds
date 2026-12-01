@@ -11,6 +11,12 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
 - `Toolbar`: on phone (below 42rem) the search takes a full row, the Filter button the next, actions the last.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
+- `Kanban`: columns with header and count; phone scrolls sideways with snap. Per-card `Move to…` menu (keyboard), native
+  drag and drop only when `onMove` is set.
+- `RatingBars`, `ScoreBadge`, `RatingInput`: 1-5 criteria bars, overall score, and a segmented 1-5 input (44px radios).
+- `ImageViewer` (dialog: prev/next, ←/→, Esc, focus trap) and `ImageThumbGrid`.
+- `RedactedText` (`Hidden for privacy`, `block` variant) and the 64px pictograms `PasskeyPictogram`,
+  `AuthenticatorPictogram`, `EmailCodePictogram`.
 - `StateBlock`, `Card`, `Stat`, `ListRow`, `PageHeader`, `AppShell`, `DataTable`, `Sheet`, and the others listed in the
   catalog (`apps/catalog`).
 
