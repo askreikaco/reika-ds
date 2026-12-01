@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { WarningFilled } from '@carbon/icons-react';
 import {
   Checkbox,
   DatePicker,
@@ -37,6 +38,8 @@ interface FieldCommon {
   /** Adds "(optional)" to the label. */
   optional?: boolean;
   disabled?: boolean;
+  /** stack: label above the control (default). inline: label on the left, control on the right (from md). */
+  layout?: 'stack' | 'inline';
   labels?: FieldLabels;
 }
 
@@ -67,15 +70,27 @@ function fromIsoDate(value: string): Date | undefined {
 // Label, helper and error for every kind. Carbon inputs get them through their own props (so Carbon links them
 // with aria-describedby); checkbox and file have no such props, so they get the same text below.
 export function Field(props: FieldProps) {
-  const { label, helper, error, required = false, optional = false, disabled = false, labels } = props;
+  const { label, helper, error, required = false, optional = false, disabled = false, layout = 'stack', labels } = props;
   const L = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
-  const labelText = optional ? `${label} (${L.optional})` : label;
+  // The required mark is decorative (aria-hidden); the input still gets the required attribute.
+  const labelText = (
+    <>
+      {label}
+      {required ? (
+        <span className="rds-field__required" aria-hidden="true">
+          {' *'}
+        </span>
+      ) : null}
+      {optional ? <span className="rds-field__optional">{` (${L.optional})`}</span> : null}
+    </>
+  );
   const invalid = Boolean(error);
   const helperEl = helper && !invalid ? <p className="rds-field__helper">{helper}</p> : null;
   const errorEl = error ? (
     <p className="rds-field__error" role="alert">
-      {error}
+      <WarningFilled size={16} aria-hidden="true" className="rds-field__error-icon" />
+      <span>{error}</span>
     </p>
   ) : null;
 
@@ -203,7 +218,7 @@ export function Field(props: FieldProps) {
     case 'file':
       control = (
         <>
-          <div role="group" aria-label={labelText}>
+          <div role="group" aria-label={label}>
           <FormLabel>{labelText}</FormLabel>
           <FileUploaderButton
             id={id}
@@ -223,8 +238,6 @@ export function Field(props: FieldProps) {
   }
 
   return (
-    <div className={`rds-field rds-field--${props.kind}`}>
-      {control}
-    </div>
+    <div className={`rds-field rds-field--${props.kind}${layout === 'inline' ? ' rds-field--inline' : ''}`}>{control}</div>
   );
 }

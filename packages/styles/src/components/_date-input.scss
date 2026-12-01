@@ -1,0 +1,104 @@
+// DateInput: dd/mm/yyyy text entry with a native date picker beside it, optional slot under the field, and an
+// automatic value with an override link. Look from _form-input.scss.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-date {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__control {
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  &__input {
+    @include fi.input-surface;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Native picker: a 48px square button over the hidden-text date input; the calendar icon is the target.
+  &__picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: tk.$touch-target;
+    min-block-size: tk.$touch-target;
+    border-block-end: 0.0625rem solid var(--cds-border-strong-01);
+    background: var(--cds-field-01);
+    color: var(--cds-icon-primary);
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &:focus-within {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  &__auto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-03;
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__link {
+    min-block-size: tk.$touch-min;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cds-link-primary);
+    cursor: pointer;
+    text-decoration: underline;
+    @include type.type-style('label-01');
+    @include fi.focus-ring;
+  }
+
+  &__slot {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+  }
+
+  &__helper,
+  &__error {
+    margin: 0;
+    @include type.type-style('helper-text-01');
+  }
+
+  &__helper {
+    color: var(--cds-text-helper);
+  }
+
+  &__error {
+    color: var(--cds-text-error);
+  }
+}
