@@ -121,3 +121,50 @@ export interface ExportPayload {
   collections: Record<string, DataRecord[]>;
   outbox: OutboxOp[];
 }
+
+export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
+
+/** Snapshot of the sync engine. A new object is created on every change. */
+export interface SyncState {
+  status: SyncStatus;
+  /** Epoch ms at the start of the last successful cycle, or null if none has completed. */
+  lastSyncAt: number | null;
+  /** Outbox ops not yet acknowledged, as of the last cycle or syncNow(). */
+  queued: number;
+  /** Message from the last failed cycle. Cleared on the next successful one. */
+  error?: string;
+}
+
+export interface SyncPullBatch {
+  coll: string;
+  records: DataRecord[];
+}
+
+export interface SyncPushResult {
+  /** Outbox op ids the server accepted. Ops not listed stay queued and are sent again. */
+  ackIds: string[];
+  /** Optional server state to merge after the push, applied last-write-wins. */
+  records?: SyncPullBatch[];
+}
+
+export interface SyncOptions {
+  /** Sends queued ops. Only ids in `ackIds` are removed from the outbox. */
+  push: (ops: OutboxOp[]) => Promise<SyncPushResult>;
+  /** Returns server records changed since `since` (epoch ms; 0 on the first sync). */
+  pull: (since: number) => Promise<SyncPullBatch[]>;
+  /** Interval between healthy cycles. Default 60 000 ms. */
+  intervalMs?: number;
+  /** Called with each new state snapshot. Exceptions are ignored. */
+  onState?: (state: SyncState) => void;
+}
+
+export interface SyncEngine {
+  /** Current snapshot. Identity changes only when the state changes. */
+  readonly state: SyncState;
+  /** Calls `fn` with each new snapshot. Returns an unsubscribe function. */
+  subscribe(fn: (state: SyncState) => void): () => void;
+  /** Runs a cycle now. If one is running, a second cycle runs after it. Resolves when the cycle(s) end. */
+  syncNow(): Promise<void>;
+  /** Stops timers and online/offline listeners. Subscriptions are dropped. */
+  stop(): void;
+}

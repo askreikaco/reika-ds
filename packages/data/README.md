@@ -11,7 +11,8 @@ Framework-agnostic, encrypted, local-first store for REIKA apps. Browser APIs on
   (the outbox also keeps `id` and `ts` in clear).
 - Writes made offline are queued in an outbox until the server acknowledges them.
 - Server state is merged last-write-wins by `updatedAt`.
-- Wipe on sign-out, expiry and revoke. Encrypted export for the owner.
+- Sync loop with retry, offline pause and single-flight cycles (`createSync`).
+- Wipe on sign-out, expiry and revoke; `wipeAll()` for a global sign-out. Encrypted export for the owner.
 
 ## API
 
@@ -54,6 +55,36 @@ store.close();                                         // close connection, keep
 - `updatedAt` on local writes uses the device clock. The server should stamp `updatedAt` on sync to limit clock-skew effects on LWW.
 - A store instance is unusable after `wipe`, `onRevoked` or `close`. Create a new one to continue.
 
+## Sync
+
+```ts
+import { createSync } from '@reika-ds/data';
+
+const sync = createSync(store, {
+  push: async (ops) => {                       // ops: OutboxOp[], oldest first
+    const res = await api.post('/sync/push', ops);
+    return { ackIds: res.acceptedIds, records: res.merged };   // records optional
+  },
+  pull: async (since) => api.get(`/sync/pull?since=${since}`), // SyncPullBatch[]: { coll, records }[]
+  intervalMs: 60_000,                           // default; cycle interval when healthy
+  onState: (s) => console.log(s),               // optional
+});
+
+sync.state;                  // { status, lastSyncAt, queued, error? }
+const off = sync.subscribe((s) => render(s)); // new snapshot on each change
+await sync.syncNow();        // run a cycle now; resolves when it ends
+sync.stop();                 // clear timers and listeners
+```
+
+- A cycle: `outbox()` → `push` → `ackOutbox` for the ids in `ackIds` only → `applyRemote` for `records` →
+  `pull(lastSyncAt ?? 0)` → `applyRemote` → `markSynced(start time)`. Unacknowledged ops stay queued and are sent again.
+- `status`: `idle`, `syncing`, `offline` (`navigator.onLine` is false; no requests are made) or `error` (`error` holds the message).
+- Failures retry with exponential backoff and jitter: the wait for failure n is between half and all of
+  `min(5 min, 1 s * 2^(n-1))`. The next success resets the backoff. `online` runs a cycle at once.
+- One cycle at a time. `syncNow()` during a cycle queues one more cycle after it and returns the same promise.
+- `queued` is refreshed by each cycle and `syncNow()`, not by local writes. Call `syncNow()` after writes that need an update.
+- React: `useSync(sync)` from `@reika-ds/react` returns the state and re-renders on change.
+
 ## Budgets
 
 Local data is a cache with a size budget, sized for small or old phones.
@@ -92,16 +123,26 @@ When blocked, the app should warn the owner and offer `exportEncrypted`. The sto
 ## Sign-out and revoke
 
 - Sign-out: call `signOut()`, not `wipe()`. With unsent ops it returns `{ blocked: true, unsent: n }` and deletes nothing. The app then warns the owner and offers `exportEncrypted`. `signOut({ force: true })` wipes anyway and returns `{ wiped: true, discarded: n }`. With an empty outbox it wipes and returns `{ wiped: true, discarded: 0 }`. The database deletion removes the records, the outbox and the key.
+- Global sign-out (every account in this browser): `wipeAll()` deletes every `reika-data:*` database for this origin and returns `{ deleted: [names] }`. Use it on the app's own sign-out when all local data must go. It uses `indexedDB.databases()`, or the tracked list `localStorage["reika-data:dbs"]` where that is unavailable. Stores open in this tab become unusable. Throws if a database could not be deleted.
 - Revoke from the server: call `onRevoked()`. It wipes at once, even with unsent ops, and returns how many
   were discarded so the app can tell the owner.
 - Export: `exportEncrypted(passphrase)` is PBKDF2-SHA-256 (210,000 iterations, 16-byte salt) with AES-GCM-256.
   Layout: `"RDX1" | salt | iv | ciphertext`. A wrong passphrase makes `decryptExport` throw.
 
+## Storage lifecycle
+
+1. **Create**: `createStore(...)` opens (or creates) the account's database, generates the key on first use and records the database name in the tracked list.
+2. **Sync**: `createSync(store, {...})` flushes the outbox, acks, pulls, merges and marks synced. Apps call `syncNow()` when needed.
+3. **Expiry**: call `checkExpiry()` on app start and on resume. Fresh data is left alone. An expired store with an empty outbox is wiped. With unsent ops it reports `blocked`, and the app offers `exportEncrypted`.
+4. **End**: `signOut()` (blocked while ops are unsent), `onRevoked()` (wipes now), or `wipeAll()` for all accounts. Each deletes the database, which removes the records, the outbox and the key.
+
+After step 4 the store is closed and must not be used.
+
 ## Multi-account
 
 - One store per signed-in account. The DB name is `name` + `sha256(userId)`, and each account has its own non-extractable key.
 - Switching accounts: open the other account's store and close the current one (`close()`). Nothing is wiped.
-- Signing out of one account: call `signOut()` on that account's store only. It is blocked while that account has unsent ops (same guard as expiry); `signOut({ force: true })` wipes anyway.
+- Signing out of one account: call `signOut()` on that account's store only (`wipeAll()` clears every account at once). It is blocked while that account has unsent ops (same guard as expiry); `signOut({ force: true })` wipes anyway.
 - Revoke and expiry act on that account's store only.
 - Records are never shared between stores, even with the same `name`.
 

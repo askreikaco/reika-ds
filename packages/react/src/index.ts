@@ -117,3 +117,5 @@ export type {
 } from './Wrappers/Wrappers.js';
 export { useSilentUpdate, markBusy, clearBusy } from './useSilentUpdate/useSilentUpdate.js';
 export type { SilentUpdate, SilentUpdateOptions } from './useSilentUpdate/useSilentUpdate.js';
+export { useSync } from './useSync/useSync.js';
+export type { SyncSnapshot, SyncSource, SyncStatusValue } from './useSync/useSync.js';

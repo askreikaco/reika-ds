@@ -14,6 +14,7 @@ import {
 import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto.js';
 import { deviceState } from './device.js';
 import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb.js';
+import { trackDatabase, untrackDatabase } from './wipe.js';
 import type {
   ApplyResult,
   CreateStoreOptions,
@@ -117,6 +118,7 @@ export async function createStore(options: CreateStoreOptions): Promise<Store> {
   validateOptions(options);
   const dbName = `reika-data:${options.name}:${await sha256Hex(options.userId)}`;
   const db = await openDb(dbName, idbVersion(options.schemaVersion), options.collections);
+  trackDatabase(dbName);
   for (const c of options.collections) {
     if (!db.objectStoreNames.contains(colStore(c))) {
       db.close();
@@ -335,6 +337,7 @@ class StoreImpl implements Store {
     this.closed = true;
     this.db.close();
     await deleteDb(this.dbName);
+    untrackDatabase(this.dbName);
   }
 
   async signOut(opts: { force?: boolean } = {}): Promise<SignOutResult> {
