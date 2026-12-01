@@ -16,16 +16,21 @@
     @include type.type-style('label-01');
   }
 
+  // One row that never wraps: boxes share the width, each at most 48px and 48px tall.
   &__boxes {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: sp.$spacing-02;
+    min-inline-size: 0;
   }
 
   &__box {
     @include fi.input-surface;
-    inline-size: tk.$touch-target;
+    flex: 1 1 0;
+    inline-size: auto;
     min-inline-size: 0;
+    max-inline-size: tk.$touch-target;
+    min-block-size: tk.$touch-target;
     padding-inline: 0;
     text-align: center;
     font-variant-numeric: tabular-nums;
