@@ -120,11 +120,18 @@ $_touch: tk.$touch-target;
   }
 
 
-  // Count badge: anchored to the icon's top-end corner and pushed out past the glyph, so it never covers it.
+  // Phone tab icon: the wrapper is the icon's own box (20px), so the badge anchors to the glyph's top-end corner.
+  &__tab &__icon-wrap {
+    inline-size: tk.$icon-md;
+    block-size: tk.$icon-md;
+  }
+
+  // Count badge: starts one small token above the icon and one small token inside its end edge. Only the badge's
+  // own corner overlaps the glyph; the rest sits outside it.
   &__icon-badge {
     position: absolute;
-    inset-block-start: calc(-1 * sp.$spacing-05);
-    inset-inline-end: calc(-1 * sp.$spacing-05);
+    inset-block-start: calc(-1 * sp.$spacing-03);
+    inset-inline-start: calc(100% - sp.$spacing-02);
   }
 
   // Side-nav footer slot (slot="footer"): account and sign-out rows above the collapse row.
