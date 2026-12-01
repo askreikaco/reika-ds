@@ -111,7 +111,11 @@ Generated from `dist/reika-ds.css` by `node scripts/readme-classes.mjs` (checked
 
 `rk-measure-form`, `rk-measure-text`
 
-Total: 196 classes.
+**Other** (11)
+
+`rk-public`, `rk-public-bar`, `rk-public-bar__brand`, `rk-public-bar__end`, `rk-public-main`, `rk-public-card`, `rk-public-card__logo`, `rk-public-card__title`, `rk-public-card__body`, `rk-public-card__foot`, `rk-public-footer`
+
+Total: 207 classes.
 <!-- classes:end -->
 
 ## Fonts

@@ -157,6 +157,24 @@ radiogroup per criterion with five 44px native radios; the form submits `name-cr
 Square thumbnails in a grid; each links to the full image (opens without JS). The React `ImageViewer` (dialog gallery)
 needs JS and is React only for now.
 
+### Shell part 2 helpers
+One line each; all return markup (use `raw()` to pass markup into another helper). Controllers are JS; the markup works without them where noted.
+- `menuController(document, { onSelect })`: menus, Home and End, Tab closes. `tooltipController(document)`: hover and focus tooltips, Escape hides.
+- `popover({ id, label, body })`: a text button that opens a panel (e.g. filters or a summary); second tap, Escape or outside tap closes it.
+- `sheet({ id, title, body, placement: 'panel', size: 'sm', halves: true, submit: true })`: `placement: 'panel'` is a right panel from md and full screen on phone; `submit` adds an error slot; `sheetController(document, { onSubmit })` keeps the sheet open when the handler returns false or throws (the message shows in the slot).
+- `pageHeader({ title, back: { label, href }, subtitle, meta, actions, level })`: title block with back link and actions (wraps on phone).
+- `recordHeader({ title, back, tags, external: { label, href }, actions })`: record page header; the external link opens in a new tab.
+- `toolbar({ id, filters, filterCount, chips: [{ label, href }], clear: { href } })`: filters inline from md; below 42rem they move behind a Filter button with a count (`toolbarController`).
+- `publicFrame({ brand, barEnd, body, footer })`: signed-out page on the g100 top bar; primary actions inside use `button(label, { brand: true })`.
+- `authCard({ logo, title, body, footer })`: the sign-in card, at most `--rk-auth-w` (27.5rem), 16px gutters on phone.
+- `themeChoice({ name, value })`: light, system or dark as three 44px segments; `themeController(document)` applies it.
+- `languageSelect({ id, name, value })`: select for vi, en, 简体中文, 日本語, 한국어 (each option carries its `lang`).
+- `stateBlock({ kind, title, message, action })`: kinds `success`, `error`, `expired`, `redirecting`, `empty`.
+- `syncIndicator({ status, lastSyncAt, queued, error })`: live status line (`role="status"`); `syncText()` gives the text alone.
+- `outboxBanner({ count, action })`: "N changes waiting to send" with a retry slot; renders nothing at 0.
+- `maskedValue(value, { keep, canReveal })`: "•••• 123"; the full value is written into the markup only when `canReveal` is true.
+- `lockedState({ title, role, message, action })`: a locked or no-access note with the lock icon.
+
 ### Icons and tokens
 Icons are Carbon shapes: `ICONS` in `src/html.js` holds the 32px paths copied from `@carbon/icons-react` 11.92.0
 (Apache-2.0), and the 1.0 additions from `@carbon/icons` 11.89 `svg/32`. Every name renders an `<svg>` with `viewBox="0 0 32 32"` (tested).

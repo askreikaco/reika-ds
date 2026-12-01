@@ -7,6 +7,10 @@ import { describe, expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 const tokensCss = readFileSync(require.resolve('@reika-ds/tokens/dist/tokens.css'), 'utf8');
 const webCss = readFileSync(new URL('../src/web.css', import.meta.url), 'utf8');
+const stylesDir = new URL('../../styles/src/components/', import.meta.url);
+const themeChoiceCss = readFileSync(new URL('_status-extras.scss', stylesDir), 'utf8');
+const segmentedCss = readFileSync(new URL('_segmented-control.scss', stylesDir), 'utf8');
+const ratingCss = readFileSync(new URL('_rating.scss', stylesDir), 'utf8');
 
 // Body of the first block that starts with `selector {` (the top-level block, not a nested rule).
 function block(css, selector) {
@@ -60,5 +64,29 @@ describe('button white-text contrast (WCAG AA 4.5:1), resolved token values', ()
     expect(webCss).toMatch(/\.rds-btn:disabled,[\s\S]*?background: var\(--cds-button-disabled\)/);
     const primaryLine = webCss.split('\n').find((l) => l.startsWith('.rds-btn--primary {'));
     expect(primaryLine).not.toMatch(/--cds-interactive|--cds-support-error/);
+  });
+});
+
+// Selected segments (ThemeChoice, SegmentedControl, RatingInput) sit on the button-primary fill, not the interactive
+// colour: dark interactive (#4589ff) with white text is below 4.5:1. The fill follows the theme (tokens.css).
+describe('selected segment white-text contrast (WCAG AA 4.5:1), button-primary fill', () => {
+  for (const [theme, text] of Object.entries(themes)) {
+    it(`${theme}: selected segment fill with white text is at least 4.5:1`, () => {
+      const fill = resolve(text, 'cds-button-primary');
+      const on = resolve(text, 'cds-text-on-color');
+      expect(fill).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(contrast(fill, on)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  it('the selected rules use --cds-button-primary and no longer --cds-interactive', () => {
+    expect(themeChoiceCss).toMatch(/checked \+ \.rds-theme-choice__label \{\s*background: var\(--cds-button-primary\)/);
+    expect(themeChoiceCss).toMatch(/checked \+ \.rds-theme-choice__label:hover \{\s*background: var\(--cds-button-primary\)/);
+    expect(webCss).toMatch(/\.rds-theme-choice__input:checked \+ \.rds-theme-choice__label \{ background: var\(--cds-button-primary\)/);
+    expect(segmentedCss).toMatch(/&:has\(input:checked\) \{\s*background: var\(--cds-button-primary\)/);
+    expect(ratingCss).toMatch(/rds-rating-input__segment:has\(\.rds-rating-input__input:checked\) \{\s*background: var\(--cds-button-primary\)/);
+    for (const css of [themeChoiceCss, segmentedCss, ratingCss, webCss]) {
+      expect(css).not.toMatch(/checked[^{]*\{\s*background: var\(--cds-interactive\)/);
+    }
   });
 });

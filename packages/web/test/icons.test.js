@@ -17,9 +17,9 @@ describe('icons are Carbon shapes', () => {
     expect([...iconNames].sort()).toEqual(Object.keys(carbon).sort());
   });
 
-  it('the set has 77 Carbon icons (32 before 1.0 + 45 reika-app icons added for 1.0 extras)', () => {
-    expect(Object.keys(carbon)).toHaveLength(77);
-    expect(iconNames).toHaveLength(77);
+  it('the set has 79 Carbon icons (32 before 1.0, 8 shell 1.0 icons, 39 more reika-app icons for 1.0 extras)', () => {
+    expect(Object.keys(carbon)).toHaveLength(79);
+    expect(iconNames).toHaveLength(79);
   });
 
   it('every reika-app icon name is present', () => {
@@ -30,7 +30,7 @@ describe('icons are Carbon shapes', () => {
       'menu', 'search', 'enterprise', 'location', 'calculator', 'star', 'notification', 'wallet', 'view', 'view-off', 'activity',
       'bot', 'cloud', 'home', 'list', 'money', 'policy', 'chart-line-data', 'data-backup', 'password', 'rocket', 'in-progress',
       'mobile-download', 'send', 'link', 'laptop', 'login', 'switcher', 'fingerprint-recognition', 'arrows-vertical', 'filter',
-      'email', 'flash', 'portfolio', 'upload', 'copy'];
+      'email', 'flash', 'portfolio', 'upload', 'copy', 'cloud-offline', 'arrow-left'];
     for (const name of required) expect(iconNames).toContain(name);
   });
 

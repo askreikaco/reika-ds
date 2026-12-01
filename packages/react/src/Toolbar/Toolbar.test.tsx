@@ -124,4 +124,42 @@ describe('Toolbar', () => {
     const { container } = render(<Toolbar density="compact" />);
     expect(container.querySelector('.rds-toolbar')).toHaveClass('rds-toolbar--compact');
   });
+
+  it('phone: the Filters button shows the active filter count as a badge', () => {
+    setViewport('phone');
+    render(<Toolbar filters={<p>Example phone filter</p>} filterCount={2} />);
+    const button = screen.getByRole('button', { name: /Filters/ });
+    expect(within(button).getByText('2')).toHaveClass('rds-toolbar__badge');
+  });
+
+  it('active filters show as chips; Clear filters calls onClearFilters; a chip removes its own filter', () => {
+    setViewport('desktop');
+    const onClear = vi.fn();
+    const onRemove = vi.fn();
+    render(
+      <Toolbar
+        filters={<p>Example inline filter</p>}
+        filterCount={2}
+        activeFilters={[
+          { id: 'status', label: 'Example open', onRemove },
+          { id: 'area', label: 'Example district 1' },
+        ]}
+        onClearFilters={onClear}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Active filters' });
+    expect(within(group).getByText('Example open')).toBeInTheDocument();
+    expect(within(group).getByText('Example district 1')).toBeInTheDocument();
+    fireEvent.click(within(group).getByText('Example open'));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('no chips row and no Clear button without active filters', () => {
+    setViewport('desktop');
+    render(<Toolbar filters={<p>Example inline filter</p>} />);
+    expect(screen.queryByRole('group', { name: 'Active filters' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+  });
 });

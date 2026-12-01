@@ -50,3 +50,26 @@
     gap: sp.$spacing-03;
   }
 }
+
+// 1.0 kinds: success (a tile with a check), expired (an alert tile with a clock), redirecting (busy, status).
+.rds-state-block {
+  &--success,
+  &--expired {
+    padding: sp.$spacing-06 sp.$spacing-05;
+    text-align: start;
+    align-items: flex-start;
+  }
+
+  &--success .rds-state-block__icon {
+    fill: var(--cds-support-success);
+  }
+
+  &--expired .rds-state-block__icon {
+    fill: var(--cds-support-warning);
+  }
+
+  &--redirecting {
+    align-items: stretch;
+  }
+}
+

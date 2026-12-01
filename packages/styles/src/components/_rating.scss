@@ -140,8 +140,8 @@
   }
 
   .rds-rating-input__segment:has(.rds-rating-input__input:checked) {
-    background: var(--cds-interactive);
-    border-color: var(--cds-interactive);
+    background: var(--cds-button-primary);
+    border-color: var(--cds-button-primary);
   }
 
   .rds-rating-input__segment:has(.rds-rating-input__input:focus-visible) {

@@ -408,6 +408,14 @@ $_touch: tk.$touch-target;
     color: var(--cds-icon-primary);
   }
 
+  // Switcher tile without an icon: the app's first letter on the same tile.
+  &__switcher-tile {
+    @include type.type-style('heading-compact-01');
+    border: 1px solid var(--cds-border-subtle-01);
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+  }
+
   &__switcher-text {
     display: flex;
     flex: 1 1 auto;
@@ -467,3 +475,9 @@ $_touch: tk.$touch-target;
 .rds-app-shell__sidenav .rds-app-shell__icon-wrap > svg {
   fill: currentColor;
 }
+
+// Skip link inside the shell: first in the page, above the header.
+.rds-app-shell .rds-skip-link {
+  z-index: map.get(tk.$z-layers, 'bar');
+}
+

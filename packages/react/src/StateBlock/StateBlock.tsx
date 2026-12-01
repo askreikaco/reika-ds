@@ -1,7 +1,8 @@
 import type { ElementType, ReactNode } from 'react';
 import { Button, InlineLoading, InlineNotification, SkeletonText, Tile } from '@carbon/react';
+import { CheckmarkFilled, Time } from '@carbon/icons-react';
 
-export type StateKind = 'empty' | 'loading' | 'error' | 'locked' | 'notFound';
+export type StateKind = 'empty' | 'loading' | 'error' | 'locked' | 'notFound' | 'success' | 'expired' | 'redirecting';
 
 export interface StateBlockLabels {
   /** Error only: Retry button text. */
@@ -15,9 +16,9 @@ const DEFAULT_LABELS: Required<StateBlockLabels> = { retry: 'Retry', errorTitle:
 export interface StateBlockProps {
   kind: StateKind;
   title?: string;
-  /** Loading: text line shown beside a spinner. Other kinds: paragraph under the title. */
+  /** Loading and redirecting: text beside the spinner. Other kinds: paragraph under the title. */
   message?: ReactNode;
-  /** Carbon icon for the tile kinds (empty, locked, notFound). Error uses the notice icon. */
+  /** Carbon icon for the tile kinds (empty, locked, notFound, success, expired). Error uses the notice icon. */
   icon?: ElementType;
   action?: ReactNode;
   /** Error only: adds a Retry button. */
@@ -28,9 +29,10 @@ export interface StateBlockProps {
 
 const ICON_SIZE = 32;
 
-// One block for every empty, loading, error, locked and not-found state.
-// loading: skeleton, role status. error: inline notice, role alert, Retry when onRetry is set.
-// empty, locked, notFound: tile with optional icon, title, message and action.
+// One block for every empty, loading, error, locked, not-found, success, expired and redirecting state.
+// loading and redirecting: role status, aria-busy; error and expired: role alert (error is an inline notice, Retry
+// when onRetry is set); success: a tile with a check. empty, locked, notFound: tile with optional icon, title, message
+// and action.
 export function StateBlock({ kind, title, message, icon: Icon, action, onRetry, labels }: StateBlockProps) {
   const labelSet = { ...DEFAULT_LABELS, ...labels };
   if (kind === 'loading') {
@@ -39,6 +41,16 @@ export function StateBlock({ kind, title, message, icon: Icon, action, onRetry, 
         {title ? <p className="rds-state-block__title">{title}</p> : null}
         {message ? <InlineLoading status="active" description={message} /> : null}
         <SkeletonText paragraph lineCount={3} />
+      </div>
+    );
+  }
+
+  if (kind === 'redirecting') {
+    return (
+      <div className="rds-state-block rds-state-block--redirecting" data-kind={kind} role="status" aria-busy="true">
+        <InlineLoading status="active" description={title ?? message} />
+        {title && message ? <p className="rds-state-block__message">{message}</p> : null}
+        {action ? <div className="rds-state-block__actions">{action}</div> : null}
       </div>
     );
   }
@@ -65,6 +77,28 @@ export function StateBlock({ kind, title, message, icon: Icon, action, onRetry, 
           </div>
         ) : null}
       </div>
+    );
+  }
+
+  if (kind === 'expired') {
+    return (
+      <Tile className="rds-state-block rds-state-block--expired" data-kind={kind} role="alert">
+        <Time size={ICON_SIZE} className="rds-state-block__icon" aria-hidden="true" />
+        {title ? <p className="rds-state-block__title">{title}</p> : null}
+        {message ? <p className="rds-state-block__message">{message}</p> : null}
+        {action ? <div className="rds-state-block__actions">{action}</div> : null}
+      </Tile>
+    );
+  }
+
+  if (kind === 'success') {
+    return (
+      <Tile className="rds-state-block rds-state-block--success" data-kind={kind} role="status">
+        <CheckmarkFilled size={ICON_SIZE} className="rds-state-block__icon" aria-hidden="true" />
+        {title ? <p className="rds-state-block__title">{title}</p> : null}
+        {message ? <p className="rds-state-block__message">{message}</p> : null}
+        {action ? <div className="rds-state-block__actions">{action}</div> : null}
+      </Tile>
     );
   }
 

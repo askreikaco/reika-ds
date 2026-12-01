@@ -84,3 +84,75 @@
     gap: sp.$spacing-03;
   }
 }
+
+// Record header (RecordHeader): back link, title row with an external link, tags, actions. Wraps on phone.
+.rds-record-header {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: sp.$spacing-03 sp.$spacing-05;
+    min-inline-size: 0;
+  }
+
+  &__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+    min-inline-size: 0;
+  }
+
+  &__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-02 sp.$spacing-04;
+    min-inline-size: 0;
+  }
+
+  &__title {
+    @include type.type-style('heading-05');
+    margin: 0;
+    color: var(--cds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  // Back link (not the ghost button of PageHeader, so no pulled-back margin): a plain 44px link with the arrow.
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: sp.$spacing-02;
+    min-block-size: var(--rk-touch-min);
+    color: var(--cds-link-primary);
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+      outline-offset: var(--rk-focus-ring-inner);
+    }
+  }
+
+  &__tags,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-02;
+  }
+
+  &__ext {
+    display: inline-flex;
+    align-items: center;
+    gap: sp.$spacing-02;
+    min-block-size: var(--rk-touch-min);
+  }
+}
+

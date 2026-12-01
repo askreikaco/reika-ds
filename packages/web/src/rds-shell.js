@@ -162,10 +162,17 @@ function badgeLabel(badge, L) {
   return String(badge);
 }
 
+// Switcher tile: the app's icon, or its first letter when it has none (same tile for every row).
+function switcherTile(icon, name) {
+  if (icon) return `<span class="rds-app-shell__switcher-icon" aria-hidden="true">${iconOf(icon, 20)}</span>`;
+  const initial = String(name || '').trim().charAt(0).toUpperCase();
+  return `<span class="rds-app-shell__switcher-icon rds-app-shell__switcher-tile" aria-hidden="true">${esc(initial)}</span>`;
+}
+
 function switcherRow({ icon, name, sub, end, href: target, attrs }) {
   return (
     `<a class="rds-app-shell__switcher-row" href="${href(target)}"${attrs}>` +
-    (icon ? `<span class="rds-app-shell__switcher-icon" aria-hidden="true">${svgIcon(icon, 20)}</span>` : '') +
+    switcherTile(icon, name) +
     `<span class="rds-app-shell__switcher-text"><span class="rds-app-shell__switcher-name">${esc(name)}</span>` +
     (sub ? `<span class="rds-app-shell__switcher-sub">${esc(sub)}</span>` : '') +
     `</span><span class="rds-app-shell__switcher-end">${end}</span></a>`
@@ -188,7 +195,7 @@ function switcherMarkup(switcher, L, id) {
       : current
         ? ' aria-current="page"'
         : '';
-    return `<li>${switcherRow({ icon: null, name: app.label, sub: app.subtitle, end, href: app.href, attrs })}</li>`;
+    return `<li>${switcherRow({ icon: app.icon ?? null, name: app.label, sub: app.subtitle, end, href: app.href, attrs })}</li>`;
   });
   let signIn = '';
   if (switcher.signIn) {

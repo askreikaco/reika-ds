@@ -2,11 +2,31 @@
 
 ## Unreleased (1.0.0)
 
+- New: shell part 2 in `@reika-ds/react`: `Popover` (anchored panel, closes on outside click and Escape, flips at the viewport edge), `Menu` (arrows, Home and End, Escape returns focus, Tab closes), `Tooltip` (hover and focus, Escape hides, `aria-describedby`), `SkipLink`, `PublicFrame` and `AuthCard` (g100 top bar with the wordmark slot, card at the content width), `RecordHeader` (back link, title, tags, external link in a new tab, actions), `LanguageSelect` (vi, en, 简体中文, 日本語, 한국어), `SyncIndicator` (structural state `{ status, lastSyncAt, queued, error }`), `OutboxBanner`, `MaskedValue` (reveal only when `canReveal`), `LockedState`.
+- New: `StateBlock` kinds `success`, `expired`, `redirecting` (React).
+- Changed: `Toolbar` count badge on the phone Filter button (`filterCount`), active filter chips (`activeFilters`, each removable) and `onClearFilters`.
+- Changed: `ThemeChoice` is three 44px segments (radio inputs, arrow keys native) and applies the theme (`data-theme` on `<html>`, the Carbon theme class; `apply={false}` to opt out).
+- New: plain-HTML shell part 2 in `@reika-ds/web`: `tooltip`, `popover`, `pageHeader`, `recordHeader`, `skipLink`, `publicFrame`, `authCard`, `themeChoice`, `languageSelect`, `stateBlock` (success, error, expired, redirecting, empty), `lockedState`, `syncIndicator` and `syncText`, `outboxBanner`, `maskedValue`; `tooltipController`, `themeController`, `revealController`, `toolbarController` (controls.js), `applyTheme`.
+- Changed: `sheet()` takes `placement: 'panel'` (right panel from md, full screen on phone, fluid), `size: 'sm'`, `halves: true` (two-button footer), `submit: true` (error slot). `sheetController` takes `onSubmit`: a `[data-rds-submit]` handler that returns false or throws keeps the sheet open; a thrown message shows in the error slot.
+- Changed: `toolbar()` takes `filters` (inline on md and up, in a sheet behind a Filter button below 42rem through `toolbarController`), `filterCount`, `chips` and `clear`.
+- Changed: `menuController` keys: Home and End in menus; Tab closes a menu. `switcher` rows without an icon show the app's first letter on a tile.
+- New: `rds-app-frame` follows `themeController` (its `theme` attribute). `<rds-side-nav>` and `<rds-bottom-nav>` show server-rendered links before they are defined (`:not(:defined)`, web.css).
+- New: icons `locked`, `cloud-offline`, `renew`, `arrow-left`, `launch`, `error-filled`, `checkmark-filled`, `time` (Carbon 32px shapes, copied from `@carbon/icons`).
+- New: `@reika-ds/styles` partials `popover` (Popover, Menu, Tooltip, `.rds-ibtn`), `public-frame` (skip link, `.rds-link`, `.rds-vh`, `.rds-logo`), `status-extras` (theme choice, language select, sync, outbox, masked, locked); `rk-public-*` classes in `_utilities.scss` (publicFrame); record header and switcher tile in the shell SCSS.
+- Changed: `@reika-ds/styles` size guard re-baselined for the shell part 2 CSS (about 14 KB).
+- Demo: `dist/web-shell2.html` (every web piece, with `brand/reika-logo-*.png`) and `dist/web-shell2-nojs.html` (no script). Catalog: Menu and tooltip, RecordHeader and toolbar filters, PublicFrame, theme and language, States and sync.
+- Fix: the React catalog loads `@reika-ds/tokens` `tokens.css` (the `--rk-*` custom properties were missing there).
+
 - New: extras in `@reika-ds/react`: `Kanban` (columns with count, phone snap scroll, per-card Move to menu, optional native drag and drop), `RatingBars`, `ScoreBadge`, `RatingInput` (segmented 1-5 radiogroup, 44px), `ImageViewer` (dialog gallery: prev/next, ←/→, counter, caption, Esc, focus trap) and `ImageThumbGrid`, `RedactedText` (block variant), `PasskeyPictogram`, `AuthenticatorPictogram`, `EmailCodePictogram` (64px, token colours).
 - New: extras in `@reika-ds/web`: `kanban`, `ratingBars`, `scoreBadge`, `ratingInput`, `redactedText`, `thumbGrid`, `pictogram(name)`; the move menu is a `<details>` (no JS). `web-extras.html` demo.
 - New: 45 Carbon icons in `@reika-ds/web` `icon()` (Carbon 32px paths from `@carbon/icons`; the set is now 77). Full list in `packages/web/README.md`.
 - Styles: `_kanban`, `_rating`, `_image-viewer`, `_redacted-text`, `_pictogram`, `_visually-hidden` partials; bundle size guard re-baselined (about 11.8 KB).
 - Not in this release: QR code (`QRBlock`). No verified encoder yet; it is skipped rather than shipped unverified.
+- Fix: `--rk-auth-w` (27.5rem, 440px) token in `@reika-ds/tokens`; `AuthCard` and `authCard()` cap at it (16px gutters on phone).
+- Fix: selected segments (`ThemeChoice`, `SegmentedControl`, `RatingInput`) fill with `--cds-button-primary` (dark 3.35:1 before, 5.00:1 now with white text); contrast test covers both themes.
+- Fix: the sign-in button inside `PublicFrame` uses the brand modifier (`Button brand`, `button(label, { brand: true })`).
+- Docs: `packages/web/README.md` lists the shell part 2 helpers with one example each.
+- Size guard re-baselined after the merge with main (#60): 217971 bytes.
 - New: `Button` (`@reika-ds/react`) and `button()` (`@reika-ds/web`) share one markup and styles (`_button.scss`; web.css mirrors them). Kinds follow Carbon: `primary`, `secondary`, `tertiary`, `ghost`, `danger` (red solid fill, Carbon's danger), `danger-tertiary` (red outline), `danger-ghost` (red text). `danger-solid` is an accepted alias of `danger`. Sizes sm 32px, md 44px, lg 48px. Options: `wide`, `iconOnly` with `count`, `icon` (trailing), `loading` (spinner, aria-busy), `brand` (signed-out pages), `idp` (48px identity-provider button with a logo slot).
 - Breaking: `@reika-ds/react` `Button` is the new implementation (it was a Carbon passthrough). Carbon's meanings are kept: `danger` is the red fill, and the web class `rds-btn--danger` is the same fill. Mapping for HUB: `.app-btn--danger` (outline) → `danger-tertiary`; the old text-only red `danger` is now `danger-ghost`.
 - New: `InlineNotification` (`@reika-ds/react`): `text`, `action`, `wide` (no 46rem cap); role status for info and success, alert for warning and error. Web: `notice()`.
