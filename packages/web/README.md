@@ -145,8 +145,39 @@ the modal scrim is `--rk-scrim` (Carbon overlay in both themes).
 ### button
 Text button: `primary`, `outline`, `ghost`, `danger`; `href` renders a link styled as a button.
 
+## Web components (app shell)
+
+`dist/rds-shell.js` defines the REIKA app shell as custom elements for plain HTML pages (no build, no React). It renders the
+same DOM and classes as the React `AppShell` (README "Plain HTML" in the repo root), in the light DOM, so the shared CSS applies.
+
+```html
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="reika-ds.min.css">
+<rds-app-frame app-name="Example app" current="tasks" page-title="Tasks" persist-key="example.nav" intercept-links>
+  <button slot="header-end" type="button">Action</button>
+  <!-- page content -->
+</rds-app-frame>
+<script type="module" src="rds-shell.js"></script>
+<script type="module">
+  const frame = document.querySelector('rds-app-frame');
+  frame.nav = { groups: [{ id: 'work', label: 'Work', items: [{ id: 'tasks', label: 'Tasks', href: '#tasks', badge: 4 }] }], tabs: [{ id: 'tasks', label: 'Tasks', href: '#tasks' }], more: { id: 'more', href: '#more' } };
+  frame.switcher = { apps: [{ id: 'bot', label: 'Reika Bot', href: '#bot' }], currentId: 'bot' };
+  frame.back = { href: '#home', phoneOnly: true };      // or { onClick: fn }
+  frame.addEventListener('rds-navigate', (e) => route(e.detail.href));
+</script>
+```
+
+- `<rds-app-frame>`: attributes `app-name`, `current` (id of the current item), `page-title` (phone header title), `theme` (white, g10, g90, g100), `persist-key` (rail or expanded choice in localStorage, guarded), `no-collapse`, `task-mode` (no bottom tabs), `intercept-links`. Children with `slot="header-end"` go to the header's right side; other children are the page content. Properties: `nav` ({groups, tabs, more, moreActive}), `switcher` ({apps, currentId, signIn}), `back` ({href | onClick, label, phoneOnly}), `appIcon` (SVG markup), `labels`.
+- `<rds-side-nav>` (42rem and up) and `<rds-bottom-nav>` (below 42rem) work alone: `items` (groups, or a flat list for the side nav; the tabs for the bottom nav), `current`, `more`, `moreActive`, `persist-key`, `no-collapse`, `intercept-links`.
+- Nav items: `{ id, label, href, icon, badge, dot }`. `icon` is SVG markup from the host (a 32-grid Carbon icon); `badge` a count; `dot` a small indicator.
+- `intercept-links`: a same-origin click on a nav link, tab, back link or switcher row is cancelled and fires `rds-navigate` (bubbles) with `detail.href`. Without it the links behave as normal anchors.
+- The side nav and the bottom tabs switch in CSS only. JS reads the width for the header (switch or back), the tab bar state and the default rail (expanded from 66rem).
+- Aliases `<rk-app-frame>`, `<rk-side-nav>`, `<rk-bottom-nav>` are the same elements.
+- Offline: `rds-shell.js`, `reika-ds.min.css` and `fonts/` (copied from `@reika-ds/styles`) are everything a page needs. The catalogue page `web-components.html` is the demo.
+
 ## Tests
 `npm test -w packages/web`: escaping and unsafe links, structure and a11y attributes per component and variant, the
 menu controller in jsdom (toggle, Escape, outside tap, switching, selection, arrow keys), CSS rules (no raw hex/px/
 rem, no numeric z-index, no width media queries, hover only under `(hover: hover)`, every emitted class styled),
-deterministic build. `npm run lint -w packages/web` runs the consumer lint on `web.css`.
+deterministic build; the shell elements in jsdom (render, current, rail persist, phone and desktop, rds-navigate, switcher, standalone nav). `npm run lint -w packages/web` runs the consumer lint on `web.css`.
