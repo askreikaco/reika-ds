@@ -15,6 +15,9 @@ export interface DistTokens {
   sources: Record<string, string>;
 }
 export const distTokens = (): DistTokens => JSON.parse(dist('tokens.json')) as DistTokens;
+// tokens.literal.json: email-safe literals, { light, dark, email }.
+export const distExport = (): { light: Record<string, string>; dark: Record<string, string>; email: Record<string, unknown> } =>
+  JSON.parse(dist('tokens.literal.json')) as { light: Record<string, string>; dark: Record<string, string>; email: Record<string, unknown> };
 
 // Parses "--name: value;" declarations inside the block that starts at `selector`.
 export function cssBlock(css: string, selector: string): Record<string, string> {

@@ -5,8 +5,16 @@
 - New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
 - New: `Field` `layout="inline"` and a required mark; error text has an icon.
 - Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).
-- Styles: `_form-input.scss` mixins; bundle size guard re-baselined (about 31 KB of new component CSS).
-- Not in this batch: web/plain-HTML helpers for the interactive controls; `Field` inline layout is not yet side by side.
+- New: plain-HTML forms in `@reika-ds/web`: `field`, `input`, `textarea`, `select`, `searchInput`, `passwordInput`, `otpInput`, `numberInput`, `dateInput`, `checkbox`, `radio`, `radioGroup`, `toggle`, `segmented`, `combobox`, `fileUpload`, `copyField`, `formSection`, `formActions`, `fieldGrid`; `enhanceForms(root)` adds the JS behaviour. Forms submit without JS.
+- Styles: `_form-input.scss` mixins; bundle size guard re-baselined (about 37 KB of new component CSS).
+- Fix: `Field` `layout="inline"` is side by side from md, stacked on phone.
+- New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
+- New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
+- New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.
+- New: `@reika-ds/tokens` `--rk-radius` (0), `--rk-cat-1..5` (per theme), `--rk-brand-green-hover` and `-active`.
+- Changed: `--rk-radius-pill` is 999px (was 62.5rem); tags and chips only.
+- New: `dist/tokens.literal.json`: email-safe export (`light`, `dark`, `email`; literals only, no `var()` or `color-mix`). `dist/tokens.json` keeps its resolved shape.
+- New: `dist/frappe-bridge.css`: Frappe desk variables mapped to REIKA tokens.
 
 ## 0.5.2: packaging — ESM import extensions, React 19 peer range
 
