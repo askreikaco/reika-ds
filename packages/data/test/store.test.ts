@@ -132,6 +132,25 @@ describe('outbox', () => {
   });
 });
 
+describe('multi-account isolation', () => {
+  it('two accounts on the same store name do not see each other, and wipe() of one leaves the other intact', async () => {
+    const other = `user-${crypto.randomUUID()}`;
+    const a = await createStore(opts(userId));
+    const b = await createStore(opts(other));
+    await a.put('notes', { id: 'shared-id', owner: 'a' });
+    await b.put('notes', { id: 'b-only', owner: 'b' });
+
+    expect((await b.list('notes')).map((r) => r.id)).toEqual(['b-only']);
+    expect(await b.get('notes', 'shared-id')).toBeUndefined();
+
+    await a.wipe();
+    await expect(a.list('notes')).rejects.toThrow();
+    expect((await b.list('notes')).map((r) => r.id)).toEqual(['b-only']);
+    expect((await b.outbox()).length).toBe(1);
+    b.close();
+  });
+});
+
 describe('delete validation', () => {
   it('rejects an empty or non-string id, like put', async () => {
     const s = await createStore(opts(userId));

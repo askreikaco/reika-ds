@@ -74,6 +74,14 @@ When blocked, the app should warn the owner and offer `exportEncrypted`. The sto
 - Export: `exportEncrypted(passphrase)` is PBKDF2-SHA-256 (210,000 iterations, 16-byte salt) with AES-GCM-256.
   Layout: `"RDX1" | salt | iv | ciphertext`. A wrong passphrase makes `decryptExport` throw.
 
+## Multi-account
+
+- One store per signed-in account. The DB name is `name` + `sha256(userId)`, and each account has its own non-extractable key.
+- Switching accounts: open the other account's store and close the current one (`close()`). Nothing is wiped.
+- Signing out of one account: call `wipe()` on that account's store only. Before wiping, check its outbox: if `outbox()` is not empty, warn the owner and offer `exportEncrypted` (the same unsent-writes guard as expiry). The app enforces this guard; `wipe()` itself does not check it.
+- Revoke and expiry act on that account's store only.
+- Records are never shared between stores, even with the same `name`.
+
 ## Threat model (honest limit)
 
 Protects data at rest from other users and other browser profiles, and after sign-out (the key and the
