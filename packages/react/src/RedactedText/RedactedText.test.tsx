@@ -11,11 +11,13 @@ describe('RedactedText', () => {
     expect(el).toHaveTextContent('Hidden for privacy');
   });
 
-  it('block variant and a translated label (long Vietnamese text)', () => {
+  it('block variant; the long label is only the accessible name, the visible text is the short placeholder', () => {
     const text = 'Đã ẩn vì lý do quyền riêng tư và bảo mật dữ liệu cá nhân';
-    render(<RedactedText block label={text} />);
+    render(<RedactedText block label={text} placeholder="Đã ẩn" />);
     const el = screen.getByRole('img', { name: text });
     expect(el).toHaveClass('rds-redacted--block');
-    expect(el).toHaveTextContent(text);
+    expect(el).toHaveAttribute('title', text);
+    expect(el).toHaveTextContent('Đã ẩn');
+    expect(el).not.toHaveTextContent(text);
   });
 });

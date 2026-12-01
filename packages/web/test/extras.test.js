@@ -92,9 +92,10 @@ describe('rating', () => {
 
 describe('redactedText and thumbGrid', () => {
   it('redactedText: default and block variant, long Vietnamese label', () => {
-    const root = dom(redactedText({ block: true, label: 'Đã ẩn vì quyền riêng tư' }));
+    const root = dom(redactedText({ block: true, label: 'Đã ẩn vì quyền riêng tư', placeholder: 'Đã ẩn' }));
     const el = root.querySelector('[role="img"]');
     expect(el.getAttribute('aria-label')).toBe('Đã ẩn vì quyền riêng tư');
+    expect(el.textContent).toBe('Đã ẩn');
     expect(el.classList.contains('rds-redacted--block')).toBe(true);
     expect(dom(redactedText()).querySelector('[aria-label="Hidden for privacy"]')).not.toBeNull();
   });

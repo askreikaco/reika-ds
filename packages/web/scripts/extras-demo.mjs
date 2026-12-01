@@ -34,7 +34,7 @@ export function renderExtrasDemo() {
       moveHref: (card, from, to) => `#${card.id}-${from}-${to}`,
     })),
     section('Rating', `<div class="extras-demo__row">${cell('bars', ratingBars({ label: 'Example ratings', criteria }))}${cell('overall score', scoreBadge({ score: 3.7, label: 'Overall' }))}${cell('segmented input', ratingInput({ name: 'rate', label: 'Example rating', criteria: criteria.slice(0, 2), value: { fit: 4 } }))}</div>`),
-    section('Redacted text', `<div class="extras-demo__row">${cell('inline', `<p>Example balance: ${redactedText()}</p>`)}${cell('Vietnamese label, inline', `<p>${redactedText({ label: 'Đã ẩn vì quyền riêng tư và bảo mật dữ liệu cá nhân' })}</p>`)}</div>${redactedText({ block: true })}`),
+    section('Redacted text', `<div class="extras-demo__row">${cell('inline', `<p>Example balance: ${redactedText()}</p>`)}${cell('Vietnamese, short placeholder', `<p>${redactedText({ label: 'Đã ẩn vì quyền riêng tư và bảo mật dữ liệu cá nhân', placeholder: 'Đã ẩn' })}</p>`)}</div>${redactedText({ block: true })}`),
     section('Thumbnails', thumbGrid({ images, label: 'Example gallery' })),
   ].join('');
 

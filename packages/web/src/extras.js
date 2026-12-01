@@ -98,11 +98,12 @@ export function ratingInput(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // redactedText: a placeholder for a value the viewer may not see. The value itself is never written to the page.
 // ---------------------------------------------------------------------------------------------------------------
-/** @param {{ label?: string, block?: boolean }} [o] */
+/** @param {{ label?: string, placeholder?: string, block?: boolean }} [o] label = accessible name and tooltip; placeholder = visible text. */
 export function redactedText(o = {}) {
   const label = o.label ?? 'Hidden for privacy';
+  const placeholder = o.placeholder ?? 'Hidden for privacy';
   const cls = ['rds-redacted', o.block ? 'rds-redacted--block' : ''].filter(Boolean).join(' ');
-  return `<span${attrs({ class: cls, role: 'img', 'aria-label': label })}><span class="rds-redacted__text" aria-hidden="true">${esc(label)}</span></span>`;
+  return `<span${attrs({ class: cls, role: 'img', 'aria-label': label, title: label })}><span class="rds-redacted__text" aria-hidden="true">${esc(placeholder)}</span></span>`;
 }
 
 // thumbGrid: square thumbnails in a grid. Each one links to the full image (opens without JS).

@@ -8,13 +8,25 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  container-type: inline-size;
 
   &__row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;
     align-items: center;
     gap: sp.$spacing-03;
     min-inline-size: 0;
+  }
+
+  // Below 24rem of container width the label sits above the bar; the value stays beside the bar.
+  @container (max-width: 24rem) {
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    &__label {
+      grid-column: 1 / -1;
+    }
   }
 
   &__label {

@@ -16,7 +16,7 @@ const bundle = dist('reika-ds.css');
 // SegmentedControl, Combobox, FileUpload, CopyField, FormSection, FormActions, FieldGrid, inline Field), about 31 KB.
 // Re-baselined again for the plain-HTML forms CSS (toggle, search, segmented radios, details summary): about 6 KB more.
 // Re-baselined again for 1.0 extras: pictogram, kanban, rating, redacted text, image viewer, visually hidden (about 11.8 KB).
-const BUNDLE_BYTES_BEFORE = 171164;
+const BUNDLE_BYTES_BEFORE = 171390;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {
