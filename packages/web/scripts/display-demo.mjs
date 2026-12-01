@@ -17,7 +17,7 @@ const people = [
   { id: 'c', name: 'Lê Thị Cúc', amount: '9.000', status: 'Từ chối', active: 'Có' },
 ];
 const cols = [
-  { key: 'name', header: 'Họ và tên', sortable: true, sort: 'desc', sortHref: '#sort-name' },
+  { key: 'name', header: 'Họ và tên', sortable: true, sort: 'desc', sortHref: '#sort-name', truncate: true },
   { key: 'amount', header: 'Số tiền', numeric: true, sortable: true, sortHref: '#sort-amount' },
   { key: 'status', header: 'Trạng thái' },
   { key: 'active', header: 'Hiện' },
@@ -25,7 +25,7 @@ const cols = [
 const tableRows = people.map((p) => ({
   id: p.id,
   href: `#row-${p.id}`,
-  cells: { name: p.name, amount: p.amount, status: raw(W.tag(p.status, { tone: p.status === 'Đã duyệt' ? 'ok' : p.status === 'Từ chối' ? 'err' : 'warn', size: 'sm' })), active: p.active },
+  cells: { name: { text: p.name, title: p.name }, amount: p.amount, status: raw(W.tag(p.status, { tone: p.status === 'Đã duyệt' ? 'ok' : p.status === 'Từ chối' ? 'err' : 'warn', size: 'sm' })), active: p.active },
   menu: [{ label: 'Sửa hồ sơ', value: 'edit' }, { label: 'Xóa hồ sơ', value: 'del', tone: 'danger' }],
   actions: '',
 }));
@@ -110,10 +110,12 @@ export function renderDisplayDemo() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="brand/reika-logo-light.png">
 <title>@reika-ds/web display kit demo</title>
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="reika-ds.min.css">
 <link rel="stylesheet" href="web.css">
-<link rel="stylesheet" href="web-container.css">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 body { margin: 0; background: var(--cds-background); color: var(--cds-text-primary); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: var(--rk-fs-3); line-height: var(--rk-lh-3); }
 .demo { max-inline-size: 72rem; margin-inline: auto; padding: var(--rk-sp-05); display: grid; gap: var(--rk-sp-07); }

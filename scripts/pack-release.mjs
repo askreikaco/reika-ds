@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_URL = 'https://github.com/askreikaco/reika-ds';
-export const PACKAGE_DIRS = ['tokens', 'styles', 'react', 'web', 'data'];
+export const PACKAGE_DIRS = ['tokens', 'styles', 'react', 'web', 'data', 'assets'];
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function tarballName(pkgName, version) {
@@ -101,7 +101,8 @@ export function packRelease({ root = ROOT, outDir = join(root, 'release') } = {}
 
   execFileSync(
     'npm',
-    ['run', 'build', '--if-present', ...packages.flatMap((p) => ['-w', p.name])],
+    // assets is not built here: its files are committed, and its build regenerates (and briefly deletes) them.
+    ['run', 'build', '--if-present', ...packages.filter((p) => p.name !== '@reika-ds/assets').flatMap((p) => ['-w', p.name])],
     { cwd: root, stdio: 'inherit' },
   );
 

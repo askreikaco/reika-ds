@@ -44,7 +44,7 @@ All are `--rk-*` custom properties in `tokens.css` (and `$` variables in `_token
 | `--rk-ease-standard` / `-entrance` / `-exit` | Carbon productive curves | Matching easing for the durations. |
 | `--rk-tile`, `--rk-tile-sm` | 2.5rem, 2rem | Avatar/surname tile in list rows; compact rows and pickers. |
 | `--rk-tile-1` … `--rk-tile-8` | Carbon purple70/60, green60/60, blue70/60, orange70/60, teal70/60, magenta70/60, cyan70/60, red70/60 | Categorical fill for surname or family tiles (white text on top). Tested: text ≥ 4.5:1 on every tile, tile ≥ 3:1 against background and layer-01 in both themes. |
-| `--rk-radius-pill` | 62.5rem | The only rounded shape: chips and tags. Everything else keeps radius 0. |
+| `--rk-radius-pill` | 999px | The only rounded shapes: chips and tags, and the toggle switch (track and thumb). Everything else keeps radius 0. |
 | `--rk-shadow-pop` | `0 0.125rem 0.375rem var(--cds-shadow)` | Overlays only (menus, sheets, toasts). Surfaces keep `--rk-shadow: none`. |
 | `--rk-z-sticky`, `--rk-z-pop`, `--rk-z-modal` | 40, 8000, 8500 | Added layers: sticky toolbars (below the app bar), menus/popovers, modal sheets (below toasts). App layers raised 1, bar 50, shell 100, toast 9000 unchanged. |
 
@@ -88,7 +88,7 @@ Values keep the units of their source: `rem` for lengths, `px` numbers for icon 
 | `--rk-w-xs` / `-sm` / `-md` / `-lg` | 140 / 180 / 200 / 300px | Fixed widths. `--rk-content-w` stays 40rem (640px). |
 | `--rk-email-w` | 600px | Email container. |
 | `--rk-radius` | 0 | Square default. |
-| `--rk-radius-pill` | 999px | Tags and chips only. |
+| `--rk-radius-pill` | 999px | Tags, chips and the toggle switch (track and thumb). Deliberate exception to radius 0. |
 | `--rk-bp-sm` / `-md` / `-lg` / `-xlg` / `-max` | 320 / 672 / 1056 / 1312 / 1584px | Carbon grid. `--rk-bp-legacy` 767px = below md (old cut-off). |
 | `--rk-control-h` | 48px | Large control height. |
 | `--rk-focus-ring-w` | 2px | Alias of `--rk-focus-ring-outer`. |

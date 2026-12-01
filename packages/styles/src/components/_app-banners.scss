@@ -31,8 +31,9 @@
   max-inline-size: tk.$measure-form;
   margin-inline: auto;
   padding: sp.$spacing-04 sp.$spacing-05;
-  background: var(--cds-inverse-01, var(--cds-layer-accent-01));
-  color: var(--cds-text-inverse, var(--cds-text-primary));
+  // The inverse pair (as the Toast): readable in light and dark, the text is the inverse text colour.
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
   box-shadow: tk.$shadow-pop;
 
   &__text {
@@ -43,5 +44,12 @@
   &__actions {
     display: flex;
     gap: sp.$spacing-03;
+  }
+
+  // Dismiss (tertiary) on the inverse surface: inverse text and outline, so it reads in light and dark.
+  .cds--btn--tertiary {
+    color: var(--cds-text-inverse);
+    border-color: var(--cds-text-inverse);
+    background: transparent;
   }
 }

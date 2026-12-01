@@ -116,8 +116,8 @@
 
   // Brand: signed-out pages only (public and auth). Green fill, white text.
   &--brand.rds-btn--primary { background: var(--rk-brand-green); color: var(--rk-brand-white); }
-  &--brand.rds-btn--primary:hover,
-  &--brand.rds-btn--primary:active:not(:disabled) { background: var(--rk-brand-teal); }
+  &--brand.rds-btn--primary:hover { background: var(--rk-brand-green-hover); }
+  &--brand.rds-btn--primary:active:not(:disabled) { background: var(--rk-brand-green-active); }
 
   // Identity provider ("Continue with Google"): full width, 48px, logo left, label left, layer background.
   &--idp {

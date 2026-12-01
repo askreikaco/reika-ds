@@ -32,11 +32,13 @@
     pointer-events: none;
   }
 
+  // The switch is a pill: the one deliberate radius on an otherwise square UI (token --rk-radius-pill, as tags).
   .rds-toggle__track {
     position: relative;
     flex-shrink: 0;
     inline-size: 3rem;
     block-size: 1.5rem;
+    border-radius: var(--rk-radius-pill);
     background: var(--cds-border-strong-01);
     transition: background-color var(--cds-duration-fast-02, 110ms) ease;
 
@@ -47,6 +49,7 @@
       inset-inline-start: 0.25rem;
       inline-size: 1rem;
       block-size: 1rem;
+      border-radius: var(--rk-radius-pill);
       background: var(--cds-background);
       transition: transform var(--cds-duration-fast-02, 110ms) ease;
     }
@@ -74,6 +77,20 @@
   &:has(.rds-toggle__input:disabled) {
     cursor: not-allowed;
     color: var(--cds-text-disabled);
+  }
+}
+
+// React Toggle (Carbon's switch inside the rds-toggle wrapper): the same pill track and thumb, and the state text
+// stays visible (labelA/labelB), so the switch reads as on or off in tables and settings rows.
+.rds-toggle:not(label) {
+  .cds--toggle__switch,
+  .cds--toggle__switch::before,
+  .cds--toggle__button:focus + .cds--toggle__label .cds--toggle__switch::after {
+    border-radius: var(--rk-radius-pill);
+  }
+
+  .cds--toggle__text {
+    white-space: nowrap;
   }
 }
 

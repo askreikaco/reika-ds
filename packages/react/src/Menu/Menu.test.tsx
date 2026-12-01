@@ -74,3 +74,36 @@ describe('Menu keyboard', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });
+
+describe('Menu radio and checkbox items', () => {
+  const checkItems = [
+    { id: 'small', label: 'Example small', type: 'radio' as const, checked: true },
+    { id: 'large', label: 'Example large', type: 'radio' as const, checked: false },
+    { id: 'wrap', label: 'Example wrap', type: 'checkbox' as const, checked: true },
+    { id: 'plain', label: 'Example plain' },
+  ];
+
+  it('renders menuitemradio and menuitemcheckbox with aria-checked, and a check mark on each', async () => {
+    render(<Menu trigger={<button type="button">Example view</button>} items={checkItems} label="Example view menu" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Example view' }));
+    await flush();
+    expect(screen.getByRole('menuitemradio', { name: 'Example small' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: 'Example large' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Example wrap' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Example plain' })).not.toHaveAttribute('aria-checked');
+    expect(screen.getByRole('menuitemradio', { name: 'Example small' }).querySelector('.rds-menu__check')).not.toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Example plain' }).querySelector('.rds-menu__check')).toBeNull();
+  });
+
+  it('arrow keys move across radio and checkbox items too', async () => {
+    render(<Menu trigger={<button type="button">Example view</button>} items={checkItems} label="Example view menu" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Example view' }));
+    await flush();
+    const first = screen.getByRole('menuitemradio', { name: 'Example small' });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitemradio', { name: 'Example large' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('menuitemradio', { name: 'Example large' }), { key: 'End' });
+    expect(screen.getByRole('menuitem', { name: 'Example plain' })).toHaveFocus();
+  });
+});

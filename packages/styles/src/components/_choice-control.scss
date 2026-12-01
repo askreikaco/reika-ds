@@ -61,3 +61,30 @@
     @include type.type-style('body-compact-01');
   }
 }
+
+// SegmentedControl / range (Carbon ContentSwitcher). Up to 4 options: the labels wrap to a second line instead of
+// ellipsis. More than 4: one row that scrolls sideways and snaps to each option. Selectors are 3 classes deep to beat
+// Carbon's :not() rules; the reika styles load after Carbon.
+.rds-choice--wrap .cds--content-switcher .cds--content-switcher-btn {
+  flex: 1 1 5.5rem;
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: 2.75rem;
+  white-space: normal;
+  overflow: visible;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rds-choice--scroll .cds--content-switcher {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.rds-choice--scroll .cds--content-switcher .cds--content-switcher-btn {
+  flex: 0 0 auto;
+  inline-size: auto;
+  min-inline-size: 7rem;
+  scroll-snap-align: start;
+}

@@ -51,6 +51,19 @@ describe('tokens.json: email-safe literal export', () => {
     expect(e.dark['rk-focus-ring-w']).toBe('2px');
   });
 
+  it('field-01/02 and the shadow tokens are exported as literals in both themes', () => {
+    expect(e.light['cds-field-01']).toBe('#ffffff');
+    expect(e.light['cds-field-02']).toBe('#f4f4f4');
+    expect(e.dark['cds-field-01']).toBe('#262626');
+    expect(e.dark['cds-field-02']).toBe('#393939');
+    for (const k of ['rk-shadow', 'rk-shadow-pop']) {
+      expect(e.light[k], `light ${k}`).toBeDefined();
+      expect(e.dark[k], `dark ${k}`).toBeDefined();
+    }
+    expect(e.light['rk-shadow']).toBe('none');
+    expect(e.light['rk-shadow-pop']).toBe('0 0.125rem 0.375rem rgba(0, 0, 0, 0.3)');
+  });
+
   it('chart categorical tokens: cat-N equal chart-N in each theme', () => {
     expect(e.light['rk-cat-1']).toBe(e.light['rk-chart-1']);
     expect(e.dark['rk-cat-1']).toBe(e.dark['rk-chart-1']);

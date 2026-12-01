@@ -110,8 +110,10 @@ export function ChoiceControl({ variant, options, value, onChange, size = 'md', 
   }
 
   // segmented and range: the same Carbon ContentSwitcher. range differs only in the options it is given.
+  // Up to 4 options: labels wrap onto a second line. More: one row that scrolls sideways, snapping to each option.
+  const layout = options.length <= 4 ? 'rds-choice--wrap' : 'rds-choice--scroll';
   return (
-    <div className={`rds-choice rds-choice--${variant}`}>
+    <div className={`rds-choice rds-choice--${variant} ${layout}`}>
       <ContentSwitcher
         size={size}
         aria-label={label}

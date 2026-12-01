@@ -29,6 +29,12 @@ function useHash(): string {
 
 export function App() {
   const [theme, setTheme] = useState<CatalogTheme>(initialTheme);
+  // Carbon's theme class on body too, so the page background and text follow the theme outside the Theme wrapper.
+  useEffect(() => {
+    const cls = `cds--${theme}`;
+    document.body.classList.add(cls);
+    return () => document.body.classList.remove(cls);
+  }, [theme]);
   const current = routeFor(useHash());
   const { Page } = current;
   const { framed, demo } = framedParams();

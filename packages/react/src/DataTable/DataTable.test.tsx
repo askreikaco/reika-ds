@@ -127,3 +127,40 @@ describe('DataTable', () => {
     expect(container.querySelector('.rds-data-table__list')).toBeNull();
   });
 });
+
+describe('DataTable cell objects and truncate', () => {
+  beforeEach(() => setViewport('desktop'));
+  afterEach(() => setViewport('desktop'));
+
+  const columns = [
+    { key: 'name', header: 'Example name', truncate: true },
+    { key: 'note', header: 'Example note' },
+  ];
+
+  it('a cell object renders its text escaped, with the title attribute and an optional link', () => {
+    const rows: DataTableRow[] = [{ id: 'r1', name: { text: '<b>Example</b>', title: 'Full <i>name</i>', href: '#example' }, note: 'x' }];
+    const { container } = render(<DataTable columns={columns} rows={rows} caption="Example table" />);
+    expect(container.querySelector('td b')).toBeNull();
+    const link = screen.getByRole('link', { name: '<b>Example</b>' });
+    expect(link).toHaveAttribute('href', '#example');
+    expect(link).toHaveClass('rds-data-table__cell-link');
+    expect(container.querySelector('td[title]')).toHaveAttribute('title', 'Full <i>name</i>');
+  });
+
+  it('a truncate column: one-line ellipsis span and the td class; the title defaults to the text', () => {
+    const rows: DataTableRow[] = [{ id: 'r1', name: 'Example long name', note: 'x' }];
+    const { container } = render(<DataTable columns={columns} rows={rows} caption="Example table" />);
+    const span = container.querySelector('span.rds-data-table__ellipsis');
+    expect(span).toHaveAttribute('title', 'Example long name');
+    expect(span?.closest('td')).toHaveClass('rds-data-table__truncate');
+    expect(container.querySelectorAll('.rds-data-table__truncate')).toHaveLength(1);
+  });
+
+  it('without truncate the cell has no ellipsis span; a cell object title wins over the text', () => {
+    const rows: DataTableRow[] = [{ id: 'r1', name: { text: 'Example', title: 'Shown in title' }, note: 'plain' }];
+    const { container } = render(<DataTable columns={[{ key: 'name', header: 'Example name', truncate: true }, { key: 'note', header: 'Example note' }]} rows={rows} caption="Example table" />);
+    expect(container.querySelector('span.rds-data-table__ellipsis')).toHaveAttribute('title', 'Shown in title');
+    const noteCell = screen.getByText('plain').closest('td');
+    expect(noteCell?.querySelector('.rds-data-table__ellipsis')).toBeNull();
+  });
+});

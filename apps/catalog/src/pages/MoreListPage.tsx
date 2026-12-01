@@ -55,13 +55,15 @@ export function MoreListPage() {
           <button type="button" className="catalog__button" onClick={() => setUpdateOpen(true)}>
             Show toast
           </button>
-          <UpdateToast
-            open={updateOpen}
-            title="A new version is ready."
-            actionLabel="Reload"
-            onReload={() => setUpdateOpen(false)}
-            onDismiss={() => setUpdateOpen(false)}
-          />
+          <div className="rds-toast-region">
+            <UpdateToast
+              open={updateOpen}
+              title="A new version is ready."
+              actionLabel="Reload"
+              onReload={() => setUpdateOpen(false)}
+              onDismiss={() => setUpdateOpen(false)}
+            />
+          </div>
         </Cell>
       </Section>
     </>

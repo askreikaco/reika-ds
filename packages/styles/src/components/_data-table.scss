@@ -83,6 +83,39 @@
   &__toggle {
     inline-size: 1%;
     white-space: nowrap;
+
+    // The top label is visually hidden here (the column header is the visible label); it stays in the DOM for screen
+    // readers, and the On/Off state text beside the switch is visible.
+    .cds--toggle__label-text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  // truncate column: one line, ellipsis. The cell gives way to the other columns; the title attribute has the full text.
+  &__truncate {
+    max-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  &__ellipsis {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__cell-link {
+    color: var(--cds-link-primary);
   }
 
   // Column picker: a native disclosure, works without JS, sits in the toolbar strip.

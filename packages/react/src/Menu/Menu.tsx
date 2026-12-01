@@ -10,7 +10,12 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
+import { Checkmark } from '@carbon/icons-react';
 import { usePopup } from '../internal/popup.js';
+
+function cx(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(' ');
+}
 
 export interface MenuItem {
   id: string;
@@ -21,6 +26,9 @@ export interface MenuItem {
   disabled?: boolean;
   /** A separator line before this item. */
   divider?: boolean;
+  /** radio / checkbox: role menuitemradio / menuitemcheckbox with aria-checked and a check mark. Pass checked. */
+  type?: 'radio' | 'checkbox';
+  checked?: boolean;
 }
 
 export interface MenuProps {
@@ -47,7 +55,7 @@ export function Menu({ trigger, items, label }: MenuProps) {
 
   usePopup({ open, onClose: close, triggerRef, panelRef });
 
-  const itemEls = () => [...(panelRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])];
+  const itemEls = () => [...(panelRef.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
 
   // Focus the first item after the menu renders.
   const openAndFocus = () => {
@@ -100,15 +108,21 @@ export function Menu({ trigger, items, label }: MenuProps) {
                 {item.divider ? <div className="rds-menu__sep" role="separator" /> : null}
                 <button
                   type="button"
-                  role="menuitem"
+                  role={item.type ? `menuitem${item.type}` : 'menuitem'}
+                  aria-checked={item.type ? Boolean(item.checked) : undefined}
                   tabIndex={-1}
                   disabled={item.disabled}
-                  className={item.tone === 'danger' ? 'rds-menu__item rds-menu__item--danger' : 'rds-menu__item'}
+                  className={cx(
+                    'rds-menu__item',
+                    item.tone === 'danger' && 'rds-menu__item--danger',
+                    item.type && 'rds-menu__item--checkable',
+                  )}
                   onClick={() => {
                     close(true);
                     item.onSelect?.();
                   }}
                 >
+                  {item.type ? <Checkmark aria-hidden="true" className="rds-menu__check" /> : null}
                   {item.label}
                 </button>
               </div>

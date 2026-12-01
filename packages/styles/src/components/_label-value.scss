@@ -45,8 +45,9 @@
     gap: sp.$spacing-03;
   }
 
+  // Dense: the label and the value stay close, with the small spacing token between them (not zero).
   &--dense &__pair {
-    gap: 0;
+    gap: var(--rk-sp-02);
   }
 
   &--dense &__value {

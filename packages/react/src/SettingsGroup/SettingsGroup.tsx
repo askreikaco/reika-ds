@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
-import { InlineNotification, Stack, Toggle } from '@carbon/react';
+import { InlineNotification, Stack } from '@carbon/react';
+import { Toggle } from '../Wrappers/Wrappers.js';
 import { Checkmark } from '@carbon/icons-react';
 
 export type SettingsStatusKind = 'saved' | 'saving' | 'error';
@@ -28,6 +29,9 @@ export interface SettingsRow {
 }
 
 export interface SettingsGroupLabels {
+  /** Toggle state text, off and on. */
+  toggleOff?: string;
+  toggleOn?: string;
   /** Status text for saved. */
   saved?: string;
   /** Status text for saving. */
@@ -38,6 +42,8 @@ export interface SettingsGroupLabels {
 
 const DEFAULT_LABELS: Required<SettingsGroupLabels> = {
   saved: 'Saved',
+  toggleOff: 'Off',
+  toggleOn: 'On',
   saving: 'Saving',
   error: 'Could not save',
 };
@@ -98,7 +104,8 @@ export function SettingsGroup({ title, description, status, footer, rows, labels
                       <Toggle
                         id={row.id}
                         size={SWITCH_SIZE}
-                        hideLabel
+                        labelA={strings.toggleOff}
+                        labelB={strings.toggleOn}
                         aria-labelledby={labelId}
                         toggled={row.checked ?? false}
                         onToggle={(checked: boolean) => row.onToggle?.(checked)}

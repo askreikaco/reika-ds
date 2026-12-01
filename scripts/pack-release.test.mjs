@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { assertTagMatches, packRelease } from './pack-release.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const TARBALLS = [
-  'reika-ds-data-1.0.0.tgz',
-  'reika-ds-react-1.0.0.tgz',
-  'reika-ds-styles-1.0.0.tgz',
-  'reika-ds-tokens-1.0.0.tgz',
-  'reika-ds-web-1.0.0.tgz',
+  'reika-ds-assets-1.0.1.tgz',
+  'reika-ds-data-1.0.1.tgz',
+  'reika-ds-react-1.0.1.tgz',
+  'reika-ds-styles-1.0.1.tgz',
+  'reika-ds-tokens-1.0.1.tgz',
+  'reika-ds-web-1.0.1.tgz',
 ];
 
 let out;
@@ -30,23 +31,26 @@ const packageJson = (file) =>
   );
 
 describe('pack-release', () => {
-  it('packs exactly five tarballs and no other files besides SHA256SUMS', () => {
+  it('packs exactly six tarballs and no other files besides SHA256SUMS', () => {
     const names = readdirSync(out).sort();
     expect(names).toEqual([...TARBALLS, 'SHA256SUMS'].sort());
   });
 
   it('rewrites internal deps to the exact release asset URLs', () => {
-    const react = packageJson('reika-ds-react-1.0.0.tgz');
-    const styles = packageJson('reika-ds-styles-1.0.0.tgz');
-    const tokens = packageJson('reika-ds-tokens-1.0.0.tgz');
-    const web = packageJson('reika-ds-web-1.0.0.tgz');
-    const data = packageJson('reika-ds-data-1.0.0.tgz');
+    const react = packageJson('reika-ds-react-1.0.1.tgz');
+    const styles = packageJson('reika-ds-styles-1.0.1.tgz');
+    const tokens = packageJson('reika-ds-tokens-1.0.1.tgz');
+    const web = packageJson('reika-ds-web-1.0.1.tgz');
+    const data = packageJson('reika-ds-data-1.0.1.tgz');
+    const assets = packageJson('reika-ds-assets-1.0.1.tgz');
+    expect(assets.name).toBe('@reika-ds/assets');
+    expect(assets.version).toBe(VERSION);
 
     expect(react.dependencies['@reika-ds/styles']).toBe(
-      'https://github.com/askreikaco/reika-ds/releases/download/v1.0.0/reika-ds-styles-1.0.0.tgz',
+      'https://github.com/askreikaco/reika-ds/releases/download/v1.0.1/reika-ds-styles-1.0.1.tgz',
     );
     expect(styles.dependencies['@reika-ds/tokens']).toBe(
-      'https://github.com/askreikaco/reika-ds/releases/download/v1.0.0/reika-ds-tokens-1.0.0.tgz',
+      'https://github.com/askreikaco/reika-ds/releases/download/v1.0.1/reika-ds-tokens-1.0.1.tgz',
     );
     expect(tokens.dependencies?.['@reika-ds/styles']).toBeUndefined();
     expect(web.dependencies ?? {}).toEqual({});
@@ -58,14 +62,14 @@ describe('pack-release', () => {
       expect(pj.version).toBe(VERSION);
       for (const [dep, spec] of Object.entries(pj.dependencies ?? {})) {
         if (dep.startsWith('@reika-ds/')) {
-          expect(spec.startsWith('https://github.com/askreikaco/reika-ds/releases/download/v1.0.0/')).toBe(true);
+          expect(spec.startsWith('https://github.com/askreikaco/reika-ds/releases/download/v1.0.1/')).toBe(true);
         }
       }
     }
   });
 
   it('keeps the built payload inside the rewritten tarballs', () => {
-    const list = execFileSync('tar', ['-tzf', join(out, 'reika-ds-react-1.0.0.tgz')], {
+    const list = execFileSync('tar', ['-tzf', join(out, 'reika-ds-react-1.0.1.tgz')], {
       encoding: 'utf8',
     });
     expect(list).toContain('package/dist/index.js');
@@ -73,7 +77,7 @@ describe('pack-release', () => {
   });
 
   it('ships the web demo CSS and fonts it links, inside the web tarball', () => {
-    const list = execFileSync('tar', ['-tzf', join(out, 'reika-ds-web-1.0.0.tgz')], {
+    const list = execFileSync('tar', ['-tzf', join(out, 'reika-ds-web-1.0.1.tgz')], {
       encoding: 'utf8',
     });
     for (const file of [
@@ -88,9 +92,9 @@ describe('pack-release', () => {
     }
   });
 
-  it('SHA256SUMS lists all five tarballs with matching hashes', () => {
+  it('SHA256SUMS lists all six tarballs with matching hashes', () => {
     const lines = readFileSync(join(out, 'SHA256SUMS'), 'utf8').trimEnd().split('\n');
-    expect(lines).toHaveLength(5);
+    expect(lines).toHaveLength(6);
     const entries = lines.map((line) => {
       const [hash, name] = line.split('  ');
       return { hash, name };
@@ -108,32 +112,32 @@ describe('pack-release', () => {
 describe('tag guard', () => {
   it('compares the tag when the ref is a tag and it matches', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.0' }),
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.0.1' }),
     ).not.toThrow();
   });
 
   it('throws when a tag does not match the package version', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.1.3' }),
-    ).toThrow(/does not match package version v1.0.0/);
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.1.3' }),
+    ).toThrow(/does not match package version v1.0.1/);
   });
 
   it('skips PR refs such as "20/merge"', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: '20/merge' }),
+      assertTagMatches('1.0.1', { GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: '20/merge' }),
     ).not.toThrow();
   });
 
   it('skips when no ref env is set (local runs)', () => {
-    expect(() => assertTagMatches('1.0.0', {})).not.toThrow();
+    expect(() => assertTagMatches('1.0.1', {})).not.toThrow();
   });
 
   it('compares RELEASE_TAG on a branch run (manual dispatch)', () => {
     expect(() =>
-      assertTagMatches('1.0.0', { RELEASE_TAG: 'v1.0.0', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
+      assertTagMatches('1.0.1', { RELEASE_TAG: 'v1.0.1', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
     ).not.toThrow();
     expect(() =>
-      assertTagMatches('1.0.0', { RELEASE_TAG: 'v0.1.3', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
-    ).toThrow(/RELEASE_TAG v0.1.3 does not match package version v1.0.0/);
+      assertTagMatches('1.0.1', { RELEASE_TAG: 'v0.1.3', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' }),
+    ).toThrow(/RELEASE_TAG v0.1.3 does not match package version v1.0.1/);
   });
 });

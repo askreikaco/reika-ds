@@ -42,6 +42,17 @@ export function MenuPage() {
             ]}
           />
         </Cell>
+        <Cell label="menu with radio and checkbox items">
+          <Menu
+            label="Example view"
+            trigger={<Button kind="tertiary">Example view</Button>}
+            items={[
+              { id: 'small', label: 'Example small', type: 'radio', checked: true, onSelect: noop },
+              { id: 'large', label: 'Example large', type: 'radio', checked: false, onSelect: noop },
+              { id: 'wrap', label: 'Example wrap', type: 'checkbox', checked: true, divider: true, onSelect: noop },
+            ]}
+          />
+        </Cell>
       </Section>
       <Section title="Popover: anchored, closes on outside click and Escape, flips at the edge">
         <Cell label="popover with content">
