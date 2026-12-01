@@ -1,0 +1,92 @@
+# @reika-ds/data
+
+Framework-agnostic, encrypted, local-first store for REIKA apps. Browser APIs only
+(IndexedDB, Web Crypto). No runtime dependencies.
+
+## What it does
+
+- One IndexedDB database per `name` + hashed `userId`. Object store per collection, plus `outbox` and `meta`.
+- A per-user AES-GCM 256-bit key, generated non-extractable and kept as a `CryptoKey` in `meta`.
+- Every record value is encrypted with a fresh 12-byte IV. Only `id` and `updatedAt` are stored in clear
+  (the outbox also keeps `id` and `ts` in clear).
+- Writes made offline are queued in an outbox until the server acknowledges them.
+- Server state is merged last-write-wins by `updatedAt`.
+- Wipe on sign-out, expiry and revoke. Encrypted export for the owner.
+
+## API
+
+```ts
+import { createStore, decryptExport } from '@reika-ds/data';
+
+const store = await createStore({
+  name: 'reika-social',        // lowercase; part of the DB name
+  userId: user.id,             // hashed before use
+  schemaVersion: 1,            // IndexedDB version; bump when collections change
+  collections: ['posts', 'drafts'],
+});
+
+await store.put('posts', { id: 'p1', text: 'hi' });  // local write + outbox 'put'
+await store.get('posts', 'p1');                        // DataRecord | undefined
+await store.list('posts');                             // DataRecord[]
+await store.delete('posts', 'p1');                     // local delete + outbox 'delete' tombstone
+
+const ops = await store.outbox();                      // OutboxOp[], oldest first
+await store.ackOutbox(ops.map((o) => o.id));           // after the server accepted them
+
+await store.applyRemote('posts', serverRecords);       // LWW by updatedAt; outbox untouched
+await store.markSynced();                              // call after each successful sync
+await store.lastSyncAt();                              // epoch ms | null
+
+await store.checkExpiry({ maxOfflineDays: 14 });       // see "Expiry"
+await store.exportEncrypted('passphrase');             // Uint8Array blob
+await decryptExport(blob, 'passphrase');               // ExportPayload
+
+await store.wipe();                                    // delete DB and key
+await store.onRevoked();                               // { discarded: n }
+store.close();                                         // close connection, keep data
+```
+
+- `createStore` resolves a `Store`. It is async because IndexedDB opens asynchronously.
+- `put` stamps `updatedAt = Date.now()` and returns the stored record. `record.id` is required.
+- `OutboxOp` is `{ id, coll, op: 'put' | 'delete', record, ts }`. `id` is the outbox op id (use it for
+  `ackOutbox`), not the record id. A delete's `record` is a tombstone `{ id, updatedAt }`.
+- `applyRemote` keeps the local copy when its `updatedAt` is greater than or equal to the remote one.
+- A store instance is unusable after `wipe`, `onRevoked` or `close`. Create a new one to continue.
+
+## Expiry
+
+`checkExpiry({ maxOfflineDays = 14 })` uses `lastSyncAt` (or the creation time if never synced):
+
+| Condition | Result |
+| --- | --- |
+| Synced within the window | `{ expired: false }` |
+| Expired, outbox empty | wipes the store, returns `{ expired: true, wiped: true }` |
+| Expired, outbox has n ops | nothing is deleted, returns `{ expired: true, blocked: true, unsent: n }` |
+
+When blocked, the app should warn the owner and offer `exportEncrypted`. The store is not wiped.
+
+## Sign-out and revoke
+
+- Sign-out: call `wipe()`. It deletes the database, which removes the records, the outbox and the key.
+- Revoke from the server: call `onRevoked()`. It wipes at once, even with unsent ops, and returns how many
+  were discarded so the app can tell the owner.
+- Export: `exportEncrypted(passphrase)` is PBKDF2-SHA-256 (210,000 iterations, 16-byte salt) with AES-GCM-256.
+  Layout: `"RDX1" | salt | iv | ciphertext`. A wrong passphrase makes `decryptExport` throw.
+
+## Threat model (honest limit)
+
+Protects data at rest from other users and other browser profiles, and after sign-out (the key and the
+data are deleted together). It does not protect against malware on the device, a browser extension, or
+someone using the unlocked, signed-in browser. The key is held by the browser and usable by any script
+running on the same origin while the session is open.
+
+Other v0 limits: deletes are not kept as tombstones for merges, so a newer remote update after a local
+delete brings the record back. Use one writing tab per store; the read-then-write merge is serialized only
+within one store instance.
+
+## Build and test
+
+```sh
+npm run build      # tsc -> dist/ (ESM + .d.ts)
+npm test           # vitest with fake-indexeddb and Node webcrypto
+```

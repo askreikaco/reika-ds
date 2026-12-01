@@ -1,0 +1,311 @@
+import { encryptExport, generateKey, open, seal, sha256Hex } from './crypto';
+import { META, OUTBOX, colStore, deleteDb, openDb, reqP, txDone } from './idb';
+import type {
+  ApplyResult,
+  CreateStoreOptions,
+  DataRecord,
+  ExpiryResult,
+  ExportPayload,
+  NewRecord,
+  OutboxOp,
+  Store,
+} from './types';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RESERVED = new Set([OUTBOX, META]);
+
+/** What is stored per record: id and updatedAt in clear, everything else sealed. */
+interface RecordRow {
+  id: string;
+  updatedAt: number;
+  iv: Uint8Array;
+  ct: ArrayBuffer;
+}
+
+/** What is stored per outbox op: id and ts in clear, the op itself sealed. */
+interface OutboxRow {
+  id: string;
+  ts: number;
+  iv: Uint8Array;
+  ct: ArrayBuffer;
+}
+
+interface OutboxPayload {
+  coll: string;
+  op: 'put' | 'delete';
+  record: DataRecord;
+}
+
+const recordAad = (coll: string, id: string): string => `col\u0000${coll}\u0000${id}`;
+const outboxAad = (opId: string): string => `outbox\u0000${opId}`;
+
+function validateOptions(o: CreateStoreOptions): void {
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(o.name)) throw new Error('name must be lowercase letters, digits, dashes');
+  if (!o.userId) throw new Error('userId is required');
+  if (!Number.isInteger(o.schemaVersion) || o.schemaVersion < 1) {
+    throw new Error('schemaVersion must be an integer >= 1');
+  }
+  if (!Array.isArray(o.collections) || o.collections.length === 0) {
+    throw new Error('collections must be a non-empty array');
+  }
+  for (const c of o.collections) {
+    if (!c || RESERVED.has(c)) throw new Error(`invalid collection name "${c}"`);
+  }
+  if (new Set(o.collections).size !== o.collections.length) throw new Error('duplicate collection names');
+}
+
+async function loadOrCreateKey(db: IDBDatabase): Promise<CryptoKey> {
+  const existing = await reqP(db.transaction(META, 'readonly').objectStore(META).get('key'));
+  if (existing) return existing as CryptoKey;
+
+  const key = await generateKey();
+  const tx = db.transaction(META, 'readwrite');
+  const meta = tx.objectStore(META);
+  let won = true;
+  // A second tab may race us; the loser's ConstraintError is swallowed, not allowed to abort.
+  const keyReq = meta.add(key, 'key');
+  keyReq.onerror = (ev) => {
+    ev.preventDefault();
+    won = false;
+  };
+  const createdReq = meta.add(Date.now(), 'createdAt');
+  createdReq.onerror = (ev) => ev.preventDefault();
+  await txDone(tx);
+  if (won) return key;
+  return (await reqP(db.transaction(META, 'readonly').objectStore(META).get('key'))) as CryptoKey;
+}
+
+export async function createStore(options: CreateStoreOptions): Promise<Store> {
+  validateOptions(options);
+  const dbName = `reika-data:${options.name}:${await sha256Hex(options.userId)}`;
+  const db = await openDb(dbName, options.schemaVersion, options.collections);
+  for (const c of options.collections) {
+    if (!db.objectStoreNames.contains(colStore(c))) {
+      db.close();
+      throw new Error(`collection "${c}" is missing from the database; bump schemaVersion`);
+    }
+  }
+  db.onversionchange = () => db.close();
+  const key = await loadOrCreateKey(db);
+  return new StoreImpl(options, dbName, db, key);
+}
+
+class StoreImpl implements Store {
+  private closed = false;
+  private chain: Promise<unknown> = Promise.resolve();
+  private readonly collections: Set<string>;
+
+  constructor(
+    private readonly options: CreateStoreOptions,
+    private readonly dbName: string,
+    private readonly db: IDBDatabase,
+    private readonly key: CryptoKey,
+  ) {
+    this.collections = new Set(options.collections);
+  }
+
+  /** Serializes read-then-write operations within this store instance. */
+  private exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.chain.then(fn, fn);
+    this.chain = run.catch(() => undefined);
+    return run;
+  }
+
+  private live(): IDBDatabase {
+    if (this.closed) throw new Error('store is closed (wiped, revoked or closed); create a new store');
+    return this.db;
+  }
+
+  private coll(coll: string): string {
+    if (!this.collections.has(coll)) throw new Error(`unknown collection "${coll}"`);
+    return colStore(coll);
+  }
+
+  async get(coll: string, id: string): Promise<DataRecord | undefined> {
+    const db = this.live();
+    const store = this.coll(coll);
+    const row = (await reqP(db.transaction(store, 'readonly').objectStore(store).get(id))) as
+      | RecordRow
+      | undefined;
+    if (!row) return undefined;
+    return (await open(this.key, row, recordAad(coll, id))) as DataRecord;
+  }
+
+  async list(coll: string): Promise<DataRecord[]> {
+    const db = this.live();
+    const store = this.coll(coll);
+    const rows = (await reqP(db.transaction(store, 'readonly').objectStore(store).getAll())) as RecordRow[];
+    const out: DataRecord[] = [];
+    for (const row of rows) out.push((await open(this.key, row, recordAad(coll, row.id))) as DataRecord);
+    return out;
+  }
+
+  async put(coll: string, record: NewRecord): Promise<DataRecord> {
+    this.live();
+    const store = this.coll(coll);
+    if (typeof record.id !== 'string' || record.id === '') throw new Error('record.id must be a non-empty string');
+    return this.exclusive(async () => {
+      const db = this.live();
+      const stored: DataRecord = { ...record, id: record.id, updatedAt: Date.now() };
+      const row: RecordRow = { id: stored.id, updatedAt: stored.updatedAt, ...(await seal(this.key, stored, recordAad(coll, stored.id))) };
+      const opId = crypto.randomUUID();
+      const outRow = await this.sealOp(opId, stored.updatedAt, { coll, op: 'put', record: stored });
+      const tx = db.transaction([store, OUTBOX], 'readwrite');
+      tx.objectStore(store).put(row, stored.id);
+      tx.objectStore(OUTBOX).add(outRow);
+      await txDone(tx);
+      return stored;
+    });
+  }
+
+  async delete(coll: string, id: string): Promise<void> {
+    this.live();
+    const store = this.coll(coll);
+    return this.exclusive(async () => {
+      const db = this.live();
+      const ts = Date.now();
+      const opId = crypto.randomUUID();
+      const outRow = await this.sealOp(opId, ts, { coll, op: 'delete', record: { id, updatedAt: ts } });
+      const tx = db.transaction([store, OUTBOX], 'readwrite');
+      tx.objectStore(store).delete(id);
+      tx.objectStore(OUTBOX).add(outRow);
+      await txDone(tx);
+    });
+  }
+
+  async outbox(): Promise<OutboxOp[]> {
+    const db = this.live();
+    const rows = (await reqP(db.transaction(OUTBOX, 'readonly').objectStore(OUTBOX).getAll())) as OutboxRow[];
+    const out: OutboxOp[] = [];
+    for (const row of rows) {
+      const p = (await open(this.key, row, outboxAad(row.id))) as OutboxPayload;
+      out.push({ id: row.id, coll: p.coll, op: p.op, record: p.record, ts: row.ts });
+    }
+    return out;
+  }
+
+  async ackOutbox(ids: string[]): Promise<number> {
+    this.live();
+    const want = new Set(ids);
+    return this.exclusive(async () => {
+      const db = this.live();
+      const read = db.transaction(OUTBOX, 'readonly');
+      const outbox = read.objectStore(OUTBOX);
+      const keysReq = outbox.getAllKeys();
+      const rowsReq = outbox.getAll();
+      await txDone(read);
+      const keys = keysReq.result;
+      const rows = rowsReq.result as OutboxRow[];
+      const doomed = keys.filter((_, i) => want.has(rows[i].id));
+      if (doomed.length === 0) return 0;
+      const write = db.transaction(OUTBOX, 'readwrite');
+      for (const k of doomed) write.objectStore(OUTBOX).delete(k);
+      await txDone(write);
+      return doomed.length;
+    });
+  }
+
+  async applyRemote(coll: string, records: DataRecord[]): Promise<ApplyResult> {
+    this.live();
+    const store = this.coll(coll);
+    for (const r of records) {
+      if (typeof r.id !== 'string' || r.id === '' || typeof r.updatedAt !== 'number' || !Number.isFinite(r.updatedAt)) {
+        throw new Error('remote records need a string id and a numeric updatedAt');
+      }
+    }
+    return this.exclusive(async () => {
+      const db = this.live();
+      // Keep the newest copy per id within the batch.
+      const latest = new Map<string, DataRecord>();
+      for (const r of records) {
+        const prev = latest.get(r.id);
+        if (!prev || r.updatedAt >= prev.updatedAt) latest.set(r.id, r);
+      }
+      const read = db.transaction(store, 'readonly').objectStore(store);
+      const keysReq = read.getAllKeys();
+      const rowsReq = read.getAll();
+      await txDone(read.transaction);
+      const localAt = new Map<string, number>();
+      keysReq.result.forEach((k, i) => localAt.set(String(k), (rowsReq.result[i] as RecordRow).updatedAt));
+
+      const writes: RecordRow[] = [];
+      for (const r of latest.values()) {
+        const cur = localAt.get(r.id);
+        if (cur !== undefined && cur >= r.updatedAt) continue; // local is newer or equal: keep local
+        writes.push({ id: r.id, updatedAt: r.updatedAt, ...(await seal(this.key, r, recordAad(coll, r.id))) });
+      }
+      if (writes.length > 0) {
+        const tx = db.transaction(store, 'readwrite');
+        for (const w of writes) tx.objectStore(store).put(w, w.id);
+        await txDone(tx);
+      }
+      return { applied: writes.length, skipped: records.length - writes.length };
+    });
+  }
+
+  async lastSyncAt(): Promise<number | null> {
+    const db = this.live();
+    const v = await reqP(db.transaction(META, 'readonly').objectStore(META).get('lastSyncAt'));
+    return typeof v === 'number' ? v : null;
+  }
+
+  async markSynced(at: number = Date.now()): Promise<void> {
+    const db = this.live();
+    const tx = db.transaction(META, 'readwrite');
+    tx.objectStore(META).put(at, 'lastSyncAt');
+    await txDone(tx);
+  }
+
+  async checkExpiry(opts: { maxOfflineDays?: number } = {}): Promise<ExpiryResult> {
+    const maxDays = opts.maxOfflineDays ?? 14;
+    if (!(maxDays > 0) || !Number.isFinite(maxDays)) throw new Error('maxOfflineDays must be a positive number');
+    const db = this.live();
+    const created = await reqP(db.transaction(META, 'readonly').objectStore(META).get('createdAt'));
+    const base = (await this.lastSyncAt()) ?? (typeof created === 'number' ? created : 0);
+    if (Date.now() - base <= maxDays * DAY_MS) return { expired: false };
+    const unsent = (await this.outbox()).length;
+    if (unsent === 0) {
+      await this.wipe();
+      return { expired: true, wiped: true };
+    }
+    return { expired: true, blocked: true, unsent };
+  }
+
+  async wipe(): Promise<void> {
+    this.closed = true;
+    this.db.close();
+    await deleteDb(this.dbName);
+  }
+
+  async onRevoked(): Promise<{ discarded: number }> {
+    const discarded = (await this.outbox()).length;
+    await this.wipe();
+    return { discarded };
+  }
+
+  async exportEncrypted(passphrase: string): Promise<Uint8Array> {
+    if (!passphrase) throw new Error('passphrase is required');
+    const collections: Record<string, DataRecord[]> = {};
+    for (const c of [...this.options.collections].sort()) collections[c] = await this.list(c);
+    const payload: ExportPayload = {
+      format: 'reika-data-export',
+      v: 1,
+      store: this.options.name,
+      schemaVersion: this.options.schemaVersion,
+      exportedAt: Date.now(),
+      collections,
+      outbox: await this.outbox(),
+    };
+    return encryptExport(payload, passphrase);
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.db.close();
+  }
+
+  private async sealOp(opId: string, ts: number, payload: OutboxPayload): Promise<OutboxRow> {
+    return { id: opId, ts, ...(await seal(this.key, payload, outboxAad(opId))) };
+  }
+}
