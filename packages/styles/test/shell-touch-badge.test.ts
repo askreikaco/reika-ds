@@ -27,8 +27,16 @@ describe('app shell 0.5.1 rules', () => {
     expect(appShell).toMatch(/\.rds-app-shell__tab--current \.rds-app-shell__icon-wrap,\s*\.rds-app-shell__side-link\[aria-current='page'\] \.rds-app-shell__icon-wrap/);
   });
 
-  it('the phone title is centred on the bar (inset 25% each side), not by its slots', () => {
-    expect(appShell).toMatch(/&__title \{[\s\S]*?position: absolute;\s*inset-inline: 25%;\s*text-align: center;/);
+  it('the phone title is a shrinking middle item of the bar (1.0.2): never absolute, so it cannot sit under a slot', () => {
+    const title = appShell.match(/&__title \{[\s\S]*?\n  \}/)?.[0] ?? '';
+    expect(title).not.toMatch(/position: absolute/);
+    expect(title).toMatch(/flex: 1 1 0;\s*min-inline-size: 0;/);
+    expect(title).toMatch(/text-overflow: ellipsis;/);
+  });
+
+  it('the header-end slot caps at half the bar on phone and its pill labels ellipsise', () => {
+    expect(appShell).toMatch(/&__header-end \{[\s\S]*?@include bp\.breakpoint-down\(md\) \{\s*max-inline-size: 50%;/);
+    expect(appShell).toMatch(/> \.rds-tag > span \{[^}]*text-overflow: ellipsis;/);
   });
 
   it('expanded side-nav icons take the icon tokens, primary when current', () => {

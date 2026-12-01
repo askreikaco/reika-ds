@@ -96,3 +96,35 @@ describe.skipIf(!hasChrome)('shell layout in Chrome', () => {
     await ctx.close();
   });
 });
+
+// 4. No overlap (1.0.2): with a long title (phone) or app name (desktop) and a long header-end pill, the title or name
+// ends before the end slot starts, and the end slot stays inside the bar.
+describe.skipIf(!hasChrome)('header slots never overlap', () => {
+  it.each([390, 1440])('title or name ends before the header-end slot at %i px', async (width) => {
+    const { p, ctx } = await page(width);
+    const r = await p.evaluate(() => {
+      const frame = document.querySelector('rds-app-frame');
+      frame.setAttribute('page-title', 'Example page title that is very long and keeps going on and on');
+      frame.setAttribute('app-name', 'Example application name that is very long and keeps going on');
+      const pill = document.querySelector('.rds-app-shell__header-end .rds-tag');
+      pill.querySelector('span').textContent = 'Example status: a very long status label that keeps going on and on';
+      pill.setAttribute('title', pill.textContent);
+      return new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => {
+        const bar = document.querySelector('.rds-app-shell__header').getBoundingClientRect();
+        const end = document.querySelector('.rds-app-shell__header-end').getBoundingClientRect();
+        const titleEl = document.querySelector('.rds-app-shell__title');
+        const titleVisible = titleEl && getComputedStyle(titleEl).display !== 'none';
+        const left = titleVisible ? titleEl.getBoundingClientRect() : document.querySelector('.rds-app-shell__name').getBoundingClientRect();
+        res({ titleVisible: Boolean(titleVisible), leftRight: left.right, endLeft: end.left, endRight: end.right,
+          endWidth: end.width, barWidth: bar.width, barRight: bar.right });
+      })));
+    });
+    expect(r.leftRight).toBeLessThanOrEqual(r.endLeft);
+    expect(r.endRight).toBeLessThanOrEqual(r.barRight + 0.5);
+    if (width === 390) {
+      expect(r.titleVisible).toBe(true);
+      expect(r.endWidth).toBeLessThanOrEqual(r.barWidth / 2 + 1);
+    }
+    await ctx.close();
+  });
+});
