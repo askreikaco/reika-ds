@@ -26,6 +26,7 @@ export type {
   SyncEngine,
   SyncOptions,
   SyncPullBatch,
+  SyncPullResult,
   SyncPushResult,
   SyncState,
   SyncStatus,

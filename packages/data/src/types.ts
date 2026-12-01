@@ -96,6 +96,9 @@ export interface Store {
   /** Pinned records are never evicted. Pinning does not need the record to exist yet. */
   pin(coll: string, id: string): Promise<void>;
   unpin(coll: string, id: string): Promise<void>;
+  /** Sync pull cursor, or null before the first pull. Used by createSync; stored with the store's meta. */
+  pullCursor(): Promise<string | null>;
+  setPullCursor(cursor: string | null): Promise<void>;
   /** Closes the connection without deleting anything. */
   close(): void;
 }
@@ -147,11 +150,22 @@ export interface SyncPushResult {
   records?: SyncPullBatch[];
 }
 
+/** Pull result with the server's cursor for the next pull. */
+export interface SyncPullResult {
+  batches: SyncPullBatch[];
+  /** Opaque, server-issued. Persisted by the engine and passed to the next pull. null means no cursor. */
+  cursor: string | null;
+}
+
 export interface SyncOptions {
   /** Sends queued ops. Only ids in `ackIds` are removed from the outbox. */
   push: (ops: OutboxOp[]) => Promise<SyncPushResult>;
-  /** Returns server records changed since `since` (epoch ms; 0 on the first sync). */
-  pull: (since: number) => Promise<SyncPullBatch[]>;
+  /**
+   * Returns server changes after `cursor`. `null` on the first pull (and after a wipe).
+   * Return `{ batches, cursor }` so the server sets the cursor. A bare array of batches is also
+   * accepted: the engine then uses the largest `updatedAt` it received, as a string, as the cursor.
+   */
+  pull: (cursor: string | null) => Promise<SyncPullBatch[] | SyncPullResult>;
   /** Interval between healthy cycles. Default 60 000 ms. */
   intervalMs?: number;
   /** Called with each new state snapshot. Exceptions are ignored. */

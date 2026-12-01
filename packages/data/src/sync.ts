@@ -1,4 +1,13 @@
-import type { OutboxOp, Store, SyncEngine, SyncOptions, SyncState, SyncStatus } from './types.js';
+import type {
+  OutboxOp,
+  Store,
+  SyncEngine,
+  SyncOptions,
+  SyncPullBatch,
+  SyncPullResult,
+  SyncState,
+  SyncStatus,
+} from './types.js';
 
 const DEFAULT_INTERVAL_MS = 60_000;
 const BACKOFF_BASE_MS = 1_000;
@@ -11,6 +20,24 @@ function backoffMs(failures: number, random: () => number = Math.random): number
 }
 
 const isOffline = (): boolean => globalThis.navigator?.onLine === false;
+
+/**
+ * Batches and the cursor to store after a pull. A bare array has no server cursor, so the cursor is
+ * the largest updatedAt received, as a string; with no records the previous cursor is kept.
+ */
+function normalizePull(
+  res: SyncPullBatch[] | SyncPullResult,
+  previous: string | null,
+): { batches: SyncPullBatch[]; cursor: string | null } {
+  if (Array.isArray(res)) {
+    let max: number | null = null;
+    for (const b of res) {
+      for (const r of b.records) if (max === null || r.updatedAt > max) max = r.updatedAt;
+    }
+    return { batches: res, cursor: max === null ? previous : String(max) };
+  }
+  return { batches: res.batches ?? [], cursor: res.cursor === undefined ? previous : res.cursor };
+}
 
 /**
  * Sync loop over a Store: flush the outbox with `push`, acknowledge what the server confirms, then
@@ -92,8 +119,10 @@ export function createSync(store: Store, options: SyncOptions): SyncEngine {
         if (confirmed.length > 0) await store.ackOutbox(confirmed);
         for (const batch of res.records ?? []) await store.applyRemote(batch.coll, batch.records);
       }
-      const since = (await store.lastSyncAt()) ?? 0;
-      for (const batch of await pull(since)) await store.applyRemote(batch.coll, batch.records);
+      const cursor = await store.pullCursor();
+      const next = normalizePull(await pull(cursor), cursor);
+      for (const batch of next.batches) await store.applyRemote(batch.coll, batch.records);
+      if (next.cursor !== cursor) await store.setPullCursor(next.cursor);
       await store.markSynced(startedAt);
       failures = 0;
       const queued = await queuedCount(0);

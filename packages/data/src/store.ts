@@ -43,6 +43,8 @@ interface RecordRow {
 }
 
 const PINS = 'pins';
+/** META key for the sync pull cursor (server-issued string). */
+const PULL_CURSOR = 'pullCursor';
 
 interface BudgetReport {
   overBudget: boolean;
@@ -303,6 +305,21 @@ class StoreImpl implements Store {
       if (budget.overBudget) return { ...result, overBudget: true, unsent: budget.unsent };
       return result;
     });
+  }
+
+  async pullCursor(): Promise<string | null> {
+    const db = this.live();
+    const v = await reqP(db.transaction(META, 'readonly').objectStore(META).get(PULL_CURSOR));
+    return typeof v === 'string' ? v : null;
+  }
+
+  async setPullCursor(cursor: string | null): Promise<void> {
+    if (cursor !== null && typeof cursor !== 'string') throw new Error('cursor must be a string or null');
+    const db = this.live();
+    const tx = db.transaction(META, 'readwrite');
+    if (cursor === null) tx.objectStore(META).delete(PULL_CURSOR);
+    else tx.objectStore(META).put(cursor, PULL_CURSOR);
+    await txDone(tx);
   }
 
   async lastSyncAt(): Promise<number | null> {

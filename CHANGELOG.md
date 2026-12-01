@@ -2,7 +2,7 @@
 
 ## Unreleased (1.0.0)
 
-- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls since `lastSyncAt` and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
+- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
 - New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
 - New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.
 - New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).

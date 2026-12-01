@@ -65,7 +65,10 @@ const sync = createSync(store, {
     const res = await api.post('/sync/push', ops);
     return { ackIds: res.acceptedIds, records: res.merged };   // records optional
   },
-  pull: async (since) => api.get(`/sync/pull?since=${since}`), // SyncPullBatch[]: { coll, records }[]
+  pull: async (cursor) => {                    // cursor: string | null (null on the first pull)
+    const res = await api.get(`/sync/pull?cursor=${cursor ?? ''}`);
+    return { batches: res.batches, cursor: res.nextCursor }; // { coll, records }[] + server cursor
+  },
   intervalMs: 60_000,                           // default; cycle interval when healthy
   onState: (s) => console.log(s),               // optional
 });
@@ -77,7 +80,15 @@ sync.stop();                 // clear timers and listeners
 ```
 
 - A cycle: `outbox()` → `push` → `ackOutbox` for the ids in `ackIds` only → `applyRemote` for `records` →
-  `pull(lastSyncAt ?? 0)` → `applyRemote` → `markSynced(start time)`. Unacknowledged ops stay queued and are sent again.
+  `pull(cursor)` → `applyRemote` → store the new cursor → `markSynced(start time)`. Unacknowledged ops stay queued and are sent again.
+- Pull cursor: the server sets it. `pull` gets `null` on the first pull. Return `{ batches, cursor }` and the
+  engine stores `cursor` (a string) in the store's meta and passes it to the next pull, also after a restart.
+  A bare array of batches is accepted too; then the cursor is the largest `updatedAt` received, as a string
+  (unchanged when no records arrive). The device clock is never used for the cursor. `lastSyncAt` is only for
+  expiry and the "synced as of" display.
+- Cursor reset: the cursor lives in the store's database, so `signOut`, `onRevoked`, `wipe`, `wipeAll` and expiry
+  wipes remove it. The next account or device starts from `null`. To force a full pull without wiping, call
+  `store.setPullCursor(null)`.
 - `status`: `idle`, `syncing`, `offline` (`navigator.onLine` is false; no requests are made) or `error` (`error` holds the message).
 - Failures retry with exponential backoff and jitter: the wait for failure n is between half and all of
   `min(5 min, 1 s * 2^(n-1))`. The next success resets the backoff. `online` runs a cycle at once.
@@ -132,7 +143,7 @@ When blocked, the app should warn the owner and offer `exportEncrypted`. The sto
 ## Storage lifecycle
 
 1. **Create**: `createStore(...)` opens (or creates) the account's database, generates the key on first use and records the database name in the tracked list.
-2. **Sync**: `createSync(store, {...})` flushes the outbox, acks, pulls, merges and marks synced. Apps call `syncNow()` when needed.
+2. **Sync**: `createSync(store, {...})` flushes the outbox, acks, pulls, merges, stores the server cursor and marks synced. Apps call `syncNow()` when needed.
 3. **Expiry**: call `checkExpiry()` on app start and on resume. Fresh data is left alone. An expired store with an empty outbox is wiped. With unsent ops it reports `blocked`, and the app offers `exportEncrypted`.
 4. **End**: `signOut()` (blocked while ops are unsent), `onRevoked()` (wipes now), or `wipeAll()` for all accounts. Each deletes the database, which removes the records, the outbox and the key.
 

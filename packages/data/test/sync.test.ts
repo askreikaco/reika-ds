@@ -54,7 +54,7 @@ describe('createSync: push and ack', () => {
 });
 
 describe('createSync: pull', () => {
-  it('pulls since the last sync, applies the records and marks synced', async () => {
+  it('first pull gets a null cursor; a bare array applies records and marks synced', async () => {
     const pull = vi.fn(async (): Promise<SyncPullBatch[]> => [
       { coll: 'notes', records: [{ id: 'r1', updatedAt: 5, title: 'from server' }] },
     ]);
@@ -62,14 +62,74 @@ describe('createSync: pull', () => {
     const sync = createSync(store, { push: ackAll, pull });
     engines.push(sync);
     await sync.syncNow();
-    expect(pull).toHaveBeenNthCalledWith(1, 0);
+    expect(pull).toHaveBeenNthCalledWith(1, null);
     expect((await store.get('notes', 'r1'))?.title).toBe('from server');
     const at = await store.lastSyncAt();
     expect(at).toBeGreaterThanOrEqual(before);
     expect(sync.state.lastSyncAt).toBe(at);
+    expect(sync.state.status).toBe('idle');
+  });
 
+  it('bare-array fallback: the next cursor is the max updatedAt received, as a string', async () => {
+    const pull = vi.fn(async (cursor: string | null): Promise<SyncPullBatch[]> =>
+      cursor === null
+        ? [
+            { coll: 'notes', records: [{ id: 'a', updatedAt: 10 }] },
+            { coll: 'notes', records: [{ id: 'b', updatedAt: 30 }, { id: 'c', updatedAt: 20 }] },
+          ]
+        : [],
+    );
+    const sync = createSync(store, { push: ackAll, pull });
+    engines.push(sync);
     await sync.syncNow();
-    expect(pull).toHaveBeenLastCalledWith(at);
+    expect(await store.pullCursor()).toBe('30');
+    await sync.syncNow();
+    expect(pull).toHaveBeenLastCalledWith('30');
+  });
+
+  it('bare array with no records keeps the previous cursor', async () => {
+    await store.setPullCursor('abc');
+    const pull = vi.fn(async (): Promise<SyncPullBatch[]> => []);
+    const sync = createSync(store, { push: ackAll, pull });
+    engines.push(sync);
+    await sync.syncNow();
+    expect(pull).toHaveBeenCalledWith('abc');
+    expect(await store.pullCursor()).toBe('abc');
+  });
+
+  it('uses the server cursor as given, not the device clock', async () => {
+    const pull = vi.fn(async (cursor: string | null) =>
+      cursor === null ? { batches: [{ coll: 'notes', records: [{ id: 'r1', updatedAt: 1e15 }] }], cursor: 'srv-7' } : { batches: [], cursor: 'srv-8' },
+    );
+    const sync = createSync(store, { push: ackAll, pull });
+    engines.push(sync);
+    // The initial cycle and the one queued by syncNow() run in order, each with the cursor before it.
+    await sync.syncNow();
+    expect(pull.mock.calls.map((c) => c[0])).toEqual([null, 'srv-7']);
+    expect(await store.pullCursor()).toBe('srv-8');
+  });
+
+  it('persists the cursor across engine restarts', async () => {
+    const pull = vi.fn(async (cursor: string | null) =>
+      cursor === null ? { batches: [], cursor: 'persisted-1' } : { batches: [], cursor },
+    );
+    const first = createSync(store, { push: ackAll, pull });
+    await first.syncNow();
+    first.stop();
+    // Restart: close the store and open the same account again, then a new engine.
+    store.close();
+    store = await createStore({ name: 'test-sync', userId, schemaVersion: 1, collections: ['notes'] });
+    const second = createSync(store, { push: ackAll, pull });
+    engines.push(second);
+    await second.syncNow();
+    expect(pull).toHaveBeenLastCalledWith('persisted-1');
+  });
+
+  it('a wipe removes the cursor with the database', async () => {
+    await store.setPullCursor('gone-soon');
+    await store.signOut({ force: true });
+    store = await createStore({ name: 'test-sync', userId, schemaVersion: 1, collections: ['notes'] });
+    expect(await store.pullCursor()).toBeNull();
   });
 
   it('merges pulled records last-write-wins: a newer local copy is kept', async () => {
