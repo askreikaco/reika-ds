@@ -123,12 +123,20 @@ export function buildOutputs(src) {
       palette[theme][name] = hex;
     }
   }
+  // REIKA brand colours: plain hex in src (theme-independent, so declared once in :root).
+  const brand = {};
+  for (const name of Object.keys(src.brand).sort()) {
+    if (!HEX.test(src.brand[name])) throw new Error(`build: brand.${name} is not a hex colour`);
+    brand[name] = src.brand[name];
+  }
+
   const resolved = {
     version: 1,
     carbon: { themes: { light, dark } },
     reika: Object.fromEntries(Object.keys(src.reika).sort().map((k) => [k, src.reika[k]])),
     chart: { light: src.chart.light, dark: src.chart.dark },
     palette,
+    brand,
     type: typeScale(src['carbon-type']),
     motion: motionTokens(src['carbon-motion']),
     spacing: spacingTokens(src['carbon-spacing']),
@@ -171,6 +179,9 @@ export function buildOutputs(src) {
   scss.push('  @return map.get($z-layers, $layer);');
   scss.push('}');
   scss.push('');
+  scss.push('// REIKA brand colours: references to the --rk-brand-* custom properties in tokens.css (no hex here).');
+  for (const name of Object.keys(brand)) scss.push(`$rk-brand-${name}: var(--rk-brand-${name});`);
+  scss.push('');
   scss.push('// Chart categorical palette (5 slots, light and dark). The only hex values in this file.');
   scss.push(`$rk-chart-light: (${src.chart.light.join(', ')});`);
   scss.push(`$rk-chart-dark: (${src.chart.dark.join(', ')});`);
@@ -180,8 +191,9 @@ export function buildOutputs(src) {
   const cdsLines = (tokens) => Object.keys(tokens).map((k) => `--cds-${k}: ${tokens[k]};`);
   const rkLines = entries.map(([name, value]) => `--rk-${name}: ${reikaValue(name, value)};`);
   const paletteLines = (theme) => Object.keys(palette[theme]).map((n) => `--rk-${n}: ${palette[theme][n]};`);
+  const brandLines = Object.keys(brand).map((n) => `--rk-brand-${n}: ${brand[n]};`);
   const scaleLines = [...typeLines, ...motionLines, ...spacingLines].map(([name, value]) => `--rk-${name}: ${value};`);
-  const lightBlock = [...cdsLines(light.tokens), ...rkLines, ...scaleLines, ...chartLines('light'), ...paletteLines('light')];
+  const lightBlock = [...cdsLines(light.tokens), ...rkLines, ...scaleLines, ...chartLines('light'), ...paletteLines('light'), ...brandLines];
   // A --rk-* value that points at a --cds-* token (e.g. scrim) must be declared again in the dark block: a custom
   // property's var() is resolved where it is declared, so the :root value would otherwise keep the light colour.
   const themeRefLines = entries.filter(([, value]) => String(value).startsWith('var(--cds-')).map(([name, value]) => `--rk-${name}: ${value};`);

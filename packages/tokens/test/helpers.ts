@@ -11,6 +11,7 @@ export interface DistTokens {
   reika: Record<string, unknown>;
   chart: { light: string[]; dark: string[] };
   palette: { light: Record<string, string>; dark: Record<string, string> };
+  brand: Record<string, string>;
   sources: Record<string, string>;
 }
 export const distTokens = (): DistTokens => JSON.parse(dist('tokens.json')) as DistTokens;

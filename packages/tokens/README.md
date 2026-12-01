@@ -9,6 +9,7 @@ Colours come from Carbon by key. REIKA adds only gaps.
 - Carbon colours are never copied. `src/tokens.json` names the theme (`g10` light, `g100` dark) and the build reads every token from `@carbon/themes` (pinned 11.83.0).
 - REIKA values exist only where Carbon has no token (layout widths, card and table padding, chart heights, z-layers, focus ring widths, breakpoints, icon sizes, radius 0, shadow none, density). Each one has its value in `src/tokens.json`.
 - The chart palette (5 categorical slots, light and dark) is a REIKA colour set, written as hex in `src/tokens.json`.
+- REIKA brand colours (`brand`: teal, green, mint, dark, white) are hex in `src/tokens.json` and come out as `--rk-brand-<name>` in `tokens.css` (`:root`), `$rk-brand-<name>` in `_tokens.scss` (a `var()` reference), `brand` in `tokens.json` and `tokens.ts`.
 - REIKA colours with no Carbon token reference a Carbon palette name (`carbon-palette`, resolved from `@carbon/colors` 11.62.0, the version `@carbon/themes` 11.83.0 uses). `tag-background-green` is `green20` light and `green80` dark.
 - Type scale and motion come from Carbon by key too: `carbon-type` names a `@carbon/type` style per step, `carbon-motion` names `@carbon/motion` durations and easings. The build reads size, line height (rounded to 1px), letter spacing, durations and curves from the pinned packages.
 - `_sources` names the app (workforce or giapha) source of each value the reika-app fixture cannot check.

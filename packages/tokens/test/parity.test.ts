@@ -38,6 +38,26 @@ describe('parity: dist equals the reika-app values in the fixture', () => {
     }
   });
 
+  it('brand colours equal the src values and are emitted in every output (json, css, scss, ts)', () => {
+    const brand: Record<string, string> = {
+      teal: '#0097A7',
+      green: '#18453F',
+      mint: '#00F7B8',
+      dark: '#000000',
+      white: '#FFFFFF',
+    };
+    expect(d.brand).toEqual(brand);
+    const css = dist('tokens.css');
+    const root = cssBlock(css, ':root {');
+    for (const [name, hex] of Object.entries(brand)) {
+      expect(root[`rk-brand-${name}`], `tokens.css :root --rk-brand-${name}`).toBe(hex);
+      expect(dist('_tokens.scss')).toContain(`$rk-brand-${name}: var(--rk-brand-${name});`);
+      expect(dist('tokens.ts')).toMatch(new RegExp(`"${name}": "${hex}"`));
+    }
+    // Brand is not theme-specific: declared once in :root, never repeated in the dark blocks.
+    expect(cssBlock(css, '[data-theme="dark"] {')['rk-brand-teal']).toBeUndefined();
+  });
+
   it('tag-background-green resolves to #a7f0ba (light) and #044317 (dark)', () => {
     expect(d.palette.light['tag-background-green']).toBe('#a7f0ba');
     expect(d.palette.dark['tag-background-green']).toBe('#044317');
