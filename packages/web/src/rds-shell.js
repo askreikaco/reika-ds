@@ -8,6 +8,9 @@
 
 const MAX_TABS = 4;
 const THEMES = ['white', 'g10', 'g90', 'g100'];
+// Frame theme names: light = g10, dark = g100, system (default) follows prefers-color-scheme.
+const FRAME_THEME_ALIASES = { light: 'g10', dark: 'g100' };
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 const PHONE_QUERY = '(max-width: 41.99rem)';
 const DESKTOP_QUERY = '(min-width: 66rem)';
 
@@ -419,9 +422,13 @@ class RdsBase extends HTMLElement {
   // Theme class of the element (cds--white, g10, g90 or g100). Default: the element's own default, or none.
   _applyTheme(fallback) {
     for (const c of [...this.classList]) if (c.startsWith('cds--')) this.classList.remove(c);
-    const t = this.getAttribute('theme');
-    const theme = THEMES.includes(t) ? t : fallback;
+    const theme = this._themeValue(fallback);
     if (theme) this.classList.add(`cds--${theme}`);
+  }
+
+  _themeValue(fallback) {
+    const t = this.getAttribute('theme');
+    return THEMES.includes(t) ? t : fallback;
   }
 
   // Link clicks: with intercept-links, same-origin links dispatch rds-navigate {href} and the host routes.
@@ -471,6 +478,8 @@ export class RdsAppFrame extends RdsBase {
     this._built = false;
     this._els = null;
     this._silent = null;
+    this._darkMq = null;
+    this._onScheme = () => this._render();
     this.addEventListener('click', (e) => this._onClick(e));
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this._open) this._closeSwitcher();
@@ -480,6 +489,8 @@ export class RdsAppFrame extends RdsBase {
   }
 
   connectedCallback() {
+    this._darkMq = mediaQuery(DARK_QUERY);
+    listen(this._darkMq, this._onScheme);
     super.connectedCallback();
     if (this.getAttribute('silent-update') !== 'off' && !this._silent) {
       this._silent = silentUpdater();
@@ -489,13 +500,26 @@ export class RdsAppFrame extends RdsBase {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    unlisten(this._darkMq, this._onScheme);
+    this._darkMq = null;
     this._silent?.stop();
     this._silent = null;
   }
 
+  // theme: light (g10), dark (g100), system (default: g10 or g100 by prefers-color-scheme), or a Carbon theme name.
+  _themeValue() {
+    const t = this.getAttribute('theme');
+    if (FRAME_THEME_ALIASES[t]) return FRAME_THEME_ALIASES[t];
+    if (THEMES.includes(t)) return t;
+    return this._darkMq && this._darkMq.matches ? 'g100' : 'g10';
+  }
+
+  // Footer slot: children with slot="footer" sit above the collapse row in the side nav (account, sign-out rows).
+  // Moved in once at build and re-inserted after each render, because the side nav markup is rebuilt.
   get nav() {
     return this._nav;
   }
+
 
   set nav(value) {
     this._nav = value || { groups: [] };
@@ -541,17 +565,20 @@ export class RdsAppFrame extends RdsBase {
     headerEnd.className = 'cds--header__global rds-app-shell__header-end';
     const side = document.createElement('nav');
     side.className = 'cds--side-nav__navigation rds-app-shell__sidenav';
+    const sideFooter = document.createElement('div');
+    sideFooter.className = 'rds-app-shell__side-footer';
     const bar = document.createElement('nav');
     bar.className = 'rds-app-shell__tabbar';
     const main = document.createElement('main');
     main.className = 'rds-app-shell__main';
     for (const node of Array.from(this.childNodes)) {
       if (node.nodeType === 1 && node.getAttribute('slot') === 'header-end') headerEnd.append(node);
+      else if (node.nodeType === 1 && node.getAttribute('slot') === 'footer') sideFooter.append(node);
       else main.append(node);
     }
     themeScope.append(header);
     this.replaceChildren(themeScope, side, bar, main);
-    this._els = { header, headerEnd, side, bar, main };
+    this._els = { header, headerEnd, side, bar, main, sideFooter };
     this._built = true;
   }
 
@@ -574,7 +601,7 @@ export class RdsAppFrame extends RdsBase {
     const current = this.getAttribute('current') || '';
 
     this.classList.add('rds-app-shell');
-    this._applyTheme('white');
+    this._applyTheme(null);
     this.classList.add('cds--layer-one');
     this.classList.toggle('rds-app-shell--tabs', phone && barVisible);
 
@@ -599,6 +626,9 @@ export class RdsAppFrame extends RdsBase {
     side.className = `cds--side-nav cds--side-nav__navigation rds-app-shell__sidenav${expanded ? ' cds--side-nav--expanded' : ' rds-app-shell__sidenav--rail'}`;
     side.setAttribute('aria-label', L.mainNav);
     side.innerHTML = sideInner(normalizeGroups(nav.groups), current, expanded, !this.hasAttribute('no-collapse'), L);
+    if (this._els.sideFooter.childNodes.length > 0) {
+      side.insertBefore(this._els.sideFooter, side.querySelector('.rds-app-shell__sidenav-footer'));
+    }
 
     bar.setAttribute('aria-label', L.mainNav);
     bar.hidden = !barVisible;

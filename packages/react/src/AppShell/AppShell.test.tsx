@@ -1,6 +1,6 @@
 import { type AnchorHTMLAttributes, forwardRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Calendar, Chat, Document, Home, Settings, Task } from '@carbon/icons-react';
 import { AppShell, type AppShellNav, type AppShellSwitcher } from './AppShell.js';
 import type { LinkComponent } from '../internal/link.js';
@@ -244,5 +244,29 @@ describe('AppShell on desktop', () => {
   it('children render in the main area', () => {
     const { container } = render(<AppShell appName="Example app" nav={nav} currentId="home">Example content</AppShell>);
     expect(container.querySelector('main.rds-app-shell__main')).toHaveTextContent('Example content');
+  });
+});
+
+describe('AppShell side-nav footer (sideNavFooter)', () => {
+  beforeEach(() => setViewport('desktop'));
+  afterEach(() => cleanup());
+
+  it('renders sideNavFooter above the collapse row inside the side nav', () => {
+    const { container } = render(
+      <AppShell appName="Example app" nav={nav} currentId="home" sideNavFooter={<button type="button">Example account</button>}>
+        Example content
+      </AppShell>,
+    );
+    const footer = container.querySelector('.rds-app-shell__side-footer');
+    const toggleRow = container.querySelector('.rds-app-shell__sidenav-footer');
+    expect(footer).not.toBeNull();
+    expect(footer?.textContent).toBe('Example account');
+    expect(footer?.closest('.rds-app-shell__sidenav')).not.toBeNull();
+    expect(footer && toggleRow && footer.compareDocumentPosition(toggleRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders no footer block without sideNavFooter', () => {
+    const { container } = render(<AppShell appName="Example app" nav={nav} currentId="home">Example content</AppShell>);
+    expect(container.querySelector('.rds-app-shell__side-footer')).toBeNull();
   });
 });

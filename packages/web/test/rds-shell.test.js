@@ -72,7 +72,7 @@ describe('rds-app-frame markup', () => {
   it('renders the AppShell classes around the host, with page content in main', () => {
     const el = mountFrame({ pageTitle: 'Tasks' });
     expect(el.classList.contains('rds-app-shell')).toBe(true);
-    expect(el.classList.contains('cds--white')).toBe(true);
+    expect(el.classList.contains('cds--g10')).toBe(true); // theme defaults to system: light here
     // Header sits in a g100 theme scope, as in the React AppShell; the page title shows in the bar on phone only.
     const header = q(el, ':scope > div.cds--g100 > header.cds--header.rds-app-shell__header');
     expect(header.getAttribute('aria-label')).toBe('Example app');

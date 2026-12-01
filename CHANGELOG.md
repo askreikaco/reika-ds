@@ -12,6 +12,11 @@
 - Fix: `Toolbar` on phone (below 42rem): search, then filters, then actions, one row each.
 - Fix: `rds-app-frame` nav icons use the icon tokens (secondary, primary when current). Tooltip icon `fill` uses the icon tokens.
 - Fix: `rds-app-frame` hides an in-page `[data-rds-page-title]` heading on phone when the bar shows the title.
+- New: `rds-app-frame` `theme="light|dark|system"` (default `system`, follows prefers-color-scheme). Header stays g100.
+- New: `rds-app-frame` side-nav footer slot (`slot="footer"`), and `AppShell` `sideNavFooter` prop, above the collapse row.
+- New: `listItem({ as: 'button' })` for action rows (Sign out), a real button with the row visuals.
+- Fix: side-nav links at least 48px tall; bottom-nav count badge sits outside the icon glyph.
+- Data: `@reika-ds/data` storage budgets, LRU eviction, pin, usage, running totals (#49).
 - All packages move to 0.5.1 together (release tarballs are built as one version set).
 
 ## 0.5.0

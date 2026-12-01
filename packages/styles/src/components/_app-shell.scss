@@ -118,10 +118,21 @@ $_touch: tk.$touch-target;
   }
 
 
+  // Count badge: anchored to the icon's top-end corner and pushed out past the glyph, so it never covers it.
   &__icon-badge {
     position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: -0.75rem;
+    inset-block-start: calc(-1 * sp.$spacing-05);
+    inset-inline-end: calc(-1 * sp.$spacing-05);
+  }
+
+  // Side-nav footer slot (slot="footer"): account and sign-out rows above the collapse row.
+  &__side-footer {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+    padding-block: sp.$spacing-03;
+    border-block-start: tk.$focus-ring-inner solid var(--cds-border-subtle);
+    min-inline-size: 0;
   }
 
   &__side-badge {
@@ -428,4 +439,9 @@ $_touch: tk.$touch-target;
   .rds-app-shell--title-in-bar [data-rds-page-title] {
     display: none;
   }
+}
+
+// Side-nav links are at least the 48px touch target (the 3rem token), so the whole row is tappable.
+.rds-app-shell__sidenav .rds-app-shell__side-link {
+  min-block-size: tk.$touch-target;
 }

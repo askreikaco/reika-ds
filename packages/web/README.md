@@ -168,9 +168,14 @@ same DOM and classes as the React `AppShell` (README "Plain HTML" in the repo ro
 </script>
 ```
 
-- `<rds-app-frame>`: attributes `app-name`, `current` (id of the current item), `page-title` (phone header title), `theme` (white, g10, g90, g100), `persist-key` (rail or expanded choice in localStorage, guarded), `no-collapse`, `task-mode` (no bottom tabs), `intercept-links`. Children with `slot="header-end"` go to the header's right side; other children are the page content. Properties: `nav` ({groups, tabs, more, moreActive}), `switcher` ({apps, currentId, signIn}), `back` ({href | onClick, label, phoneOnly}), `appIcon` (SVG markup), `labels`.
+- `<rds-app-frame>`: attributes `app-name`, `current` (id of the current item), `page-title` (phone header title), `theme` (see below), `persist-key` (rail or expanded choice in localStorage, guarded), `no-collapse`, `task-mode` (no bottom tabs), `intercept-links`. Children with `slot="header-end"` go to the header's right side; other children are the page content. Properties: `nav` ({groups, tabs, more, moreActive}), `switcher` ({apps, currentId, signIn}), `back` ({href | onClick, label, phoneOnly}), `appIcon` (SVG markup), `labels`.
 - `<rds-side-nav>` (42rem and up) and `<rds-bottom-nav>` (below 42rem) work alone: `items` (groups, or a flat list for the side nav; the tabs for the bottom nav), `current`, `more`, `moreActive`, `persist-key`, `no-collapse`, `intercept-links`.
 - Nav items: `{ id, label, href, icon, badge, dot }`. `icon` is SVG markup from the host (a 32-grid Carbon icon); `badge` a count; `dot` a small indicator.
+- `theme`: `light` (g10), `dark` (g100), `system` (default: g10 or g100 by `prefers-color-scheme`, follows changes), or a Carbon
+  theme name (`white`, `g10`, `g90`, `g100`). The header bar stays g100 in every theme.
+- `<rds-app-frame>` footer: children with `slot="footer"` (account, sign-out rows) sit in the side nav above the collapse row.
+- `listItem({ as: 'button', title })` renders a real `<button class="rds-item__hit">` for action rows (Sign out): same visuals, keyboard and focus ring.
+- Side-nav links are at least 48px tall (the touch-target token).
 - `silent-update` (on by default; `silent-update="off"` to turn it off): a waiting service worker is activated and the page
   reloads only at a safe moment: a route change (`rds-navigate` on the frame counts), the tab visible again after 5 minutes
   hidden, or 60 s without input. Never while a busy key is set: `window.rdsMarkBusy(key)` before a form or upload,
