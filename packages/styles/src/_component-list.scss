@@ -1,6 +1,7 @@
 // Component partials (src/components/_<name>.scss), in the order reika-ds.css has always used. CSS only; no Carbon base.
 // Shared by src/index.scss (full bundle) and src/entries/components.scss (components-only entry).
 @forward 'components/status-tag';
+@forward 'components/helper-text';
 @forward 'components/state-block';
 @forward 'components/card';
 @forward 'components/stat';

@@ -1,6 +1,6 @@
 {
   "name": "@reika-ds/data",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": false,
   "description": "Framework-agnostic encrypted local-first store: IndexedDB per user, AES-GCM at rest, outbox for offline writes, LWW remote merge, expiry and revoke wipe, encrypted export.",
   "type": "module",

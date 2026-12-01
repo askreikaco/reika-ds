@@ -8,6 +8,9 @@
 
 const MAX_TABS = 4;
 const THEMES = ['white', 'g10', 'g90', 'g100'];
+// Frame theme names: light = g10, dark = g100, system (default) follows prefers-color-scheme.
+const FRAME_THEME_ALIASES = { light: 'g10', dark: 'g100' };
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 const PHONE_QUERY = '(max-width: 41.99rem)';
 const DESKTOP_QUERY = '(min-width: 66rem)';
 
@@ -248,6 +251,97 @@ function writePref(key, value) {
   }
 }
 
+// Busy keys for the silent update: a form marks itself busy (rdsMarkBusy) so a reload never lands in it.
+const busyKeys = new Set();
+if (typeof window !== 'undefined') {
+  window.rdsMarkBusy = (key) => busyKeys.add(String(key));
+  window.rdsClearBusy = (key) => busyKeys.delete(String(key));
+}
+
+const SILENT_IDLE_MS = 60000;
+const SILENT_HIDDEN_MS = 300000;
+const SILENT_INPUT = ['pointerdown', 'keydown', 'touchstart'];
+
+// Silent service-worker update (rds-app-frame silent-update, on by default): a waiting worker is activated with
+// SKIP_WAITING and the page reloads only at a safe moment: a route change (rds-navigate), the tab visible again
+// after 5 min hidden, or 60 s without input. Never while a busy key is set. No-op without service workers.
+function silentUpdater() {
+  const container = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  let waiting = null;
+  let reloading = false;
+  let hiddenAt = null;
+  let idleTimer = 0;
+  let cleanups = [];
+
+  const attempt = () => {
+    if (!waiting || reloading || busyKeys.size > 0) return;
+    reloading = true;
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  };
+  const armIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = waiting ? setTimeout(attempt, SILENT_IDLE_MS) : 0;
+  };
+  const onInstalled = (worker) => {
+    waiting = worker;
+    armIdle();
+  };
+  const watch = (registration) => {
+    if (registration.waiting && container.controller) onInstalled(registration.waiting);
+    const onUpdateFound = () => {
+      const installing = registration.installing;
+      if (!installing) return;
+      const onState = () => {
+        if (installing.state === 'installed' && container.controller) onInstalled(registration.waiting ?? installing);
+      };
+      installing.addEventListener('statechange', onState);
+      cleanups.push(() => installing.removeEventListener('statechange', onState));
+    };
+    registration.addEventListener('updatefound', onUpdateFound);
+    cleanups.push(() => registration.removeEventListener('updatefound', onUpdateFound));
+  };
+
+  return {
+    start() {
+      if (!container) return;
+      const onController = () => {
+        if (reloading) window.location.reload();
+      };
+      container.addEventListener('controllerchange', onController);
+      cleanups.push(() => container.removeEventListener('controllerchange', onController));
+      const onInput = () => {
+        if (waiting) armIdle();
+      };
+      for (const type of SILENT_INPUT) {
+        window.addEventListener(type, onInput, { passive: true });
+        cleanups.push(() => window.removeEventListener(type, onInput));
+      }
+      const onVisibility = () => {
+        if (document.visibilityState === 'hidden') {
+          hiddenAt = Date.now();
+          return;
+        }
+        if (hiddenAt !== null && Date.now() - hiddenAt >= SILENT_HIDDEN_MS) attempt();
+        hiddenAt = null;
+      };
+      document.addEventListener('visibilitychange', onVisibility);
+      cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
+      Promise.resolve(container.getRegistration?.()).then((registration) => {
+        if (registration && cleanups) watch(registration);
+      });
+    },
+    notify() {
+      attempt();
+    },
+    stop() {
+      clearTimeout(idleTimer);
+      for (const fn of cleanups) fn();
+      cleanups = null;
+      waiting = null;
+    },
+  };
+}
+
 class RdsBase extends HTMLElement {
   static get observedAttributes() {
     return ['theme', 'current', 'persist-key', 'no-collapse', 'app-name', 'page-title', 'task-mode'];
@@ -328,9 +422,13 @@ class RdsBase extends HTMLElement {
   // Theme class of the element (cds--white, g10, g90 or g100). Default: the element's own default, or none.
   _applyTheme(fallback) {
     for (const c of [...this.classList]) if (c.startsWith('cds--')) this.classList.remove(c);
-    const t = this.getAttribute('theme');
-    const theme = THEMES.includes(t) ? t : fallback;
+    const theme = this._themeValue(fallback);
     if (theme) this.classList.add(`cds--${theme}`);
+  }
+
+  _themeValue(fallback) {
+    const t = this.getAttribute('theme');
+    return THEMES.includes(t) ? t : fallback;
   }
 
   // Link clicks: with intercept-links, same-origin links dispatch rds-navigate {href} and the host routes.
@@ -379,15 +477,49 @@ export class RdsAppFrame extends RdsBase {
     this._modalId = `rds-switcher-${++uid}`;
     this._built = false;
     this._els = null;
+    this._silent = null;
+    this._darkMq = null;
+    this._onScheme = () => this._render();
     this.addEventListener('click', (e) => this._onClick(e));
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this._open) this._closeSwitcher();
     });
+    // Own route changes: rds-navigate is a route change for the silent update.
+    this.addEventListener('rds-navigate', () => this._silent?.notify());
   }
 
+  connectedCallback() {
+    this._darkMq = mediaQuery(DARK_QUERY);
+    listen(this._darkMq, this._onScheme);
+    super.connectedCallback();
+    if (this.getAttribute('silent-update') !== 'off' && !this._silent) {
+      this._silent = silentUpdater();
+      this._silent.start();
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    unlisten(this._darkMq, this._onScheme);
+    this._darkMq = null;
+    this._silent?.stop();
+    this._silent = null;
+  }
+
+  // theme: light (g10), dark (g100), system (default: g10 or g100 by prefers-color-scheme), or a Carbon theme name.
+  _themeValue() {
+    const t = this.getAttribute('theme');
+    if (FRAME_THEME_ALIASES[t]) return FRAME_THEME_ALIASES[t];
+    if (THEMES.includes(t)) return t;
+    return this._darkMq && this._darkMq.matches ? 'g100' : 'g10';
+  }
+
+  // Footer slot: children with slot="footer" sit above the collapse row in the side nav (account, sign-out rows).
+  // Moved in once at build and re-inserted after each render, because the side nav markup is rebuilt.
   get nav() {
     return this._nav;
   }
+
 
   set nav(value) {
     this._nav = value || { groups: [] };
@@ -433,17 +565,20 @@ export class RdsAppFrame extends RdsBase {
     headerEnd.className = 'cds--header__global rds-app-shell__header-end';
     const side = document.createElement('nav');
     side.className = 'cds--side-nav__navigation rds-app-shell__sidenav';
+    const sideFooter = document.createElement('div');
+    sideFooter.className = 'rds-app-shell__side-footer';
     const bar = document.createElement('nav');
     bar.className = 'rds-app-shell__tabbar';
     const main = document.createElement('main');
     main.className = 'rds-app-shell__main';
     for (const node of Array.from(this.childNodes)) {
       if (node.nodeType === 1 && node.getAttribute('slot') === 'header-end') headerEnd.append(node);
+      else if (node.nodeType === 1 && node.getAttribute('slot') === 'footer') sideFooter.append(node);
       else main.append(node);
     }
     themeScope.append(header);
     this.replaceChildren(themeScope, side, bar, main);
-    this._els = { header, headerEnd, side, bar, main };
+    this._els = { header, headerEnd, side, bar, main, sideFooter };
     this._built = true;
   }
 
@@ -460,13 +595,14 @@ export class RdsAppFrame extends RdsBase {
     const barVisible = !taskMode && tabCount >= 2;
     const phone = this._phone;
     const back = this._back;
-    const showSwitch = Boolean(this._switcher) && !(phone && back);
+    // Phone with a back control: the switcher stays first, then back (phone-switcher-with-back="off" hides it).
+    const showSwitch = Boolean(this._switcher) && (!(phone && back) || this.getAttribute('phone-switcher-with-back') !== 'off');
     const showBack = Boolean(back) && (phone || !back.phoneOnly);
     const expanded = this._isExpanded();
     const current = this.getAttribute('current') || '';
 
     this.classList.add('rds-app-shell');
-    this._applyTheme('white');
+    this._applyTheme(null);
     this.classList.add('cds--layer-one');
     this.classList.toggle('rds-app-shell--tabs', phone && barVisible);
 
@@ -482,6 +618,8 @@ export class RdsAppFrame extends RdsBase {
     headHtml += `<span class="rds-app-shell__name">${esc(this.getAttribute('app-name') || '')}</span>`;
     // Title in the bar on phone only: tablet and desktop show the page's own heading (React AppShell).
     if (pageTitle && phone) headHtml += `<span class="rds-app-shell__title">${esc(pageTitle)}</span>`;
+    // The bar shows the title on phone: an in-page [data-rds-page-title] heading is hidden there (CSS).
+    this.classList.toggle('rds-app-shell--title-in-bar', Boolean(pageTitle && phone));
     header.setAttribute('aria-label', this.getAttribute('app-name') || '');
     header.innerHTML = headHtml;
     header.append(headerEnd);
@@ -489,6 +627,9 @@ export class RdsAppFrame extends RdsBase {
     side.className = `cds--side-nav cds--side-nav__navigation rds-app-shell__sidenav${expanded ? ' cds--side-nav--expanded' : ' rds-app-shell__sidenav--rail'}`;
     side.setAttribute('aria-label', L.mainNav);
     side.innerHTML = sideInner(normalizeGroups(nav.groups), current, expanded, !this.hasAttribute('no-collapse'), L);
+    if (this._els.sideFooter.childNodes.length > 0) {
+      side.insertBefore(this._els.sideFooter, side.querySelector('.rds-app-shell__sidenav-footer'));
+    }
 
     bar.setAttribute('aria-label', L.mainNav);
     bar.hidden = !barVisible;

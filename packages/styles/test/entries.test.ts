@@ -11,7 +11,8 @@ const bundle = dist('reika-ds.css');
 
 // reika-ds.css size before the entry split (0.1.0 build), re-baselined for 0.4.0: the AppShell upgrade, the More list and the
 // offline and update banners added about 11 KB of component CSS. Later growth needs a new baseline in the same PR.
-const BUNDLE_BYTES_BEFORE = 119317;
+// Re-baselined for 0.5.1: caution tone, HelperText, the phone Toolbar rows, StatGrid edges and the nav icon tokens (about 2.4 KB).
+const BUNDLE_BYTES_BEFORE = 121755;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {

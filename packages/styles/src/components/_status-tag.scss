@@ -28,3 +28,10 @@
     max-inline-size: 100%;
   }
 }
+
+// Caution: a low-emphasis warning tint (Carbon tag pattern), text in primary text colour. Tokens only.
+// The class sits on the Carbon tag element itself (Tag or DismissibleTag), next to rds-status-tag.
+.rds-status-tag.rds-status-tag--caution {
+  background-color: color-mix(in srgb, var(--cds-support-warning) 18%, transparent);
+  color: var(--cds-text-primary);
+}

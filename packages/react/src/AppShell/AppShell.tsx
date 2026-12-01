@@ -44,14 +44,18 @@ export interface AppShellProps {
   currentId: string;
   /** Inner page: a back control. On phone it replaces the switcher button. Null or absent: none. */
   back?: AppShellBack | null;
-  /** Phone only: the page title, shown in the header bar (max half the width, ellipsised). */
+  /** Phone only: the page title, shown centred in the header bar (max half the width, ellipsised). */
   title?: string;
+  /** Phone: keep the switcher button visible when a Back control is shown (switcher, then back). Default true. */
+  phoneSwitcherWithBack?: boolean;
   /** Header right side after the global bar (theme or account control, sign-in button). */
   headerEnd?: ReactNode;
   /** Hides the bottom tabs on phone (full-screen task flows). */
   taskMode?: boolean;
   /** Side nav behaviour. Default: collapsible, state by width. */
   sideNav?: AppShellSideNav;
+  /** Side nav footer content above the collapse row (account, sign-out rows). Same role as slot="footer" in rds-app-frame. */
+  sideNavFooter?: ReactNode;
   /** Content area theme. The header is always g100. Default white. */
   theme?: AppShellContentTheme;
   /** Renders every link of the shell. Default: a plain anchor. */
@@ -193,6 +197,8 @@ export function AppShell({
   headerEnd,
   taskMode = false,
   sideNav,
+  sideNavFooter,
+  phoneSwitcherWithBack = true,
   theme = 'white',
   linkAs = DefaultLink,
   labels,
@@ -225,7 +231,7 @@ export function AppShell({
   const more = nav.more ? { ...nav.more, label: nav.more.label ?? L.more } : undefined;
   const showTabs = phone && !taskMode && tabs.length + (more ? 1 : 0) >= 2;
   const showBack = back && (phone || !back.phoneOnly);
-  const showSwitch = Boolean(switcher) && !(phone && back);
+  const showSwitch = Boolean(switcher) && (!(phone && back) || phoneSwitcherWithBack);
 
   return (
     <ShellContext.Provider value={{ phoneTitleInBar: Boolean(title) }}>
@@ -279,6 +285,7 @@ export function AppShell({
                 </Fragment>
               ))}
             </SideNavItems>
+            {sideNavFooter ? <div className="rds-app-shell__side-footer">{sideNavFooter}</div> : null}
             {collapsible ? (
               <div className="rds-app-shell__sidenav-footer">
                 <button

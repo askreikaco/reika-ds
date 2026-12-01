@@ -97,9 +97,12 @@ export function listItem(o) {
     show.trailing && has(o.trailing) ? `<span class="rds-item__trailing">${content(o.trailing)}</span>` : '',
     chevron ? icon('chevron-right', 'rds-item__chevron') : '',
   ].join('');
-  const hit = o.href
-    ? `<a${attrs({ class: 'rds-item__hit', href: safeHref(o.href), 'aria-current': o.current ? 'page' : undefined, ...(o.linkAttrs || {}) })}>${body}</a>`
-    : `<div class="rds-item__hit rds-item__hit--static">${body}</div>`;
+  // as: 'button' is an action row (form or summary, e.g. Sign out): a real button, same visuals, keyboard and focus.
+  const hit = o.as === 'button'
+    ? `<button${attrs({ type: 'button', class: 'rds-item__hit rds-item__hit--button', ...(o.linkAttrs || {}) })}>${body}</button>`
+    : o.href
+      ? `<a${attrs({ class: 'rds-item__hit', href: safeHref(o.href), 'aria-current': o.current ? 'page' : undefined, ...(o.linkAttrs || {}) })}>${body}</a>`
+      : `<div class="rds-item__hit rds-item__hit--static">${body}</div>`;
   return `<li${tagAttrs({ class: cls }, o.attrs)}>${hit}${action}</li>`;
 }
 

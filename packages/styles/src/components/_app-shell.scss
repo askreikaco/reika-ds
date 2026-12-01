@@ -37,14 +37,16 @@ $_touch: tk.$touch-target;
     fill: currentColor;
   }
 
-  // Phone title in the bar: centred in the remaining width, at most half the bar, ellipsised.
+  // Phone title in the bar: centred on the bar itself (inset 25% each side), so the slots on either side
+  // never push it off centre. Ellipsised within the middle half.
   &__title {
     display: none;
 
     @include bp.breakpoint-down(md) {
       display: block;
-      max-inline-size: 50%;
-      margin-inline: auto;
+      position: absolute;
+      inset-inline: 25%;
+      text-align: center;
       overflow: hidden;
       color: var(--cds-text-primary);
       @include type.type-style('heading-compact-01');
@@ -102,12 +104,14 @@ $_touch: tk.$touch-target;
   }
 
   // Icon with its dot and count: the wrapper is the anchor for both (top-end corner of the icon).
+  // Nav icons take the icon tokens, never the link colour: secondary, primary when the item is current.
   &__icon-wrap {
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    color: var(--cds-icon-secondary);
 
     svg {
       display: block;
@@ -115,10 +119,22 @@ $_touch: tk.$touch-target;
     }
   }
 
+
+  // Count badge: anchored to the icon's top-end corner and pushed out past the glyph, so it never covers it.
   &__icon-badge {
     position: absolute;
-    inset-block-start: -0.25rem;
-    inset-inline-end: -0.75rem;
+    inset-block-start: calc(-1 * sp.$spacing-05);
+    inset-inline-end: calc(-1 * sp.$spacing-05);
+  }
+
+  // Side-nav footer slot (slot="footer"): account and sign-out rows above the collapse row.
+  &__side-footer {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-02;
+    padding-block: sp.$spacing-03;
+    border-block-start: tk.$focus-ring-inner solid var(--cds-border-subtle);
+    min-inline-size: 0;
   }
 
   &__side-badge {
@@ -411,4 +427,36 @@ $_touch: tk.$touch-target;
   &__switcher-signin {
     margin-block-start: sp.$spacing-03;
   }
+}
+
+// Current nav item: its icon takes the primary icon token (outside the block: a two-class selector).
+.rds-app-shell__tab--current .rds-app-shell__icon-wrap,
+.rds-app-shell__side-link[aria-current='page'] .rds-app-shell__icon-wrap {
+  color: var(--cds-icon-primary);
+}
+
+// Phone (below md): the bar shows the page title, so an in-page [data-rds-page-title] heading is hidden.
+// Tablet and desktop keep the page's own heading (the bar shows no title there).
+@include bp.breakpoint-down(md) {
+  .rds-app-shell--title-in-bar [data-rds-page-title] {
+    display: none;
+  }
+}
+
+// Side-nav links are at least the 48px touch target (the 3rem token), so the whole row is tappable.
+.rds-app-shell__sidenav .rds-app-shell__side-link {
+  min-block-size: tk.$touch-target;
+}
+
+// Expanded and rail side nav icons take the icon tokens: secondary, primary when the item is current.
+.rds-app-shell__sidenav .rds-app-shell__icon-wrap {
+  color: var(--cds-icon-secondary);
+}
+
+.rds-app-shell__sidenav .rds-app-shell__side-link[aria-current='page'] .rds-app-shell__icon-wrap {
+  color: var(--cds-icon-primary);
+}
+
+.rds-app-shell__sidenav .rds-app-shell__icon-wrap > svg {
+  fill: currentColor;
 }

@@ -19,6 +19,7 @@ import { SheetPage } from './pages/SheetPage';
 import { StatusTagPage } from './pages/StatusTagPage';
 import { ToolbarPage } from './pages/ToolbarPage';
 import { MoreListPage } from './pages/MoreListPage';
+import { CarbonPartsPage } from './pages/CarbonPartsPage';
 
 export interface Route {
   slug: string;
@@ -47,6 +48,7 @@ export const routes: Route[] = [
   { slug: 'num-cell', title: 'NumCell', Page: NumCellPage },
   { slug: 'thumb', title: 'Thumb', Page: ThumbPage },
   { slug: 'chart-card', title: 'ChartCard', Page: ChartCardPage },
+  { slug: 'carbon-parts', title: 'Carbon parts', Page: CarbonPartsPage },
 ];
 
 // Hash routes: #/<slug>. Unknown or empty hash shows the first page.
