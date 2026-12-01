@@ -2,6 +2,9 @@
 
 ## Unreleased (1.0.0)
 
+- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
+- New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
+- New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.
 - New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
 - New: `Field` `layout="inline"` and a required mark; error text has an icon.
 - Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).
