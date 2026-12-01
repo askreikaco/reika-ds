@@ -227,7 +227,7 @@ export function confirm(o) {
     ? `<div class="rds-confirm__field"><label class="rds-confirm__label" for="${esc(reasonId)}">${esc(o.reason.label || 'Reason')}</label><textarea${attrs({ class: 'rds-confirm__textarea rds-field__input', id: reasonId, rows: 3, maxlength: o.reason.max ?? 500, 'data-rds-reason': true })}></textarea></div>`
     : '';
   const body = `<p class="rds-sheet-d__text">${content(o.message)}</p>${note}${typeField}${reasonField}<p class="rds-confirm__error" role="alert" hidden></p>`;
-  const ok = `<button${attrs({ type: 'button', class: cx('rds-btn', o.danger ? 'rds-btn--danger-solid' : 'rds-btn--primary'), 'data-rds-confirm': true, 'data-danger': o.danger ? true : undefined, disabled: gated ? true : undefined })}>${esc(o.confirmLabel || 'OK')}</button>`;
+  const ok = `<button${attrs({ type: 'button', class: cx('rds-btn', o.danger ? 'rds-btn--danger' : 'rds-btn--primary'), 'data-rds-confirm': true, 'data-danger': o.danger ? true : undefined, disabled: gated ? true : undefined })}>${esc(o.confirmLabel || 'OK')}</button>`;
   const cancel = `<button${attrs({ type: 'button', class: 'rds-btn rds-btn--ghost', 'data-rds-close': true })}>${esc(o.cancelLabel || 'Cancel')}</button>`;
   const dialogAttrs = { role, 'data-initial-focus': o.initialFocus };
   return sheet({ id: o.id, title: o.title, closeLabel: o.cancelLabel, body: raw(body), actions: raw(cancel + ok), attrs: dialogAttrs });
@@ -288,8 +288,8 @@ export function emptyState(o) {
 // mirrored in web.css). kind: primary | secondary | tertiary | ghost | danger | danger-ghost | danger-solid.
 // Legacy variant names still work: primary, ghost, danger (solid), outline (tertiary).
 // ---------------------------------------------------------------------------------------------------------------
-const KINDS = ['primary', 'secondary', 'tertiary', 'ghost', 'danger', 'danger-ghost', 'danger-solid'];
-const LEGACY_KIND = { primary: 'primary', ghost: 'ghost', danger: 'danger-solid', outline: 'tertiary' };
+const KINDS = ['primary', 'secondary', 'tertiary', 'ghost', 'danger', 'danger-tertiary', 'danger-ghost', 'danger-solid'];
+const LEGACY_KIND = { primary: 'primary', ghost: 'ghost', danger: 'danger', outline: 'tertiary' };
 const SIZES = ['sm', 'md', 'lg'];
 
 /**
@@ -301,7 +301,8 @@ const SIZES = ['sm', 'md', 'lg'];
  *   logo: raw() markup for an idp button (20px slot). loading: sets aria-busy="true" and blocks clicks via the class.
  */
 export function button(label, o = {}) {
-  const kind = KINDS.includes(o.kind) ? o.kind : LEGACY_KIND[o.variant] || 'primary';
+  const picked = KINDS.includes(o.kind) ? o.kind : LEGACY_KIND[o.variant] || 'primary';
+  const kind = picked === 'danger-solid' ? 'danger' : picked; // alias (HUB)
   const size = SIZES.includes(o.size) ? o.size : 'md';
   const cls = cx('rds-btn', `rds-btn--${kind}`, `rds-btn--${size}`, {
     'rds-btn--wide': o.wide && !o.idp,

@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
 
 // One button for every REIKA app. Markup and classes match button() in @reika-ds/web, so both render the same
-// (styles: components/_button.scss). Kinds: primary, secondary, tertiary, ghost, danger (red text), danger-ghost
-// (red outline), danger-solid (red fill). Sizes: sm 32px, md 40px, lg 48px; phones and coarse pointers get 44px.
-export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger' | 'danger-ghost' | 'danger-solid';
+// (styles: components/_button.scss). Kinds follow Carbon: primary, secondary, tertiary, ghost, danger (red fill, the
+// default danger look), danger-tertiary (red outline), danger-ghost (red text). danger-solid is an alias of danger (HUB).
+// Sizes: sm 32px, md 44px, lg 48px; sm gets 44px on coarse pointers.
+export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger' | 'danger-tertiary' | 'danger-ghost' | 'danger-solid';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonIconProps {
@@ -62,7 +63,7 @@ export function Button({
   if (iconOnly && !label) throw new Error('rds: Button with iconOnly needs a label (accessible name)');
   const classes = cx(
     'rds-btn',
-    `rds-btn--${kind}`,
+    `rds-btn--${kind === 'danger-solid' ? 'danger' : kind}`,
     `rds-btn--${size}`,
     wide && !idp && 'rds-btn--wide',
     iconOnly && 'rds-btn--icon',

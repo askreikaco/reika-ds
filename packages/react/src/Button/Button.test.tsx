@@ -3,10 +3,15 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Button } from './Button.js';
 
 describe('Button', () => {
+  it('danger-solid is an alias of danger (the red fill, as Carbon)', () => {
+    render(<Button kind="danger-solid">Example</Button>);
+    expect(screen.getByRole('button', { name: 'Example' })).toHaveClass('rds-btn--danger');
+  });
+
   it('kind, size, wide and brand become classes; 48px lg is a class, not an inline size', () => {
-    render(<Button kind="danger-ghost" size="lg" wide brand>Example</Button>);
+    render(<Button kind="danger-tertiary" size="lg" wide brand>Example</Button>);
     const b = screen.getByRole('button', { name: 'Example' });
-    expect(b).toHaveClass('rds-btn', 'rds-btn--danger-ghost', 'rds-btn--lg', 'rds-btn--wide', 'rds-btn--brand');
+    expect(b).toHaveClass('rds-btn', 'rds-btn--danger-tertiary', 'rds-btn--lg', 'rds-btn--wide', 'rds-btn--brand');
     expect(b.getAttribute('style')).toBeNull();
   });
 

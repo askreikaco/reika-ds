@@ -20,10 +20,12 @@ describe('button()', () => {
     expect(d.querySelector('button').getAttribute('aria-label')).toBe('Example cart');
   });
 
-  it('legacy variant names still map to the same visuals', () => {
+  it('danger-solid alias renders the same class as danger; danger-tertiary is the outline', () => {
     const d = document.createElement('div');
+    d.innerHTML = button('Example', { kind: 'danger-solid' });
+    expect(d.firstElementChild.className).toContain('rds-btn--danger ');
     d.innerHTML = button('Example', { variant: 'danger' });
-    expect(d.firstElementChild.className).toContain('rds-btn--danger-solid');
+    expect(d.firstElementChild.className).toContain('rds-btn--danger');
   });
 
   it('idp: logo first, label left', () => {

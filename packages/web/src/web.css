@@ -82,9 +82,9 @@
 .rds-btn--secondary { background: var(--cds-layer-accent-01); color: var(--cds-text-primary); }
 .rds-btn--tertiary { background: transparent; color: var(--cds-link-primary); border-color: var(--cds-interactive); }
 .rds-btn--ghost { background: transparent; color: var(--cds-link-primary); }
-.rds-btn--danger { background: transparent; color: var(--cds-text-error); }
-.rds-btn--danger-ghost { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
-.rds-btn--danger-solid { background: var(--cds-support-error); color: var(--cds-text-on-color); }
+.rds-btn--danger-ghost { background: transparent; color: var(--cds-text-error); }
+.rds-btn--danger-tertiary { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
+.rds-btn--danger { background: var(--cds-support-error); color: var(--cds-text-on-color); }
 .rds-btn:active:not(:disabled) { background: var(--cds-layer-active-01); }
 .rds-btn--primary:active:not(:disabled) { background: var(--cds-link-primary-hover); }
 @media (hover: hover) {
@@ -92,9 +92,9 @@
   .rds-btn--secondary:hover { background: var(--cds-layer-accent-hover-01); }
   .rds-btn--tertiary:hover,
   .rds-btn--ghost:hover,
-  .rds-btn--danger:hover,
-  .rds-btn--danger-ghost:hover { background: var(--cds-layer-hover-01); }
-  .rds-btn--danger-solid:hover { background: var(--cds-support-error-inverse); }
+  .rds-btn--danger-ghost:hover,
+  .rds-btn--danger-tertiary:hover { background: var(--cds-layer-hover-01); }
+  .rds-btn--danger:hover { background: var(--cds-support-error-inverse); }
   .rds-btn--brand.rds-btn--primary:hover { background: var(--rk-brand-teal); }
   .rds-btn--idp:hover { background: var(--cds-layer-hover-01); }
 }

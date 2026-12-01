@@ -1,5 +1,5 @@
 // Button: one visual for React (<Button>) and web (button() in @reika-ds/web; web.css mirrors these rules).
-// Kinds: primary | secondary | tertiary | ghost | danger (red text) | danger-ghost (red outline) | danger-solid (red fill).
+// Kinds: primary | secondary | tertiary | ghost | danger-ghost (red text) | danger-tertiary (red outline) | danger (red fill).
 // Sizes: sm 32px, md 40px, lg 48px. Phone and touch pointers get a 44px minimum (conv 13). Radius 0 (tokens).
 // Modifiers: --wide (full width, label left, trailing icon right), --icon (icon only, square), --brand (signed-out
 // pages only), --idp (identity-provider button: full width, 48px, logo slot), .rds-btn__count (badge on icon-only).
@@ -51,20 +51,20 @@
   &--secondary:hover { background: var(--cds-layer-accent-hover-01); }
   &--tertiary { background: transparent; color: var(--cds-link-primary); border-color: var(--cds-interactive); }
   &--ghost { background: transparent; color: var(--cds-link-primary); }
-  &--danger { background: transparent; color: var(--cds-text-error); }
-  &--danger-ghost { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
-  &--danger-solid { background: var(--cds-support-error); color: var(--cds-text-on-color); }
+  &--danger-ghost { background: transparent; color: var(--cds-text-error); }
+  &--danger-tertiary { background: transparent; color: var(--cds-text-error); border-color: var(--cds-support-error); }
+  &--danger { background: var(--cds-support-error); color: var(--cds-text-on-color); }
 
   &--primary:hover { background: var(--cds-link-primary-hover); }
   &--tertiary:hover,
   &--ghost:hover,
-  &--danger:hover,
-  &--danger-ghost:hover { background: var(--cds-layer-hover-01); }
-  &--danger-solid:hover { background: var(--cds-support-error-inverse); }
+  &--danger-ghost:hover,
+  &--danger-tertiary:hover { background: var(--cds-layer-hover-01); }
+  &--danger:hover { background: var(--cds-support-error-inverse); }
 
   &:active:not(:disabled) { background: var(--cds-layer-active-01); }
   &--primary:active:not(:disabled) { background: var(--cds-link-primary-hover); }
-  &--danger-solid:active:not(:disabled) { background: var(--cds-support-error-inverse); }
+  &--danger:active:not(:disabled) { background: var(--cds-support-error-inverse); }
 
   // Wide: full width, label stays left (Carbon layout), trailing icon sits at the end edge.
   &--wide {
