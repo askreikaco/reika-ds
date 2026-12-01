@@ -56,7 +56,7 @@ frame.nav = {
     { id: 'account', items: [{ id: 'settings', label: 'Settings', href: '#settings', icon: icons.settings }] },
   ],
   tabs: [
-    { id: 'tasks', label: 'Tasks', href: '#tasks', icon: icons.tasks },
+    { id: 'tasks', label: 'Tasks', href: '#tasks', icon: icons.tasks, badge: 4 },
     { id: 'docs', label: 'Docs', href: '#docs', icon: icons.docs },
     { id: 'settings', label: 'Settings', href: '#settings', icon: icons.settings },
   ],
