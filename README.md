@@ -88,7 +88,7 @@ import { AppShell, PageHeader, MoreSection, MoreRow, AccountCard, SignOutRow, Th
 
 ### Plain HTML (no React)
 
-For plain HTML/JS pages (for example the REIKA Bot dashboard, offline). Load `@reika-ds/styles/dist/reika-ds.css` (it includes Carbon's base) and put the markup below in the page. Classes are the ones `AppShell` renders; the md (42rem) switch between the side nav and the bottom tabs is CSS only, so the same markup works at every width. The root carries a Carbon theme class (`cds--white`, `cds--g10`, `cds--g90` or `cds--g100`) for the content area.
+For plain HTML/JS pages (for example the REIKA Bot dashboard, offline). Load the files in the order given in `packages/web/README.md` ("Plain HTML: load order"): `tokens.css`, `reika-ds.min.css` (the `@reika-ds/web` build, with Carbon's base), `web.css` (which includes the container rules) and `fonts/fonts.css`. `@reika-ds/styles/dist/reika-ds.css` has the tokens and reika styles but not Carbon's base, so use it only with Carbon's base loaded. Then put the markup below in the page. Classes are the ones `AppShell` renders; the md (42rem) switch between the side nav and the bottom tabs is CSS only, so the same markup works at every width. The root carries a Carbon theme class (`cds--white`, `cds--g10`, `cds--g90` or `cds--g100`) for the content area.
 
 ```html
 <div class="rds-app-shell cds--white rds-app-shell--tabs">

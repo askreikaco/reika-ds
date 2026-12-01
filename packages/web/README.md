@@ -192,6 +192,27 @@ the modal scrim is `--rk-scrim` (Carbon overlay in both themes).
 ### button
 Text button: `primary`, `outline`, `ghost`, `danger`; `href` renders a link styled as a button.
 
+## Plain HTML: load order
+
+A plain-HTML page (no React, no bundler) loads these files from the `dist/` folder of `@reika-ds/web`, in this order:
+
+```html
+<link rel="stylesheet" href="tokens.css">            <!-- --rk-* and --cds-* custom properties (light :root, dark) -->
+<link rel="stylesheet" href="reika-ds.min.css">      <!-- Carbon base (reset, body font, components) + reika-ds styles -->
+<link rel="stylesheet" href="web.css">               <!-- list, table, menu, toast ... WITH web-container.css folded in -->
+<link rel="stylesheet" href="fonts/fonts.css">       <!-- IBM Plex @font-face, self-hosted -->
+<script type="module" src="rds-shell.js"></script>   <!-- only if you use <rds-app-frame> -->
+```
+
+- `web.css` already contains `web-container.css` (the DataTable phone cards, stat grid and card grid column breakpoints).
+  The build folds it in, so loading `web.css` alone is enough. `web-container.css` is still shipped for pages that link it;
+  linking both is harmless.
+- `reika-ds.min.css` here is the web build, Carbon's full CSS with the reika-ds styles. It is not the same file as
+  `@reika-ds/styles/dist/reika-ds.min.css`, which has the tokens, theme and reika styles but no Carbon base or body font.
+  Use `@reika-ds/styles` only when you already load Carbon's base yourself.
+- Order matters for the custom properties: `tokens.css` first, so the Carbon file's `:root` and dark values match the tokens.
+- The demo `dist/display-demo.html` loads exactly these files, and the phone-card test in the Playwright check uses it.
+
 ## Web components (app shell)
 
 `dist/rds-shell.js` defines the REIKA app shell as custom elements for plain HTML pages (no build, no React). It renders the

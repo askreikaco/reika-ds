@@ -20,7 +20,9 @@ const bundle = dist('reika-ds.css');
 // badge and chips, state kinds, switcher tile) on top of the shell part 1 and display kit baseline: about 15 KB more.
 // Re-baselined after merging main with the 1.0 extras (pictogram, kanban, rating, redacted text, image viewer): about 11.8 KB on top of main.
 // Re-baselined after merging main (#60 extras) with the shell part 2 CSS and the selected-segment and auth-width fixes: 217971 bytes.
-const BUNDLE_BYTES_BEFORE = 217971;
+// Re-baselined in 1.0.1 (was 217971): toggle pill and state text, tag touch targets, badge anchor, DataTable truncate,
+// SegmentedControl wrap, dismissible tag close target. The guard still catches unplanned drift.
+const BUNDLE_BYTES_BEFORE = 220607;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {
@@ -50,7 +52,9 @@ describe('reika-ds.components.css', () => {
 
   it('defines no Carbon base selector (no .cds--* rule)', () => {
     // Compound selectors such as .rds-x.cds--y are component rules, so only a bare .cds-- start counts.
-    expect(components).not.toMatch(/(^|[\s,}])\.cds--/m);
+    // Only a selector that starts with .cds-- (after the start, a comma or a rule end) is a Carbon base rule; a descendant
+    // override under an .rds- root (the toggle and segmented overrides) starts with .rds- and is a component rule.
+    expect(components).not.toMatch(/(^|,\s*|}\s*)\.cds--/m);
     expect(selectors(components).filter((s) => s.startsWith('.cds--'))).toEqual([]);
   });
 

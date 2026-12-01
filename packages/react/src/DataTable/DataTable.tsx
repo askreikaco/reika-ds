@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { isValidElement, useId, type ReactNode } from 'react';
 import {
   Checkbox,
   OverflowMenu,
@@ -17,8 +17,8 @@ import {
   TableSelectRow,
   TableToolbar,
   ContainedList,
-  Toggle,
 } from '@carbon/react';
+import { Toggle } from '../Wrappers/Wrappers.js';
 import { ListRow, type ListRowProps } from '../ListRow/ListRow.js';
 import { StateBlock } from '../StateBlock/StateBlock.js';
 import { useIsPhone } from '../internal/useIsPhone.js';
@@ -34,10 +34,33 @@ export interface DataTableColumn {
   sortable?: boolean;
   /** The cell is a Toggle bound to the boolean value of this key (see onToggle). */
   toggle?: boolean;
+  /** Table cells: one line with an ellipsis; the title attribute holds the full value (the cell's title, or its text). */
+  truncate?: boolean;
 }
 
-/** A row: id is unique; every other key is the cell content of the column with that key. */
-export type DataTableRow = { id: string } & Record<string, ReactNode>;
+/** A text cell with an optional title attribute (the full value of a truncated cell) and an optional link. */
+export interface DataTableCellObject {
+  text: string;
+  title?: string;
+  href?: string;
+}
+
+/** A row: id is unique; every other key is the cell content of the column with that key (a ReactNode, or a DataTableCellObject). */
+export type DataTableRow = { id: string } & Record<string, ReactNode | DataTableCellObject>;
+
+function isCellObject(value: unknown): value is DataTableCellObject {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !isValidElement(value) && 'text' in (value as object);
+}
+
+/** The rendered content of a cell, and the title for a truncated one. */
+function cellContent(value: unknown): { content: ReactNode; title?: string } {
+  if (isCellObject(value)) {
+    const link = value.href ? <a className="rds-data-table__cell-link" href={value.href}>{value.text}</a> : value.text;
+    return { content: link, title: value.title ?? value.text };
+  }
+  const plain = typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+  return { content: value as ReactNode, title: plain };
+}
 
 export interface DataTableBulkAction {
   id: string;
@@ -57,6 +80,9 @@ export interface DataTableRowMenuItem {
 
 export interface DataTableLabels {
   selectAll?: string;
+  /** Toggle state text, off and on. */
+  toggleOff?: string;
+  toggleOn?: string;
   selectRow?: string;
   /** Batch bar: clears the selection. */
   clearSelection?: string;
@@ -84,6 +110,8 @@ const DEFAULT_LABELS: Required<DataTableLabels> = {
   selectAll: 'Select all rows',
   selectRow: 'Select row',
   clearSelection: 'Cancel',
+  toggleOff: 'Off',
+  toggleOn: 'On',
   selectedCount: (count) => `${count} selected`,
   empty: 'No results',
   loading: 'Loading',
@@ -353,7 +381,7 @@ export function DataTable({
                   />
                 ) : null}
                 <span className="rds-data-table__card-title">
-                  {titleColumn ? linkFor(row, row[titleColumn.key]) : null}
+                  {titleColumn ? linkFor(row, cellContent(row[titleColumn.key]).content) : null}
                 </span>
                 {menu}
               </div>
@@ -361,7 +389,7 @@ export function DataTable({
                 {columns.slice(1).map((column) => (
                   <div key={column.key} className="rds-data-table__card-field">
                     <dt>{column.header}</dt>
-                    <dd className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>{row[column.key]}</dd>
+                    <dd className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>{cellContent(row[column.key]).content}</dd>
                   </div>
                 ))}
               </dl>
@@ -421,27 +449,37 @@ export function DataTable({
                   onSelect={() => toggle(row.id)}
                 />
               ) : null}
-              {columns.map((column, index) => (
+              {columns.map((column, index) => {
+                const cell = cellContent(row[column.key]);
+                const truncated = column.truncate && !column.toggle;
+                // Truncate: the ellipsis span wraps the content; in the first column the row link wraps the span.
+                const body = truncated ? <span className="rds-data-table__ellipsis" title={cell.title}>{cell.content}</span> : cell.content;
+                return (
                 <TableCell
                   key={column.key}
-                  className={cx(column.numeric && 'rk-tabular rds-data-table__numeric', column.toggle && 'rds-data-table__toggle')}
+                  title={truncated ? cell.title : undefined}
+                  className={cx(
+                    column.numeric && 'rk-tabular rds-data-table__numeric',
+                    column.toggle && 'rds-data-table__toggle',
+                    truncated && 'rds-data-table__truncate',
+                  )}
                 >
                   {column.toggle ? (
                     <Toggle
                       id={`${baseId}-tg-${row.id}-${column.key}`}
                       labelText={column.header}
-                      hideLabel
                       size="sm"
+                      labelA={L.toggleOff}
+                      labelB={L.toggleOn}
                       toggled={Boolean(row[column.key])}
                       onToggle={(checked: boolean) => onToggle?.(row.id, column.key, checked)}
                     />
-                  ) : index === 0 ? (
-                    linkFor(row, row[column.key])
                   ) : (
-                    row[column.key]
+                    index === 0 ? linkFor(row, body) : body
                   )}
                 </TableCell>
-              ))}
+                );
+              })}
               {hasActions ? <TableCell className="rds-data-table__actions">{actionsFor(row)}</TableCell> : null}
             </TableRow>
           ))}

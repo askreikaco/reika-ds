@@ -14,7 +14,10 @@
   .rds-dt__td[data-label='']::before { content: none; }
   .rds-dt__actions { inline-size: auto; }
   .rds-dt__caption { display: block; }
+  .rds-dt__td--truncate { max-inline-size: none; inline-size: auto; }
+  .rds-dt__ellipsis { white-space: normal; overflow: visible; text-overflow: clip; }
 }
 @container (max-width: 41.98rem) { .rds-stat-grid__inner { grid-template-columns: minmax(0, 1fr); } }
 @container (max-width: 41.98rem) { .rds-card-grid__inner { grid-template-columns: minmax(0, 1fr); } }
-@container (min-width: 42rem) and (max-width: 65.98rem) { .rds-card-grid__inner { grid-template-columns: repeat(var(--rds-md-cols, 2), minmax(0, 1fr)); } }
+@container (min-width: 42rem) and (max-width: 65.98rem) { .rds-card-grid__inner.rds-card-grid--md-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); } }
+@container (min-width: 42rem) and (max-width: 65.98rem) { .rds-card-grid__inner.rds-card-grid--md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

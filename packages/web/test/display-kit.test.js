@@ -157,21 +157,23 @@ describe('avatar, badge, skeleton, inline loading (web)', () => {
 });
 
 describe('meter, segments, stat (web)', () => {
-  it('meter: width is a custom property from the value; count and percent', () => {
+  it('meter: a native progress bar (value is the percent) and the count and percent text', () => {
     const html = W.meter({ value: 3, max: 5, label: 'Example meter', showCount: true });
-    expect(html).toContain('style="--rds-meter-value: 60"');
-    expect(html).toContain('aria-valuenow="3"');
+    expect(html).toContain('<progress class="rds-progress__bar" value="60" max="100"');
+    expect(html).not.toContain('style=');
     expect(html).toContain('3 / 5 (60%)');
   });
 
   it('meter clamps to 0..100 and needs a label', () => {
-    expect(W.meter({ value: -4, max: 10, label: 'x' })).toContain('--rds-meter-value: 0');
+    expect(W.meter({ value: -4, max: 10, label: 'x' })).toContain('value="0" max="100"');
     expect(() => W.meter({ value: 1 })).toThrow(/label/);
   });
 
   it('segmentBar: shares of the total in --rds-seg and a legend that carries the meaning', () => {
     const html = W.segmentBar({ label: 'Example split', segments: [{ label: 'yes', value: 3, tone: 'yes' }, { label: 'no', value: 1, tone: 'no' }] });
-    expect(html).toContain('--rds-seg: 75');
+    expect(html).toContain('<rect class="rds-segbar__rect rds-segbar__fill--yes" x="0" y="0" width="75" height="100">');
+    expect(html).toContain('<rect class="rds-segbar__rect rds-segbar__fill--no" x="75" y="0" width="25" height="100">');
+    expect(html).not.toContain('style=');
     expect(html).toContain('yes: 3 (75%)');
   });
 
@@ -195,8 +197,9 @@ describe('meter, segments, stat (web)', () => {
   });
 
   it('statGrid: columns from the cols option (default 3)', () => {
-    expect(W.statGrid(['x'], { cols: 2 })).toContain('--rds-cols: 2');
-    expect(W.statGrid(['x'])).toContain('--rds-cols: 3');
+    expect(W.statGrid(['x'], { cols: 2 })).toContain('rds-stat-grid__inner rds-stat-grid--cols-2');
+    expect(W.statGrid(['x'])).toContain('rds-stat-grid--cols-3');
+    expect(W.statGrid(['x'])).not.toContain('style=');
   });
 });
 
@@ -204,7 +207,8 @@ describe('cards and timeline (web)', () => {
   it('cardGrid: cells per card and md columns capped at 2', () => {
     const html = W.cardGrid(['a', 'b'], { cols: 4 });
     expect(html.match(/rds-card-grid__cell/g)).toHaveLength(2);
-    expect(html).toContain('--rds-cols: 4; --rds-md-cols: 2');
+    expect(html).toContain('rds-card-grid--cols-4 rds-card-grid--md-2');
+    expect(html).not.toContain('style=');
   });
 
   it('clickableCard: one anchor with the title and an escaped meta line', () => {
@@ -271,3 +275,4 @@ describe('code, log and charts (web)', () => {
     expect(() => W.barChart({ data: [] })).toThrow(/label/);
   });
 });
+

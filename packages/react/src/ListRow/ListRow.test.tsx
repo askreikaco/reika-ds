@@ -123,3 +123,16 @@ describe('ListRow', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ListRow selectable: the checkbox is the selection control', () => {
+  it('the checkbox carries the checked state; the row has no aria-selected (not a listbox option)', () => {
+    const { container } = render(
+      <ul>
+        <ListRow title="Example row" selectable selected selectLabel="Select example" onSelectChange={() => {}} />
+      </ul>,
+    );
+    expect(screen.getByRole('checkbox', { name: 'Select example' })).toBeChecked();
+    expect(container.querySelector('[aria-selected]')).toBeNull();
+    expect(container.querySelector('[role="option"]')).toBeNull();
+  });
+});

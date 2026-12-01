@@ -23,6 +23,7 @@ import { MoreListPage } from './pages/MoreListPage';
 import { CarbonPartsPage } from './pages/CarbonPartsPage';
 import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages/Shell2Pages';
 import { DisplayKitPage } from './pages/DisplayKitPage';
+import { ButtonsPage } from './pages/ButtonsPage';
 
 export interface Route {
   slug: string;
@@ -58,6 +59,7 @@ export const routes: Route[] = [
   { slug: 'states', title: 'States and sync', Page: StatesPage },
   { slug: 'carbon-parts', title: 'Carbon parts', Page: CarbonPartsPage },
   { slug: 'display-kit', title: 'Display kit', Page: DisplayKitPage },
+  { slug: 'buttons', title: 'Buttons', Page: ButtonsPage },
 ];
 
 // Hash routes: #/<slug>. Unknown or empty hash shows the first page.

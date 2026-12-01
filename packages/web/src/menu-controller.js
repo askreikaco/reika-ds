@@ -46,7 +46,7 @@ function placeMenu(menu, trigger) {
 export function menuController(doc = document, { onSelect } = {}) {
   let open = null; // { menu, trigger }
 
-  const items = (menu) => [...menu.querySelectorAll('[role="menuitem"]:not([disabled])')];
+  const items = (menu) => [...menu.querySelectorAll('[role^="menuitem"]:not([disabled])')];
 
   function close({ focus = false } = {}) {
     if (!open) return;
@@ -121,7 +121,7 @@ export function menuController(doc = document, { onSelect } = {}) {
       if (!same) show(trigger);
       return;
     }
-    const item = open && e.target.closest('[role="menuitem"]');
+    const item = open && e.target.closest('[role^="menuitem"]');
     if (item && open.menu.contains(item)) {
       const detail = { menu: open.menu, trigger: open.trigger, item, value: item.getAttribute('data-value') };
       close({ focus: true });
@@ -205,14 +205,14 @@ export function openMenu(anchor, { title, items = [] } = {}) {
       return;
     }
     if (e.key === 'Home' || e.key === 'End') {
-      const all = [...el.querySelectorAll('[role="menuitem"]:not([disabled])')];
+      const all = [...el.querySelectorAll('[role^="menuitem"]:not([disabled])')];
       if (!all.length) return;
       e.preventDefault();
       (e.key === 'Home' ? all[0] : all[all.length - 1]).focus({ preventScroll: true });
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      const list = [...el.querySelectorAll('[role="menuitem"]:not([disabled])')];
+      const list = [...el.querySelectorAll('[role^="menuitem"]:not([disabled])')];
       if (!list.length) return;
       e.preventDefault();
       const i = list.indexOf(doc.activeElement);
@@ -222,7 +222,7 @@ export function openMenu(anchor, { title, items = [] } = {}) {
   }
 
   function onClick(e) {
-    const btn = e.target.closest('[role="menuitem"]');
+    const btn = e.target.closest('[role^="menuitem"]');
     if (!btn || !el.contains(btn) || btn.disabled) return;
     const item = indexed[Number(btn.getAttribute('data-rds-i'))];
     close({ focus: true });
@@ -234,7 +234,7 @@ export function openMenu(anchor, { title, items = [] } = {}) {
   doc.addEventListener('pointerdown', onOutside, true);
   doc.addEventListener('keydown', onKey, true);
   el.addEventListener('click', onClick);
-  const first = el.querySelector('[role="menuitem"]:not([disabled])');
+  const first = el.querySelector('[role^="menuitem"]:not([disabled])');
   if (first) first.focus({ preventScroll: true });
   return { close: (o) => close(o), el };
 }

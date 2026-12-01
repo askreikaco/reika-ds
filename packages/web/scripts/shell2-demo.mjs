@@ -18,6 +18,7 @@ export function renderShell2NoJs() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="brand/reika-logo-light.png">
 <title>@reika-ds/web · Shell part 2, no JavaScript</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -132,6 +133,7 @@ export function renderShell2Demo() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="brand/reika-logo-light.png">
 <title>@reika-ds/web · Shell part 2</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="fonts/fonts.css">

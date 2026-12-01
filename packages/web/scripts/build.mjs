@@ -12,6 +12,8 @@ import { renderDisplayDemo } from './display-demo.mjs';
 import { renderFormsDemo } from './forms-demo.mjs';
 import { renderShell2Demo, renderShell2NoJs } from './shell2-demo.mjs';
 import { renderExtrasDemo } from './extras-demo.mjs';
+import { renderButtonsDemo } from './buttons-demo.mjs';
+import { renderCspDemo } from './csp-demo.mjs';
 
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,6 +23,12 @@ export async function build(out = join(root, 'dist')) {
   for (const f of (await readdir(join(root, 'src'))).sort()) {
     if (f.endsWith('.js') || f.endsWith('.css')) await copyFile(join(root, 'src', f), join(out, f));
   }
+  // dist/web.css is the one stylesheet a plain-HTML page loads for these components: web-container.css (the container
+  // breakpoints of the DataTable phone cards, stat grid and card grid) is folded in, so a page cannot miss it.
+  // web-container.css is still copied beside it for pages that already link it.
+  const webCss = await readFile(join(root, 'src', 'web.css'), 'utf8');
+  const containerCss = await readFile(join(root, 'src', 'web-container.css'), 'utf8');
+  await writeFile(join(out, 'web.css'), `${webCss}\n${containerCss}`);
   // tokens.css travels with the catalogue so dist/catalog.html opens on its own.
   const tokensCss = require.resolve('@reika-ds/tokens/dist/tokens.css');
   await copyFile(tokensCss, join(out, 'tokens.css'));
@@ -48,6 +56,8 @@ export async function build(out = join(root, 'dist')) {
   const brandDir = join(root, '..', 'assets', 'brand');
   for (const f of ['reika-logo-light.png', 'reika-logo-dark.png']) await copyFile(join(brandDir, f), join(out, 'brand', f));
   await writeFile(join(out, 'web-extras.html'), renderExtrasDemo());
+  await writeFile(join(out, 'web-buttons.html'), renderButtonsDemo());
+  await writeFile(join(out, 'web-csp.html'), renderCspDemo());
   return out;
 }
 

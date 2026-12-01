@@ -94,6 +94,10 @@
     &--danger {
       color: var(--cds-text-error);
     }
+
+    &--checkable {
+      gap: var(--rk-sp-03);
+    }
   }
 
   &__sep {
@@ -101,6 +105,19 @@
     margin-block: var(--rk-sp-02);
     border-block-start: 1px solid var(--cds-border-subtle-01);
   }
+}
+
+// Radio and checkbox items: the check mark keeps its place when unchecked, so labels line up.
+.rds-menu__check {
+  flex-shrink: 0;
+  inline-size: var(--rk-icon-sm);
+  block-size: var(--rk-icon-sm);
+  fill: currentColor;
+  visibility: hidden;
+}
+
+.rds-menu__item[aria-checked='true'] .rds-menu__check {
+  visibility: visible;
 }
 
 @media (hover: hover) {

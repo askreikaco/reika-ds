@@ -11,6 +11,7 @@ const stylesDir = new URL('../../styles/src/components/', import.meta.url);
 const themeChoiceCss = readFileSync(new URL('_status-extras.scss', stylesDir), 'utf8');
 const segmentedCss = readFileSync(new URL('_segmented-control.scss', stylesDir), 'utf8');
 const ratingCss = readFileSync(new URL('_rating.scss', stylesDir), 'utf8');
+const brandScss = readFileSync(new URL('_button.scss', stylesDir), 'utf8');
 
 // Body of the first block that starts with `selector {` (the top-level block, not a nested rule).
 function block(css, selector) {
@@ -64,6 +65,27 @@ describe('button white-text contrast (WCAG AA 4.5:1), resolved token values', ()
     expect(webCss).toMatch(/\.rds-btn:disabled,[\s\S]*?background: var\(--cds-button-disabled\)/);
     const primaryLine = webCss.split('\n').find((l) => l.startsWith('.rds-btn--primary {'));
     expect(primaryLine).not.toMatch(/--cds-interactive|--cds-support-error/);
+  });
+});
+
+// Brand (signed-out) primary: white text on the green rest, hover and active fills. Teal (#0097A7) is not used behind
+// white text: it is about 3.5:1 against white, below AA.
+describe('brand primary white-text contrast (WCAG AA 4.5:1), rest, hover and active', () => {
+  const root = themes.light;
+  for (const [state, token] of [['rest', 'rk-brand-green'], ['hover', 'rk-brand-green-hover'], ['active', 'rk-brand-green-active']]) {
+    it(`brand ${state} fill with white text is at least 4.5:1`, () => {
+      const fill = resolve(root, token);
+      const on = resolve(root, 'rk-brand-white');
+      expect(fill).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(contrast(fill, on)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  it('web and styles use the green hover and active fills, not --rk-brand-teal', () => {
+    expect(webCss).toMatch(/\.rds-btn--brand\.rds-btn--primary:hover \{ background: var\(--rk-brand-green-hover\)/);
+    expect(webCss).toMatch(/\.rds-btn--brand\.rds-btn--primary:active:not\(:disabled\) \{ background: var\(--rk-brand-green-active\)/);
+    expect(webCss).not.toMatch(/--rk-brand-teal/);
+    expect(brandScss).not.toMatch(/--rk-brand-teal/);
   });
 });
 

@@ -97,3 +97,16 @@
     @include type.type-style('label-01');
   }
 }
+
+// Toggle rows: the top label is visually hidden (the row title is the visible label); the On/Off state text stays visible.
+.rds-settings-group__control .cds--toggle__label-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

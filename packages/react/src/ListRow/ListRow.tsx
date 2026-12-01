@@ -37,7 +37,8 @@ export interface ListRowProps {
   linkAs?: ElementType;
   /** Makes the row a button. */
   onClick?: () => void;
-  /** Checkbox before the leading slot. The row is then not a whole-row link. */
+  /** Checkbox before the leading slot. The row is then not a whole-row link. Selection is the checkbox's checked state
+   *  (role checkbox); the row carries no aria-selected, because aria-selected is only valid in a listbox, grid or tree. */
   selectable?: boolean;
   selected?: boolean;
   onSelectChange?: (checked: boolean) => void;

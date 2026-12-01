@@ -52,6 +52,7 @@ export async function renderCatalog() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="brand/reika-logo-light.png">
 <title>@reika-ds/web catalogue</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="web.css">

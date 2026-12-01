@@ -231,8 +231,10 @@ export function toolbar(o = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 /**
  * @param {{ id: string, label?: string, items: Array<{ label: string, value?: string, href?: string,
- *   tone?: 'default'|'danger', disabled?: boolean, attrs?: object, divider?: boolean }> }} o
+ *   tone?: 'default'|'danger', disabled?: boolean, attrs?: object, divider?: boolean,
+ *   type?: 'radio'|'checkbox', checked?: boolean }> }} o
  *   attrs: escaped attributes on the row (e.g. data-act). divider: a separator line before the row.
+ *   type radio / checkbox: role menuitemradio / menuitemcheckbox with aria-checked and a check mark (checked = state).
  */
 export function menu(o) {
   if (!o.id) throw new Error('rds: menu needs an id (the trigger points at it with aria-controls)');
@@ -240,15 +242,21 @@ export function menu(o) {
   return `<div${attrs({ class: 'rds-menu', id: o.id, role: 'menu', 'aria-label': o.label, hidden: true })}>${head}${menuItems(o.items)}</div>`;
 }
 
-/** Menu rows for menu() and openMenu(): label escaped, attrs escaped, tone danger, divider = separator before the row. */
+/** Menu rows for menu() and openMenu(): label escaped, attrs escaped, tone danger, divider = separator before the row.
+ *  type 'radio' | 'checkbox': role menuitemradio / menuitemcheckbox, aria-checked from checked, and a check mark (kept in
+ *  place when unchecked so the labels line up). */
 export function menuItems(items) {
   return items
     .map((it) => {
       const sep = it.divider ? '<div class="rds-menu__sep" role="separator"></div>' : '';
-      const cls = cx('rds-menu__item', { 'rds-menu__item--danger': it.tone === 'danger' });
+      const kind = it.type === 'radio' || it.type === 'checkbox' ? it.type : null;
+      const cls = cx('rds-menu__item', { 'rds-menu__item--danger': it.tone === 'danger', 'rds-menu__item--checkable': kind });
+      const role = kind ? `menuitem${kind}` : 'menuitem';
+      const checkState = kind ? { 'aria-checked': it.checked ? 'true' : 'false' } : {};
+      const check = kind ? icon('checkmark', 'rds-menu__check') : '';
       const extra = it.attrs || {};
-      if (it.href) return `${sep}<a${attrs({ class: cls, role: 'menuitem', href: safeHref(it.href), tabindex: '-1', ...extra })}>${esc(it.label)}</a>`;
-      return `${sep}<button${attrs({ type: 'button', class: cls, role: 'menuitem', 'data-value': it.value, disabled: Boolean(it.disabled), tabindex: '-1', ...extra })}>${esc(it.label)}</button>`;
+      if (it.href) return `${sep}<a${attrs({ class: cls, role, href: safeHref(it.href), tabindex: '-1', ...checkState, ...extra })}>${check}${esc(it.label)}</a>`;
+      return `${sep}<button${attrs({ type: 'button', class: cls, role, 'data-value': it.value, disabled: Boolean(it.disabled), tabindex: '-1', ...checkState, ...extra })}>${check}${esc(it.label)}</button>`;
     })
     .join('');
 }
@@ -446,12 +454,14 @@ export function notice(o) {
 // ---------------------------------------------------------------------------------------------------------------
 /**
  * @param {{ id: string, label: string, caption?: string, columns: Array<{ key: string, header: string, numeric?: boolean,
- *   sort?: 'asc'|'desc'|null, sortHref?: string, hidden?: boolean }>,
+ *   sort?: 'asc'|'desc'|null, sortHref?: string, hidden?: boolean, truncate?: boolean }>,
  *   rows?: Array<{ id: string, href?: string, cells: Record<string, any>, actions?: any, menu?: Array<{label: string, value?: string, href?: string, tone?: 'default'|'danger'}> }>,
  *   sticky?: boolean, empty?: { title: string, text?: string }, loading?: string, error?: string,
  *   pagination?: { page: number, pageSize: number, total: number, pageBase?: 0|1, range?: string, prevHref?: string, nextHref?: string, prevLabel?: string, nextLabel?: string },
  *   rowMenuLabel?: string }} o
- *  cells: content per column key (escaped text, or raw() markup, for example a Toggle or a Tag). row.href makes the row a link
+ *  cells: content per column key (escaped text, raw() markup, for example a Toggle or a Tag, or { text, title?, href? }:
+ *  text is escaped, title sets the title attribute, href makes the text a link). truncate column: one line, ellipsis,
+ *  and the title attribute (the cell's title, or its text) so the full value is still reachable. row.href makes the row a link
  *  (put the link on the first column only; the row is stretched over it). menu: a row's ⋯ items (menuItems rules).
  *  pageBase: 0 or 1, the first page number used by page (display is page + 1 - pageBase).
  */
@@ -485,8 +495,14 @@ export function dataTable(o) {
       const cells = cols
         .map((c, i) => {
           const value = r.cells?.[c.key];
-          const inner = i === 0 && r.href ? `<a class="rds-dt__rowlink" href="${esc(safeHref(r.href))}">${content(value)}</a>` : content(value);
-          return `<td${attrs({ class: cx('rds-dt__td', { 'rds-dt__numeric': c.numeric, 'rds-tabular': c.numeric }), 'data-label': c.header })}>${inner}</td>`;
+          const cell = cellParts(value);
+          let inner = i === 0 && r.href ? `<a class="rds-dt__rowlink" href="${esc(safeHref(r.href))}">${cell.inner}</a>` : cell.inner;
+          if (cell.href && !(i === 0 && r.href)) inner = `<a class="rds-dt__cell-link" href="${esc(safeHref(cell.href))}">${cell.inner}</a>`;
+          if (c.truncate) {
+            const title = cell.title ?? (typeof value === 'string' || typeof value === 'number' ? String(value) : cell.text);
+            inner = `<span class="rds-dt__ellipsis"${attrs({ title: title || undefined })}>${inner}</span>`;
+          }
+          return `<td${attrs({ class: cx('rds-dt__td', { 'rds-dt__numeric': c.numeric, 'rds-tabular': c.numeric, 'rds-dt__td--truncate': c.truncate }), 'data-label': c.header, title: cell.title })}>${inner}</td>`;
         })
         .join('');
       let act = '';
@@ -505,6 +521,15 @@ export function dataTable(o) {
     + (o.caption ? `<caption class="rds-dt__caption">${esc(o.caption)}</caption>` : '')
     + `<thead><tr>${head}${hasActions ? '<th scope="col" class="rds-dt__th rds-dt__actions-head"><span class="rds-vh">' + esc(o.rowMenuLabel || 'Row actions') + '</span></th>' : ''}</tr></thead>`
     + `<tbody>${body}</tbody></table></div>${pager}</div>`;
+}
+
+/** A cell value: plain content, or { text, title?, href? } (text escaped; title and href are attributes). */
+function cellParts(value) {
+  if (value && typeof value === 'object' && !Array.isArray(value) && !isRaw(value) && 'text' in value) {
+    const text = value.text == null ? '' : String(value.text);
+    return { inner: esc(text), text, title: has(value.title) ? String(value.title) : undefined, href: has(value.href) ? value.href : undefined };
+  }
+  return { inner: content(value), text: '', title: undefined, href: undefined };
 }
 
 /** Pager for dataTable(): a range line and prev/next links (no JS). Hidden links are omitted at the ends. */
@@ -528,8 +553,18 @@ export function avatar(name, o = {}) {
   const shape = o.shape === 'crest' ? 'crest' : 'circle';
   const cls = cx('rds-avatar', `rds-avatar--${size}`, `rds-avatar--${shape}`);
   if (o.src) return `<img${attrs({ class: cls, src: safeHref(o.src), alt: name, loading: 'lazy' })}>`;
+  // Colour: one of six fixed classes (rds-avatar--c1..c6), picked by a hash of the name, so a person keeps their colour.
+  const colour = `rds-avatar--c${(nameHash(name) % 6) + 1}`;
+  const clsColour = cx(cls, colour);
   const initials = o.initials ?? initialsOf(name);
-  return `<span${attrs({ class: cls, role: 'img', 'aria-label': name })}><span aria-hidden="true">${esc(initials)}</span></span>`;
+  return `<span${attrs({ class: clsColour, role: 'img', 'aria-label': name })}><span aria-hidden="true">${esc(initials)}</span></span>`;
+}
+
+/** A stable non-negative hash of a name (31-multiplier, unsigned 32-bit). */
+export function nameHash(name) {
+  let h = 0;
+  for (const ch of String(name ?? '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h;
 }
 
 /** Initials from a name: first and last word, upper case (one word: its first two letters). Same rule as React initialsOf. */
@@ -575,7 +610,8 @@ export function inlineLoading(text, o = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// meter + segmentBar: value bar (width from --rds-meter-value, no width classes), and yes/pending/no split with legend.
+// meter + segmentBar: native <progress> and an SVG bar (no inline style: the CSP style-src 'self' drops style="" attributes).
+// The count and percent text is always visible (showCount: false hides it).
 // ---------------------------------------------------------------------------------------------------------------
 /** Percent 0..100 of value in max (same rule as React meterPercent). */
 export function meterPercent(value, max = 100) {
@@ -588,9 +624,10 @@ export function meter(o) {
   if (!o || !o.label) throw new Error('rds: meter needs a label');
   const max = o.max ?? 100;
   const pct = meterPercent(o.value, max);
-  const count = o.showCount ? `<p class="rds-progress__count">${esc(`${o.value} / ${max} (${pct}%)`)}</p>` : '';
+  const count = o.showCount === false ? '' : `<p class="rds-progress__count">${esc(`${o.value} / ${max} (${pct}%)`)}</p>`;
+  // value is the percent (0 to 100) so the native bar and the text agree; the fallback text is for old browsers.
   return `<div class="rds-progress rds-progress--meter"><p class="rds-progress__label">${esc(o.label)}</p>`
-    + `<div${attrs({ class: 'rds-meter', role: 'meter', 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': o.value })} style="--rds-meter-value: ${pct}"><span class="rds-meter__fill" aria-hidden="true"></span></div>`
+    + `<progress${attrs({ class: 'rds-progress__bar', value: pct, max: 100, 'aria-label': o.label })}>${pct}%</progress>`
     + `${count}</div>`;
 }
 
@@ -600,7 +637,15 @@ export function segmentBar(o) {
   const segs = o.segments || [];
   const total = segs.reduce((s, x) => s + Math.max(0, x.value), 0);
   const pct = segs.map((x) => (total > 0 ? (Math.max(0, x.value) / total) * 100 : 0));
-  const bar = segs.map((x, i) => `<span class="rds-segbar__seg rds-segbar__tone--${esc(x.tone)}" style="--rds-seg: ${pct[i]}"></span>`).join('');
+  // One SVG: each segment is a rect whose x and width are presentation attributes (allowed under the CSP).
+  let offset = 0;
+  const rects = segs.map((x, i) => {
+    const w = Math.round(pct[i] * 1000) / 1000;
+    const rect = `<rect class="rds-segbar__rect rds-segbar__fill--${esc(x.tone)}" x="${offset}" y="0" width="${w}" height="100"></rect>`;
+    offset = Math.round((offset + w) * 1000) / 1000;
+    return rect;
+  }).join('');
+  const bar = `<svg class="rds-segbar__svg" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false" aria-hidden="true">${rects}</svg>`;
   const legend = o.legend === false ? '' : `<ul class="rds-segbar__legend">${segs.map((x, i) => `<li class="rds-segbar__item"><span class="rds-segbar__swatch rds-segbar__tone--${esc(x.tone)}" aria-hidden="true"></span><span>${esc(`${x.label}: ${x.value} (${Math.round(pct[i])}%)`)}</span></li>`).join('')}</ul>`;
   return `<div${attrs({ class: 'rds-progress rds-progress--segments', role: 'group', 'aria-label': o.label })}><div class="rds-segbar" aria-hidden="true">${bar}</div>${legend}</div>`;
 }
@@ -632,7 +677,7 @@ export function moneyStat(o) {
 export function statGrid(items, o = {}) {
   const cols = [2, 3, 4].includes(o.cols) ? o.cols : 3;
   // style is set here, not through attrs(): the value is a number from the allow-list above (no user text).
-  return `<div class="rds-stat-grid"><div${attrs({ class: 'rds-stat-grid__inner', role: o.label ? 'group' : undefined, 'aria-label': o.label })} style="--rds-cols: ${cols}">${(items || []).map((i) => `<div class="rds-stat-grid__cell">${i}</div>`).join('')}</div></div>`;
+  return `<div class="rds-stat-grid"><div${attrs({ class: `rds-stat-grid__inner rds-stat-grid--cols-${cols}`, role: o.label ? 'group' : undefined, 'aria-label': o.label })}>${(items || []).map((i) => `<div class="rds-stat-grid__cell">${i}</div>`).join('')}</div></div>`;
 }
 
 /** @param {string[]} items up to three figures; never summed. @param {{ label: string, note?: string }} o */
@@ -650,7 +695,8 @@ export function statGroup(items, o) {
 export function cardGrid(items, o = {}) {
   const cols = [1, 2, 3, 4].includes(o.cols) ? o.cols : 3;
   // Outer box is the container (fluid width); the inner grid takes 1 column under 42rem, 2 under 66rem, then cols.
-  return `<div class="rds-card-grid"><div${attrs({ class: 'rds-card-grid__inner', role: o.label ? 'list' : undefined, 'aria-label': o.label })} style="--rds-cols: ${cols}; --rds-md-cols: ${Math.min(cols, 2)}">${(items || []).map((i) => `<div class="rds-card-grid__cell" role="listitem">${content(i)}</div>`).join('')}</div></div>`;
+  const mdCols = Math.min(cols, 2);
+  return `<div class="rds-card-grid"><div${attrs({ class: `rds-card-grid__inner rds-card-grid--cols-${cols} rds-card-grid--md-${mdCols}`, role: o.label ? 'list' : undefined, 'aria-label': o.label })}>${(items || []).map((i) => `<div class="rds-card-grid__cell" role="listitem">${content(i)}</div>`).join('')}</div></div>`;
 }
 
 /**

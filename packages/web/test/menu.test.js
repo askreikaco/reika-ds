@@ -191,3 +191,24 @@ describe('sheet / confirm: focus returns to the opener, close paths', () => {
     expect(document.activeElement).toBe(opener);
   });
 });
+
+describe('menuItems radio and checkbox items', () => {
+  it('render menuitemradio and menuitemcheckbox with aria-checked and a check mark; plain items stay menuitem', () => {
+    const html = menu({ id: 'm-check', items: [
+      { label: 'Example small', type: 'radio', checked: true },
+      { label: 'Example large', type: 'radio', checked: false },
+      { label: 'Example wrap', type: 'checkbox', checked: true },
+      { label: 'Example plain' },
+    ] });
+    const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html').body.firstElementChild;
+    const byText = (t) => [...doc.querySelectorAll('[role^="menuitem"]')].find((el) => el.textContent.trim() === t);
+    expect(byText('Example small').getAttribute('role')).toBe('menuitemradio');
+    expect(byText('Example small').getAttribute('aria-checked')).toBe('true');
+    expect(byText('Example large').getAttribute('aria-checked')).toBe('false');
+    expect(byText('Example wrap').getAttribute('role')).toBe('menuitemcheckbox');
+    expect(byText('Example plain').getAttribute('role')).toBe('menuitem');
+    expect(byText('Example plain').hasAttribute('aria-checked')).toBe(false);
+    expect(byText('Example small').querySelector('svg.rds-menu__check')).not.toBeNull();
+    expect(byText('Example plain').querySelector('.rds-menu__check')).toBeNull();
+  });
+});

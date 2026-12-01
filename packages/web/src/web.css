@@ -99,7 +99,8 @@
   .rds-btn--danger-ghost:hover { background: var(--cds-layer-hover-01); }
   .rds-btn--danger-tertiary:hover { background: var(--cds-button-danger-primary); border-color: var(--cds-button-danger-primary); color: var(--cds-text-on-color); }
   .rds-btn--danger:hover { background: var(--cds-button-danger-hover); }
-  .rds-btn--brand.rds-btn--primary:hover { background: var(--rk-brand-teal); }
+  .rds-btn--brand.rds-btn--primary:hover { background: var(--rk-brand-green-hover); }
+  .rds-btn--brand.rds-btn--primary:active:not(:disabled) { background: var(--rk-brand-green-active); }
   .rds-btn--idp:hover { background: var(--cds-layer-hover-01); }
 }
 .rds-btn:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
@@ -147,7 +148,7 @@
   text-overflow: ellipsis;
 }
 .rds-tag--md { min-block-size: var(--rk-sp-06); }
-.rds-tag--sm { min-block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-02); }
+.rds-tag--sm { min-block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-03); }
 /* Toned tags: border + dot carry the tone; text stays primary (never colour alone, contrast always passes). */
 .rds-tag:not(.rds-tag--gray) { background: transparent; border-color: var(--rds-tone); }
 .rds-tag:not(.rds-tag--gray)::before {
@@ -163,7 +164,20 @@
 .rds-tag--warning { --rds-tone: var(--cds-support-warning); }
 .rds-tag--error { --rds-tone: var(--cds-support-error); }
 .rds-tag--accent { --rds-tone: var(--cds-interactive); }
-.rds-tag--button { font: inherit; font-size: var(--rk-fs-1); cursor: pointer; min-block-size: var(--rk-sp-07); }
+/* Visual height is 24px (md, the same as a plain tag); the touch target is 44px and comes from a centred ::before, not
+   from padding or min-height (touch size is not visual size). Removable and toggle tags are overflow visible so it is not
+   clipped. The remove control is 16px. */
+.rds-tag--button { font: inherit; font-size: var(--rk-fs-1); cursor: pointer; min-block-size: var(--rk-sp-06); position: relative; overflow: visible; }
+.rds-tag--button::before,
+.rds-tag__remove::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--rk-touch-min);
+  block-size: var(--rk-touch-min);
+  margin: calc(var(--rk-touch-min) / -2) 0 0 calc(var(--rk-touch-min) / -2);
+}
 .rds-tag--button[aria-pressed='true'] { background: var(--cds-layer-selected-01); border-color: var(--cds-border-interactive); }
 
 /* ---- list + list item ---- */
@@ -370,6 +384,9 @@ thead .rds-item__cell { color: var(--cds-text-secondary); font-size: var(--rk-fs
   cursor: pointer;
 }
 .rds-menu__item--danger { color: var(--cds-text-error); }
+.rds-menu__item--checkable { gap: var(--rk-sp-03); }
+.rds-menu__check { flex-shrink: 0; inline-size: var(--rk-icon-sm); block-size: var(--rk-icon-sm); fill: currentColor; visibility: hidden; }
+.rds-menu__item[aria-checked='true'] .rds-menu__check { visibility: visible; }
 .rds-menu__title { margin: 0; padding: var(--rk-sp-03) var(--rk-sp-05); color: var(--cds-text-secondary); font-size: var(--rk-fs-1); font-weight: 400; line-height: var(--rk-lh-1); }
 .rds-menu__sep { block-size: 0; margin-block: var(--rk-sp-02); border-block-start: 1px solid var(--cds-border-subtle-01); }
 .rds-menu__item:disabled { color: var(--cds-text-disabled); cursor: not-allowed; }
@@ -1067,6 +1084,10 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
   .rds-dt__row--link:hover { background: var(--cds-layer-hover); }
 }
 .rds-dt__rowlink { color: inherit; text-decoration: none; }
+/* truncate column: one line with an ellipsis; the cell gives way to the other columns (max-inline-size 0 + the 100% column). */
+.rds-dt__td--truncate { max-inline-size: 0; inline-size: 100%; }
+.rds-dt__ellipsis { display: block; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rds-dt__cell-link { color: var(--cds-link-primary); }
 .rds-dt__rowlink::after { position: absolute; inset: 0; content: ''; }
 .rds-dt__rowlink:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
 .rds-dt__actions,
@@ -1098,8 +1119,8 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 .rds-tag--caution { --rds-tone: var(--cds-text-secondary); background: color-mix(in srgb, var(--cds-support-warning) 18%, transparent); border-color: transparent; }
 .rds-tag--person { gap: var(--rk-sp-02); padding-inline-start: var(--rk-sp-02); }
 .rds-tag--person .rds-avatar { inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); }
-.rds-tag--removable { padding-inline-end: 0; }
-.rds-tag__remove { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--rk-touch-min); block-size: var(--rk-touch-min); padding: 0; border: 0; background: transparent; color: var(--cds-icon-primary); cursor: pointer; }
+.rds-tag--removable { padding-inline-end: 0; position: relative; overflow: visible; }
+.rds-tag__remove { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); padding: 0; border: 0; background: transparent; color: var(--cds-icon-primary); cursor: pointer; }
 .rds-tag__remove:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
 .rds-tag__remove-icon { inline-size: var(--rk-icon-sm); block-size: var(--rk-icon-sm); }
 
@@ -1107,6 +1128,13 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 .rds-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; box-sizing: border-box; inline-size: var(--rk-sp-06); block-size: var(--rk-sp-06); overflow: hidden; background: var(--cds-layer-accent-01); color: var(--cds-text-primary); font-size: var(--rk-fs-1); font-variant-numeric: tabular-nums; object-fit: cover; }
 .rds-avatar--circle { border-radius: 50%; }
 .rds-avatar--crest { border-radius: 0; }
+/* six fixed colours (avatar() picks one by a hash of the name). Layer tokens keep the initials readable in both themes. */
+.rds-avatar--c1 { background: var(--cds-layer-accent-01); }
+.rds-avatar--c2 { background: var(--cds-layer-accent-02); }
+.rds-avatar--c3 { background: var(--cds-layer-accent-03); }
+.rds-avatar--c4 { background: var(--cds-highlight); }
+.rds-avatar--c5 { background: var(--cds-field-03); }
+.rds-avatar--c6 { background: var(--cds-layer-accent-hover-02); }
 .rds-avatar--sm { inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); }
 .rds-avatar--lg { inline-size: var(--rk-sp-08); block-size: var(--rk-sp-08); font-size: var(--rk-fs-4); }
 
@@ -1131,10 +1159,16 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 /* ---- meter (fill width from --rds-meter-value) and segmented bar ---- */
 .rds-progress { display: grid; gap: var(--rk-sp-02); min-inline-size: 0; }
 .rds-progress__label, .rds-progress__count { margin: 0; color: var(--cds-text-secondary); font-size: var(--rk-fs-1); line-height: var(--rk-lh-1); }
-.rds-meter { position: relative; inline-size: 100%; block-size: var(--rk-sp-03); overflow: hidden; background: var(--cds-layer-accent-01); }
-.rds-meter__fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: calc(var(--rds-meter-value, 0) * 1%); max-inline-size: 100%; background: var(--cds-interactive); }
-.rds-segbar { display: flex; block-size: var(--rk-sp-04); overflow: hidden; background: var(--cds-layer-accent-01); }
-.rds-segbar__seg { flex: 0 0 auto; inline-size: calc(var(--rds-seg, 0) * 1%); min-inline-size: 0; block-size: 100%; }
+/* native progress bar (meter()): the WebKit and Moz bar and value pseudo-elements; no inline style. */
+.rds-progress__bar { appearance: none; -webkit-appearance: none; display: block; inline-size: 100%; block-size: var(--rk-sp-03); margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--cds-layer-accent-01); color: var(--cds-interactive); }
+.rds-progress__bar::-webkit-progress-bar { background: var(--cds-layer-accent-01); }
+.rds-progress__bar::-webkit-progress-value { background: var(--cds-interactive); }
+.rds-progress__bar::-moz-progress-bar { background: var(--cds-interactive); }
+.rds-segbar { display: block; inline-size: 100%; block-size: var(--rk-sp-04); overflow: hidden; background: var(--cds-layer-accent-01); }
+.rds-segbar__svg { display: block; inline-size: 100%; block-size: 100%; }
+.rds-segbar__fill--yes { fill: var(--cds-support-success); }
+.rds-segbar__fill--pending { fill: var(--cds-support-warning); }
+.rds-segbar__fill--no { fill: var(--cds-support-error); }
 .rds-segbar__tone--yes { background: var(--cds-support-success); }
 .rds-segbar__tone--pending { background: var(--cds-support-warning); }
 .rds-segbar__tone--no { background: var(--cds-support-error); }
@@ -1152,6 +1186,10 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 .rds-stat__trend { display: inline-flex; align-items: center; gap: var(--rk-sp-02); color: var(--cds-text-secondary); font-size: var(--rk-fs-1); }
 .rds-stat-grid { container-type: inline-size; min-inline-size: 0; }
 .rds-stat-grid__inner { display: grid; grid-template-columns: repeat(var(--rds-cols, 3), minmax(0, 1fr)); gap: var(--rk-sp-05); min-inline-size: 0; }
+/* column count classes (statGrid, no inline style). Plain CSS var() stays for React, which sets --rds-cols through CSSOM. */
+.rds-stat-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rds-stat-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rds-stat-grid--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .rds-stat-grid__cell { min-inline-size: 0; }
 .rds-stat-group { display: grid; gap: var(--rk-sp-03); min-inline-size: 0; }
 .rds-stat-group__items { display: grid; gap: var(--rk-sp-05); grid-template-columns: minmax(0, 1fr); }
@@ -1161,7 +1199,14 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 
 /* ---- card grid: the columns are set by --rds-cols (container breakpoints in web-container.css) ---- */
 .rds-card-grid { container-type: inline-size; min-inline-size: 0; }
-.rds-card-grid__inner { display: grid; gap: var(--rk-sp-05); grid-template-columns: repeat(var(--rds-cols, 3), minmax(0, 1fr)); min-inline-size: 0; }
+/* the outer box of the web cardGrid is a plain block: the inner grid takes its full width. */
+.rds-card-grid { display: block; }
+.rds-card-grid__inner { inline-size: 100%; display: grid; gap: var(--rk-sp-05); grid-template-columns: repeat(var(--rds-cols, 3), minmax(0, 1fr)); min-inline-size: 0; }
+/* cardGrid column classes (no inline style): --cols-N from lg, --md-M from md (web-container.css sets 1 column below md). */
+.rds-card-grid--cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.rds-card-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rds-card-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rds-card-grid--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .rds-card-grid__cell { min-inline-size: 0; display: flex; }
 .rds-card-grid__cell > * { flex: 1 1 auto; min-inline-size: 0; }
 
@@ -1238,3 +1283,12 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 .rds-chart__table td.rds-chart__num { text-align: end; font-variant-numeric: tabular-nums; }
 .rds-spark { display: block; inline-size: var(--rk-sp-10); block-size: var(--rk-sp-06); overflow: visible; }
 .rds-spark__line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+/* csp demo page only: body and headings without inline style (the page cannot use style="" under strict CSP). */
+.csp-demo { margin: 0; padding: var(--rk-sp-05); background: var(--cds-background); color: var(--cds-text-primary); font-family: var(--rk-font-sans); }
+.csp-demo__main { max-inline-size: var(--rk-bp-lg); margin-inline: auto; }
+.csp-demo__title { margin: var(--rk-sp-06) 0 var(--rk-sp-04); font-size: var(--rk-fs-4); font-weight: 600; }
+.csp-demo__section { margin-block-end: var(--rk-sp-06); }
+.csp-demo__gap { block-size: var(--rk-sp-04); }
+.csp-demo__row { display: flex; flex-wrap: wrap; gap: var(--rk-sp-03); align-items: center; }
+.csp-demo__card { padding: var(--rk-sp-05); border: 1px solid var(--cds-border-subtle-01); background: var(--cds-layer-01); }

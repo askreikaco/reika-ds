@@ -39,6 +39,28 @@
   color: var(--cds-text-primary);
 }
 
+// Dismissible tags: the close control is 16px; its 44px touch target is a centred ::before (touch size is not visual
+// size), and the tag is overflow visible so the target is not clipped. The tag keeps its Carbon height (24px md).
+.rds-status-tag:has(.cds--tag__close-icon) {
+  overflow: visible;
+}
+
+.rds-status-tag .cds--tag__close-icon {
+  position: relative;
+  inline-size: sp.$spacing-05;
+  block-size: sp.$spacing-05;
+}
+
+.rds-status-tag .cds--tag__close-icon::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--rk-touch-min);
+  block-size: var(--rk-touch-min);
+  margin: calc(var(--rk-touch-min) / -2) 0 0 calc(var(--rk-touch-min) / -2);
+}
+
 // Person chip: the Avatar sits at the start of the tag, aligned with the text.
 .rds-status-tag__avatar {
   display: inline-flex;

@@ -265,7 +265,7 @@ export function buildOutputs(src) {
     if (!(name in map)) throw new Error(`build: no value for --${name}`);
     return map[name].replace(/var\(--([a-z0-9-]+)\)/g, (_, n) => resolveLit(n, map, [...seen, name]));
   };
-  const EMAIL_CDS = /^(text-|layer-|border-|support-|button-|background|focus|link-primary)/;
+  const EMAIL_CDS = /^(text-|layer-|field-0[12]$|border-|support-|button-|background|focus|link-primary)/;
   const emailTokens = (map) => {
     const out = {};
     for (const name of Object.keys(map).sort()) {

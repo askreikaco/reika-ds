@@ -59,11 +59,15 @@ $_touch: tk.$touch-target;
   // inset from the right edge by the spacing scale.
   &__header-end {
     margin-inline-start: auto;
+    display: flex;
     align-items: center;
+    block-size: var(--rk-topbar-h);
+    min-block-size: 0;
     padding-inline-end: sp.$spacing-05;
 
     > * {
       align-self: center;
+      margin-block: 0;
     }
   }
 

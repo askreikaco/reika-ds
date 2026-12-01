@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 1.0.1 — 2026-12-02
+
+Patch: additive and fix-only. No API removals, no breaking changes. All packages ship at 1.0.1.
+
+- Fix (HUB, plain HTML): `web.css` now contains `web-container.css` (folded in at build, so the DataTable phone cards, stat grid and card grid breakpoints cannot be missed). The documented load order is in `packages/web/README.md` ("Plain HTML: load order"): `tokens.css`, `reika-ds.min.css`, `web.css`, `fonts/fonts.css`. `dist/display-demo.html` loads exactly those files.
+- Fix (HUB): the toggle switch is a pill (`--rk-radius-pill` on track and thumb only; documented in the tokens README as the one exception to radius 0). The state text (On/Off) is visible in DataTable cells and SettingsGroup rows, web and React.
+- New (HUB): `menuItems` and the React `Menu` take `type: 'radio' | 'checkbox'` with `checked`: role `menuitemradio` / `menuitemcheckbox`, `aria-checked`, and a check mark (kept in place when unchecked).
+- New (HUB): DataTable cells accept `{ text, title?, href? }` (text escaped). A `truncate` column option gives one line, an ellipsis and a title attribute (web and React).
+- Fix (HUB): the header-end slot is a flex row at topbar height, so status pills centre in the header.
+- Fix (SSO): the brand primary button uses `--rk-brand-green-hover` and `--rk-brand-green-active` on hover and active (web and styles). `--rk-brand-teal` (about 3.5:1 with white) is no longer behind white text. The contrast test asserts rest, hover and active.
+- Fix (ERP): `tokens.literal.json` exports `cds-field-01` and `cds-field-02` in both themes; `rk-shadow` and `rk-shadow-pop` are exported as literals and asserted in the export test.
+- Fix (release): `assets` is in the release tarball set (`@reika-ds/assets` ships as `reika-ds-assets-1.0.1.tgz`).
+- Fix (ChoiceControl): up to 4 options wrap their labels to two lines; more than 4 scroll sideways with snap.
+- Fix (LabelValue): the dense variant has a gap (`--rk-sp-02`) between label and value.
+- Fix (catalog): UpdateToast demo sits in the toast region; its colours use the inverse pair (readable in dark). The catalog applies the Carbon theme class to `body`, has a favicon (the REIKA logo), and the code blocks scroll.
+- New (catalog): Buttons page (React), and `web-buttons.html` (plain HTML): every kind and size, brand, wide, loading, and icon-only with a count badge.
+- Fix (ListRow): selection is the checkbox's checked state; the row carries no `aria-selected` (valid only in a listbox, grid or tree). Documented and tested.
+- Changed: `@reika-ds/web` `dist/` adds `web-buttons.html`.
+- Fix (WORKFORCE, strict CSP): `@reika-ds/web` emits no `style=` attribute. `meter()` is a native `<progress class="rds-progress__bar">` with the count and percent text always visible (`showCount: false` hides it); `segmentBar()` is an SVG with `x` and `width` attributes; `statGrid()` and `cardGrid()` use `rds-stat-grid--cols-N` and `rds-card-grid--cols-N` / `--md-M` classes; `avatar()` takes one of six fixed colour classes (`rds-avatar--c1`..`c6`) by a hash of the name. React keeps its CSS custom properties, set through CSSOM (allowed under CSP). `web-csp.html` is a demo served with `default-src 'self'; style-src 'self'`; the test `no-inline-style.test.js` renders every helper and asserts no `style=`.
+- Fix (web): `.rds-card-grid` is a block box, so the inner grid takes the full width.
+- Fix (tags): removable and toggle tags are 24px visually (md), with a 16px remove glyph; the 44px touch target is a centred `::before` on the remove control and the toggle chip, not padding or min-height. The small tag uses spacing-token padding. The React dismissible close control has the same 44px target.
+- Fix (React toggle): the On/Off state text is visible in DataTable cells and SettingsGroup rows; the top label is visually hidden there (the column header or row title is the visible label; the label stays in the DOM).
+- Fix (badge): `.rds-badge-anchor` is sized to its button, so the count sits on the button's corner, not at the cell edge.
+- Fix (toast): the UpdateToast Dismiss button uses the inverse text colour on the inverse surface.
+- Changed: the `reika-ds.css` size guard is re-baselined to 220607 bytes (from 217971) for the 1.0.1 rules.
+
 ## 1.0.0 — 2026-12-02
 
 First stable release. The DS API is frozen from 1.0.0 onward.
