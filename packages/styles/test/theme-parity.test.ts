@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { distCss, root } from './helpers';
 
-// Carbon theme values reach apps through two paths: tokens (packages/tokens/dist/tokens.json, read by the
+// Carbon theme values reach apps through two paths: tokens (packages/tokens/dist/tokens.resolved.json, read by the
 // tokens build) and styles (dist/reika-ds.css, emitted by @carbon/styles). They must agree.
-const tokens = JSON.parse(readFileSync(join(root, '..', 'tokens', 'dist', 'tokens.json'), 'utf8')) as {
+const tokens = JSON.parse(readFileSync(join(root, '..', 'tokens', 'dist', 'tokens.resolved.json'), 'utf8')) as {
   carbon: { themes: Record<'light' | 'dark', { name: string; tokens: Record<string, string> }> };
 };
 const LIGHT = tokens.carbon.themes.light.tokens['background'];

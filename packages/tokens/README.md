@@ -20,8 +20,11 @@ Colours come from Carbon by key. REIKA adds only gaps.
 - `scripts/build.mjs`: generates `dist/` (`node scripts/build.mjs [outDir]`).
 - `scripts/extract-app-values.mjs`: reads the REIKA values from a reika-app checkout into `test/fixtures/app-values.json` (`node scripts/extract-app-values.mjs <reika-app path>`).
 - `dist/` (not committed):
-  - `tokens.json`: resolved tokens. `carbon.themes.light|dark.tokens` maps each Carbon token (kebab name) to its value.
+  - `tokens.json`: email-safe export. `light` and `dark` map every `--rk-*` and the listed `--cds-*` names (text, layer, border, support, link-primary, background, focus, button) to resolved literals (no `var()`, no `color-mix`). `email` holds status tints and button specs (light only).
+  - `tokens.resolved.json`: resolved tokens. `carbon.themes.light|dark.tokens` maps each Carbon token (kebab name) to its value.
   - `_tokens.scss`: `$` variables for the REIKA values, `$z-layers` map, `z($layer)` function, chart palette lists.
+  - `_breakpoints.scss`: `$rk-bp-*` (px) for `@media`, which cannot read custom properties. `--rk-bp-*` in tokens.css carry the same values for JS.
+  - `frappe-bridge.css`: Frappe desk variables (`--text-color`, `--primary`, ...) mapped to REIKA tokens; source in `src/frappe-bridge.css`.
   - `tokens.css`: `:root` (g10 `--cds-*`, `--rk-*`, light chart), `[data-theme="dark"]` and `@media (prefers-color-scheme: dark) :root:not([data-theme="light"])` (g100 `--cds-*`, dark chart).
   - `tokens.js`: ESM export of the resolved object (package `main`; `import tokens from '@reika-ds/tokens'`).
   - `tokens.ts`: typed export of the resolved object.
@@ -72,3 +75,29 @@ The build is deterministic: two runs give identical bytes.
 ## Units
 
 Values keep the units of their source: `rem` for lengths, `px` numbers for icon sizes and `breakpoint-lg-px`, unitless `0` for radius. Carbon spacing `$spacing-NN` and the `u(n)` helper are written as `n` times `1rem`.
+
+## 1.0 additions (Unreleased)
+
+| Token | Value | Notes |
+|---|---|---|
+| `--rk-font-sans` | IBM Plex Sans, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, Noto Sans CJK SC, PingFang SC, sans-serif | Replaces the earlier stack (same name). |
+| `--rk-font` | `var(--rk-font-sans)` | Alias (reika-app). |
+| `--rk-font-mono`, `--rk-font-serif`, `--rk-font-email` | IBM Plex Mono; IBM Plex Serif, Georgia; IBM Plex Sans, Arial, Helvetica | Email font is not themed. |
+| `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page` | 10px, 11px, 24px, alias of fs-24 | 20px is already `--rk-fs-4`. |
+| `--rk-icon-lg` | 32px | Alias of `--rk-icon-xl`. |
+| `--rk-w-xs` / `-sm` / `-md` / `-lg` | 140 / 180 / 200 / 300px | Fixed widths. `--rk-content-w` stays 40rem (640px). |
+| `--rk-email-w` | 600px | Email container. |
+| `--rk-radius` | 0 | Square default. |
+| `--rk-radius-pill` | 999px | Tags and chips only. |
+| `--rk-bp-sm` / `-md` / `-lg` / `-xlg` / `-max` | 320 / 672 / 1056 / 1312 / 1584px | Carbon grid. `--rk-bp-legacy` 767px = below md (old cut-off). |
+| `--rk-control-h` | 48px | Large control height. |
+| `--rk-focus-ring-w` | 2px | Alias of `--rk-focus-ring-outer`. |
+| `--rk-nav-h` | 3rem (48px) | Alias of `--rk-topbar-h`. |
+| `--rk-brand-green-hover` / `-active` | #163E39 / #133732 | Green darkened 10% and 20%. |
+| `--rk-cat-1`…`--rk-cat-5` | chart slots | Per theme. Same values as `--rk-chart-N`. |
+
+Touch minimum stays `--rk-touch-min` 2.75rem (= 44px); no new token.
+
+## Email buttons
+
+Computed in the build: primary = brand green with white text (contrast 10.70:1); secondary = white with green outline; danger = white with `support-error` outline (contrast 5.00:1). Padding `12px 24px`, radius 0. Status tints = 10% support colour on white.

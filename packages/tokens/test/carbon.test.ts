@@ -34,7 +34,7 @@ describe('carbon: dist matches @carbon/themes for 10 sampled keys', () => {
     expect(mediaDark[`cds-${cssName}`], `prefers-color-scheme --cds-${cssName}`).toBe(g100);
   });
 
-  it('dist/tokens.json resolved maps equal @carbon/themes for the sampled keys', () => {
+  it('dist/tokens.resolved.json maps equal @carbon/themes for the sampled keys', () => {
     const d = distTokens();
     for (const [cssName, key] of Object.entries(SAMPLE)) {
       expect(d.carbon.themes.light.tokens[cssName]).toBe(themes.g10[key]);
