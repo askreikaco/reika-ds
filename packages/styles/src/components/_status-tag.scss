@@ -35,3 +35,10 @@
   background-color: color-mix(in srgb, var(--cds-support-warning) 18%, transparent);
   color: var(--cds-text-primary);
 }
+
+// Person chip: the Avatar sits at the start of the tag, aligned with the text.
+.rds-status-tag__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: sp.$spacing-02;
+}

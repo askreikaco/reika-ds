@@ -1,0 +1,134 @@
+// Charts: plain SVG (BarChart, LineChart, DonutChart) and Sparkline. Paint comes from the chart tokens
+// (--rk-chart-1..5), through fill and stroke classes, so no colour is written here or in the components.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as *;
+
+.rds-chart {
+  display: grid;
+  gap: sp.$spacing-04;
+  margin: 0;
+  min-inline-size: 0;
+
+  &__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: $chart-height-sm;
+    overflow: visible;
+  }
+
+  &__donut {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: $chart-donut-height;
+    margin-inline: auto;
+    aspect-ratio: 1;
+  }
+
+  &__donut &__svg {
+    block-size: 100%;
+  }
+
+  &__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('heading-03');
+  }
+
+  &__line,
+  &__slice {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  &__slice {
+    stroke-width: 6;
+  }
+
+  @for $i from 1 through 5 {
+    &__fill#{$i} {
+      fill: var(--rk-chart-#{$i});
+    }
+
+    &__stroke#{$i} {
+      stroke: var(--rk-chart-#{$i});
+    }
+
+    .rds-chart__swatch.rds-chart__fill#{$i} {
+      background-color: var(--rk-chart-#{$i});
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp.$spacing-02 sp.$spacing-05;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: sp.$spacing-02;
+  }
+
+  &__swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: sp.$spacing-03;
+    block-size: sp.$spacing-03;
+  }
+
+  // Accessible table fallback: closed by default, one tap away.
+  &__table {
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+
+    summary {
+      min-block-size: $touch-min;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding-block: sp.$spacing-02;
+      padding-inline: sp.$spacing-03;
+      border-block-end: 1px solid var(--cds-border-subtle-01);
+      text-align: start;
+    }
+
+    td.rk-tabular {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.rds-spark {
+  display: block;
+  inline-size: sp.$spacing-10;
+  block-size: sp.$spacing-06;
+  overflow: visible;
+
+  &__line {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+}

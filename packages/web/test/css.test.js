@@ -51,4 +51,11 @@ describe('web.css rules', () => {
     const allow = new Set(['rds-item--action', 'rds-section--fold', 'rds-section__head', 'rds-tag--md', 'rds-tbar__row', 'rds-list--row', 'rds-list--compact', 'rds-list--tree', 'rds-tag--gray', 'rds-empty__action', 'rds-section--plain', 'rds-tl--card', 'rds-ibtn--primary', 'rds-item__hit--static']);
     expect(missing.filter((c) => !allow.has(c))).toEqual([]);
   });
+
+  it('web-container.css (container-query breakpoints) follows the same token rules', () => {
+    const c = readFileSync(join(__dirname, '..', 'src', 'web-container.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(c.match(/#[0-9a-f]{3,8}\b/gi) || []).toEqual([]);
+    expect(c.match(/(?<![\w.-])(\d*\.?\d+)px\b/g)?.filter((v) => v !== '1px' && v !== '0px') || []).toEqual([]);
+    expect(c.match(/z-index\s*:\s*-?\d/g) || []).toEqual([]);
+  });
 });

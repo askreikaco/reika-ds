@@ -21,6 +21,7 @@ describe('build', () => {
       'reika-ds.min.css',
       'tokens.css',
       'web-components.html',
+      'web-container.css',
       'web.css',
     ]);
     for (const n of names) {

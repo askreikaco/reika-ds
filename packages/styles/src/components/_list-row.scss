@@ -101,3 +101,121 @@
     }
   }
 }
+
+// Extensions: tile leading, selectable check, title link, action and menu slots, dense/ghost, disclosure, group header.
+.rds-list-row {
+  &--dense {
+    min-block-size: $touch-min;
+    padding-block: sp.$spacing-01;
+  }
+
+  &--ghost &__title {
+    color: var(--cds-link-primary);
+  }
+
+  &--tile &__leading {
+    inline-size: $tile;
+    block-size: $tile;
+    overflow: hidden;
+  }
+
+  &__check {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  &--selected {
+    background-color: var(--cds-layer-selected-01);
+  }
+
+  &__title-link {
+    color: var(--cds-link-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: 0;
+    }
+  }
+
+  &__action,
+  &__menu {
+    flex-shrink: 0;
+  }
+
+  // Disclosure: the summary is the row body; the panel opens below it.
+  &__disc {
+    inline-size: 100%;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
+    list-style: none;
+    cursor: pointer;
+    padding-inline: sp.$spacing-05;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: -$focus-ring-outer;
+    }
+  }
+
+  &__more {
+    padding: sp.$spacing-03 sp.$spacing-05 sp.$spacing-04;
+    color: var(--cds-text-secondary);
+    overflow-wrap: anywhere;
+    @include type.type-style('body-compact-01');
+  }
+
+  // Group header: a full-width toggle with the count and a caret that turns when expanded.
+  &--group {
+    background-color: var(--cds-layer-01);
+  }
+
+  &__group-toggle {
+    display: flex;
+    align-items: center;
+    gap: sp.$spacing-03;
+    inline-size: 100%;
+    min-block-size: $touch-min;
+    padding-inline: sp.$spacing-05;
+    border: 0;
+    background: transparent;
+    color: var(--cds-text-secondary);
+    cursor: pointer;
+    text-align: start;
+    @include type.type-style('label-01');
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: -$focus-ring-outer;
+    }
+  }
+
+  &__group-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  &__group-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__group-caret {
+    flex-shrink: 0;
+    fill: var(--cds-icon-secondary);
+    transition: transform $dur-fast $ease-standard;
+  }
+
+}
+
+.rds-list-row__group-toggle[aria-expanded='true'] .rds-list-row__group-caret {
+  transform: rotate(180deg);
+}
