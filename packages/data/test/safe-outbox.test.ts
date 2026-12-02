@@ -117,15 +117,52 @@ describe('sync: per-op rejects', () => {
     expect(onReject).toHaveBeenCalledWith({ op: expect.objectContaining({ op: 'put', coll: 'notes' }), reason: 'conflict' });
   });
 
-  it('a rejected put without a record removes the local row', async () => {
+  it('a rejected put without a record keeps the local row by default', async () => {
     await store.put('notes', { id: 'n1', v: 'local' });
     const onReject = vi.fn();
     const push = vi.fn(async (ops: OutboxOp[]) => ({ ackIds: [], rejected: [{ id: ops[0].id, reason: 'nope' }] }));
     const sync = engine(store, { push, pull: noPull, onReject });
     await sync.syncNow();
-    expect(await store.get('notes', 'n1')).toBeUndefined();
+    expect((await store.get('notes', 'n1'))?.v).toBe('local');
     expect(await store.outbox()).toEqual([]);
     expect(onReject).toHaveBeenCalledWith({ op: expect.objectContaining({ op: 'put' }), reason: 'nope' });
+  });
+
+  it("onReject returning 'discard' removes the row of a rejected put without a record", async () => {
+    await store.put('notes', { id: 'n1', v: 'local' });
+    const push = vi.fn(async (ops: OutboxOp[]) => ({ ackIds: [], rejected: [{ id: ops[0].id, reason: 'create refused' }] }));
+    const sync = engine(store, { push, pull: noPull, onReject: () => 'discard' });
+    await sync.syncNow();
+    expect(await store.get('notes', 'n1')).toBeUndefined();
+    expect(await store.outbox()).toEqual([]);
+  });
+
+  it('a throwing onReject keeps the row', async () => {
+    await store.put('notes', { id: 'n1', v: 'local' });
+    const push = vi.fn(async (ops: OutboxOp[]) => ({ ackIds: [], rejected: [{ id: ops[0].id, reason: 'nope' }] }));
+    const sync = engine(store, {
+      push,
+      pull: noPull,
+      onReject: () => {
+        throw new Error('boom');
+      },
+    });
+    await sync.syncNow();
+    expect((await store.get('notes', 'n1'))?.v).toBe('local');
+    expect(await store.outbox()).toEqual([]);
+  });
+
+  it('a tombstone in rejected removes the local row (server delete vs pending local update)', async () => {
+    const local = await store.put('notes', { id: 'n1', v: 'local' });
+    const push = vi.fn(async (ops: OutboxOp[]) => ({
+      ackIds: [],
+      rejected: [{ id: ops[0].id, reason: 'gone', record: { id: 'n1', updatedAt: local.updatedAt + 1, deleted: true as const } }],
+    }));
+    const sync = engine(store, { push, pull: noPull });
+    await sync.syncNow();
+    expect(await store.get('notes', 'n1')).toBeUndefined();
+    expect(await store.outbox()).toEqual([]);
+    expect((await store.usage()).records).toBe(0);
   });
 
   it('an unacked op keeps lastSyncAt where it was and stays queued', async () => {

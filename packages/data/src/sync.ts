@@ -146,19 +146,23 @@ export function createSync(store: Store, options: SyncOptions): SyncEngine {
           if (!r) continue;
           const key = keyOf(op);
           const superseded = ops.some((o, j) => j > index && keyOf(o) === key && !rejects.has(o.id));
-          if (!stillPending.has(key) && !superseded) {
+          const guarded = stillPending.has(key) || superseded;
+          // onReject runs before any restore. Its return value only matters for a rejected op without a record.
+          // A throw keeps the row, and a throwing callback must not stop the sync loop.
+          let decision: 'discard' | 'keep' = 'keep';
+          try {
+            if (options.onReject?.({ op, reason: r.reason }) === 'discard') decision = 'discard';
+          } catch {
+            decision = 'keep';
+          }
+          if (!guarded) {
             if (r.record) {
-              // Drop the local copy first so the server state wins whatever its updatedAt.
+              // Drop the local copy first so the server state wins whatever its updatedAt. A tombstone leaves no row.
               await store.discardLocal(op.coll, op.record.id);
               await store.applyRemote(op.coll, [r.record]);
-            } else if (op.op === 'put') {
+            } else if (decision === 'discard') {
               await store.discardLocal(op.coll, op.record.id);
             }
-          }
-          try {
-            options.onReject?.({ op, reason: r.reason });
-          } catch {
-            // A throwing app callback must not stop the sync loop.
           }
         }
         for (const batch of res.records ?? []) await store.applyRemote(batch.coll, batch.records);

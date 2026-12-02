@@ -171,8 +171,11 @@ export interface SyncPullBatch {
 export interface SyncRejected {
   id: string;
   reason?: string;
-  /** Server state for the record. Restored locally after the op is removed from the outbox. */
-  record?: DataRecord;
+  /**
+   * Server state for the record, restored locally after the op is removed from the outbox. A tombstone
+   * `{ id, updatedAt, deleted: true }` (for example after a server-side delete) removes the local row.
+   */
+  record?: RemoteRecord;
 }
 
 export interface SyncPushResult {
@@ -213,7 +216,13 @@ export interface SyncOptions {
   /** Max pull pages per cycle while `hasMore` is true. Default 20. */
   maxPullPages?: number;
   /** Called for each op the server rejected, after it is removed from the outbox. Exceptions are ignored. */
-  onReject?: (event: SyncRejectEvent) => void;
+  /**
+   * Called for each rejected op, before any restore. For a rejected op without `record`, return 'discard' to remove
+   * its local row (for example a create the server refused). 'keep', nothing, or a throw keeps the row (the default).
+   * When `record` is given the restore happens whatever is returned. The newer-local-intent guard overrides both:
+   * with an unsent or later op for the same record, neither a restore nor a discard happens.
+   */
+  onReject?: (event: SyncRejectEvent) => 'discard' | 'keep' | void;
   /** Called with each new state snapshot. Exceptions are ignored. */
   onState?: (state: SyncState) => void;
 }
