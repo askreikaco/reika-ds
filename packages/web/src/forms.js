@@ -294,20 +294,26 @@ export function combobox(o = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// File upload: the browse button is a label around the native file input (works without JS). Drop and the file
-// list need enhanceForms(). The list has no remove button in plain HTML; choose files again to replace them.
+// File upload: the browse button is a label around the native file input, so choosing files works without JS.
+// multiple: false (single mode): a new choice replaces the file. The file list, the remove buttons and the
+// progress and result line (role=status, fileUploadController) need enhanceForms(); without JS the native input
+// shows the selection, and choosing again replaces it (single mode) or the selection (multiple mode).
 // ---------------------------------------------------------------------------------------------------------------
 export function fileUpload(o = {}) {
   const id = o.id ?? uid('rds-file');
-  const m = messages(id, o);
+  // The helper sits in the drop zone (with its own id); messages() gives the error line below the list.
+  const m = messages(id, { ...o, helper: undefined });
+  const helperId = `${id}-helper`;
+  const describedBy = [has(o.helper) && !o.error ? helperId : null, o.error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
   return `<div class="rds-file-upload" data-rds-file-upload>
   <span class="rds-file-upload__label" id="${esc(id)}-label">${esc(o.label)}</span>
   <div class="rds-file-upload__zone">
     <span class="rds-file-upload__hint">${esc(o.dropHint ?? 'Drop files here or')}</span>
-    <label class="rds-file-upload__browse">${esc(o.choose ?? 'Choose files')}<input${attrs({ class: 'rds-file-upload__input', type: 'file', id, name: o.name, accept: o.accept, multiple: o.multiple ?? true, required: o.required, disabled: o.disabled, 'aria-describedby': m.describedBy, 'data-rds-file-input': true })}></label>
-    ${has(o.helper) ? `<p class="rds-file-upload__helper">${content(o.helper)}</p>` : ''}
+    <label class="rds-file-upload__browse">${esc(o.choose ?? 'Choose files')}<input${attrs({ class: 'rds-file-upload__input', type: 'file', id, name: o.name, accept: o.accept, multiple: o.multiple === false ? undefined : true, required: o.required, disabled: o.disabled, 'aria-describedby': describedBy, 'data-rds-file-input': true })}></label>
+    ${has(o.helper) ? `<p class="rds-file-upload__helper" id="${esc(helperId)}">${content(o.helper)}</p>` : ''}
   </div>
   <ul class="rds-file-upload__list" aria-label="${esc(o.label)}" data-rds-file-list></ul>
+  <p class="rds-file-upload__status rds-sr-only" role="status" aria-live="polite" data-rds-file-status></p>
   ${m.html.replace('rds-field__error', 'rds-file-upload__item-error').replace('rds-field__helper', 'rds-file-upload__helper')}
 </div>`;
 }

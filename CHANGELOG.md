@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.0.3 — 2026-12-02
+
+Patch: fix and additive only. No API removals. All packages ship at 1.0.3.
+
+- New (WORKFORCE, plain HTML and React FileUpload): `fileUpload({ multiple: false })` and `<FileUpload multiple={false}>` are single mode: a new choice replaces the file (React: `onRemove` for each item, then `onAdd` with the new file).
+- New (WORKFORCE): each chosen file has a Remove button labelled `Remove <name>` (web: enhanced by JS; without JS the native input stays usable, and choosing again replaces the selection). Web `fileUploadController(wrap)` gives `setProgress(file, pct)` and `setResult(file, ok, msg)` on the `role="status"` line; React shows the same live line from `items` (progress, uploaded, or failed with its error).
+- Fix (rating, web and React): `RatingBars` shows the value to one decimal (4.5 shows "4.5", not "5"; 4 shows "4.0"). The bar fill still steps to whole values.
+- Fix (web): the fileUpload helper text is in the drop zone once (it was repeated below the list), and its `aria-describedby` points at it.
+- Fix (WORKFORCE, no JS): `<rds-app-frame>` shows its plain direct-child `<nav>` links as one row above the content before the element is defined (JS off, or the script not yet run); `header-end` and `footer` slots show in the flow. Once defined, the element removes that nav and draws its own. Pattern in `packages/web/README.md`.
+- Fix (HUB, phone tabs): the count badge on a phone tab bar starts at the icon's end edge (web and React AppShell), so it sits outside the glyph's central 60% box and clear of the label.
+- Fix (WORKFORCE, phone): `.rds-form-actions` sticks above the phone bottom nav: `bottom` is `--rk-bottom-nav-h` (the bar height plus the safe area) when a bar is shown, else the safe area. The bar variable is set only while a visible bar exists (`:root:has(.rds-app-shell__tabbar:not([hidden]), rds-bottom-nav)`).
+- New (tests): browser checks with `playwright-core` (Chrome, skipped without it): upload replace, remove and status at 390; no-JS frame with JS off and with the script blocked, and the WORKFORCE skeleton (footer form and nav visible, nav removed on upgrade); badge measured against the glyph's central box and the label (web and React); formActions above the bottom nav at several scroll positions. Unit tests for the upload markup, controller and React single mode.
+- Changed: the `reika-ds.css` size guard is re-baselined for 1.0.3 (the upload progress and status rules, the badge and form-actions offsets).
+
 ## 1.0.2 — 2026-12-02
 
 Patch: fix-only. No API changes. All packages ship at 1.0.2.

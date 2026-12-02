@@ -23,7 +23,7 @@
   block-size: sp.$spacing-05;
   padding-inline: sp.$spacing-01;
   border-radius: $radius-pill;
-  background: var(--cds-interactive);
+  background: var(--cds-button-primary);
   color: var(--cds-text-on-color);
   font-variant-numeric: tabular-nums;
   @include type.type-style('label-01');

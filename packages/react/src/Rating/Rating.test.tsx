@@ -13,7 +13,12 @@ describe('RatingBars', () => {
     expect(container.querySelector('.rds-rating-bars__fill--2')).not.toBeNull();
     expect(container.querySelector('.rds-rating-bars__fill--0')).not.toBeNull();
     expect(screen.getByText('Example A')).toBeInTheDocument();
-    expect(screen.getByText('4 / 5')).toBeInTheDocument();
+    expect(screen.getByText('4.0 / 5')).toBeInTheDocument();
+  });
+
+  it('shows an average of 4.5 as "4.5", not "5"', () => {
+    render(<RatingBars label="Half" criteria={[{ id: 'h', label: 'Example H', value: 4.5 }]} />);
+    expect(screen.getByText('4.5 / 5')).toBeInTheDocument();
   });
 
   it('clamps values to 0-5 and rounds', () => {

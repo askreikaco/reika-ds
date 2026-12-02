@@ -48,11 +48,26 @@
     padding-inline: sp.$spacing-05;
     border: 0;
     border-radius: 0;
-    background: var(--cds-interactive);
+    background: var(--cds-button-primary);
     color: var(--cds-text-on-color);
     cursor: pointer;
     @include type.type-style('label-01');
     @include fi.focus-ring;
+
+    // The DS primary button fill (white text passes 4.5:1 in both themes); not --cds-interactive, which is too light.
+    &:hover:not(:disabled) {
+      background: var(--cds-button-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--cds-button-primary-active);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background: var(--cds-button-disabled);
+      color: var(--cds-text-disabled);
+    }
   }
 
   &__input {
@@ -77,12 +92,71 @@
     border-block-end: 0.0625rem solid var(--cds-border-subtle-01);
   }
 
-  // Plain-HTML list item: name and size stacked (no icon or remove button).
+  // Plain-HTML list item (no icon): name and size, then the Remove button, in one row that wraps on phone.
   &__item--plain {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: sp.$spacing-01;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: sp.$spacing-03;
+    row-gap: sp.$spacing-01;
+
+    .rds-file-upload__name {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .rds-file-upload__item-error {
+      flex: 0 0 100%;
+    }
+  }
+
+  &__item[data-state='done'] &__name {
+    color: var(--cds-text-secondary);
+  }
+
+  &__item[data-state='error'] {
+    border-block-end-color: var(--cds-border-error);
+  }
+
+  // Progress bar of one file (native progress: no inline style, the value is its attribute).
+  &__progress {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 0.25rem;
+    margin: 0;
+    border: 0;
+    background: var(--cds-border-subtle-01);
+    color: var(--cds-interactive);
+
+    &::-webkit-progress-bar {
+      background: var(--cds-border-subtle-01);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--cds-interactive);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--cds-interactive);
+    }
+  }
+
+  // Live line for progress and results (role=status). Empty when nothing has happened.
+  &__status {
+    margin: 0;
+
+    // Empty: no line, and no gap from the flex column.
+    &:empty {
+      margin-block-start: calc(-1 * sp.$spacing-03);
+    }
+
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+    overflow-wrap: anywhere;
+
+    &[data-state='error'] {
+      color: var(--cds-text-error);
+    }
   }
 
   &__icon {
@@ -133,8 +207,9 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--cds-icon-primary);
+    color: var(--cds-link-primary);
     cursor: pointer;
+    @include type.type-style('label-01');
     @include fi.focus-ring;
   }
 
@@ -149,4 +224,18 @@
     color: var(--cds-text-helper);
     @include type.type-style('helper-text-01');
   }
+}
+
+// Visually hidden, still in the accessibility tree: the status line (role=status) is read by screen readers only,
+// so each message is shown once (the visible file row carries the per-file text).
+.rds-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

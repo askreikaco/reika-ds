@@ -67,6 +67,21 @@ export function matchesAccept(file: { name: string; type: string }, accept: stri
     });
 }
 
+// The live line (role=status): the latest item that changed state. Uploading, uploaded, or failed (with its error).
+export function statusFor(items: UploadItem[]): { text: string; state: 'progress' | 'done' | 'error' | '' } {
+  let result: { text: string; state: 'progress' | 'done' | 'error' | '' } = { text: '', state: '' };
+  for (const item of items) {
+    if (item.error) {
+      result = { text: `${item.name}: ${item.error}`, state: 'error' };
+    } else if (item.progress !== undefined && item.progress < 100) {
+      result = { text: `Uploading ${item.name}, ${item.progress}%`, state: 'progress' };
+    } else if (item.progress === 100) {
+      result = { text: `${item.name} uploaded`, state: 'done' };
+    }
+  }
+  return result;
+}
+
 function iconFor(type: string | undefined) {
   if (type === 'application/pdf') return DocumentPdf;
   if (type?.startsWith('image/')) return Image;
@@ -74,13 +89,17 @@ function iconFor(type: string | undefined) {
 }
 
 // Drop zone and picker, then a list of files. Files that fail the type or size check are not added; the reason is
-// shown in the zone. Upload errors and progress come from the items the caller passes.
+// shown in the zone. Upload errors and progress come from the items the caller passes; the status line (role=status)
+// announces the latest progress or result.
+// multiple={false} (single mode): one file. A new choice replaces the old one: onRemove is called for each item the
+// list holds, then onAdd with the new file.
 export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, multiple = true, helper, disabled = false, labels }: FileUploadProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const labelId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState<string[]>([]);
+  const status = statusFor(items);
 
   const take = (list: FileList | File[] | null) => {
     const files = Array.from(list ?? []);
@@ -96,7 +115,10 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
       }
     }
     setRejected(messages);
-    if (accepted.length > 0) onAdd(accepted);
+    const chosen = multiple ? accepted : accepted.slice(0, 1);
+    if (chosen.length === 0) return;
+    if (!multiple) for (const item of items) onRemove(item.id);
+    onAdd(chosen);
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -150,6 +172,9 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
           ))}
         </div>
       ) : null}
+      <p className="rds-file-upload__status rds-sr-only" role="status" aria-live="polite" data-state={status.state || undefined}>
+        {status.text}
+      </p>
       {items.length > 0 ? (
         <ul className="rds-file-upload__list" aria-label={label}>
           {items.map((item) => {
@@ -174,7 +199,7 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
                     </div>
                   ) : null}
                   {item.error ? (
-                    <p className="rds-file-upload__item-error" role="alert">
+                    <p className="rds-file-upload__item-error">
                       {item.error}
                     </p>
                   ) : null}

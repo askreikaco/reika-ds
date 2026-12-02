@@ -579,6 +579,9 @@ export class RdsAppFrame extends RdsBase {
     const main = document.createElement('main');
     main.className = 'rds-app-shell__main';
     for (const node of Array.from(this.childNodes)) {
+      // The no-JS fallback nav is a direct child <nav> without a slot; the navs this element draws replace it. A nav
+      // inside the page content is not touched.
+      if (node.nodeType === 1 && node.tagName === 'NAV' && !node.hasAttribute('slot')) continue;
       if (node.nodeType === 1 && node.getAttribute('slot') === 'header-end') headerEnd.append(node);
       else if (node.nodeType === 1 && node.getAttribute('slot') === 'footer') sideFooter.append(node);
       else main.append(node);

@@ -6,7 +6,8 @@
 //  - date: a picked date fills the dd/mm/yyyy text; typed dates get a validity message for a day that does not exist;
 //  - combobox: filter as you type, ArrowUp/Down move (aria-activedescendant), Enter picks, Escape closes;
 //  - copy: copies the value next to the button and sets the status line (failed text on error);
-//  - file: drag highlight on the zone and a list of the chosen files (name and size).
+//  - file: drag highlight on the zone, a list of the chosen files (name, size, Remove button), single mode
+//    (multiple: false) keeps one file, and fileUploadController(wrap) sets progress and result on the status line.
 // Returns { destroy() } to remove the listeners.
 
 import { icon } from './html.js';
@@ -50,6 +51,92 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Chosen File per list item (the list is rebuilt on each change; the remove button and the controller read it).
+const listFiles = new WeakMap();
+
+// Keep only the given files on a file input (single mode keeps the first). Without DataTransfer the browser's own
+// selection stays as it is.
+function setInputFiles(input, files) {
+  const kept = input.multiple ? files : files.slice(0, 1);
+  try {
+    const dt = new DataTransfer();
+    for (const file of kept) dt.items.add(file);
+    input.files = dt.files;
+  } catch {
+    if (kept.length === 0) input.value = '';
+  }
+}
+
+function fileItem(doc, file) {
+  const li = doc.createElement('li');
+  li.className = 'rds-file-upload__item rds-file-upload__item--plain';
+  li.dataset.fileName = file.name;
+  listFiles.set(li, file);
+  const name = doc.createElement('span');
+  name.className = 'rds-file-upload__name';
+  name.textContent = file.name;
+  const meta = doc.createElement('span');
+  meta.className = 'rds-file-upload__meta';
+  meta.textContent = formatBytes(file.size);
+  const remove = doc.createElement('button');
+  remove.type = 'button';
+  remove.className = 'rds-file-upload__remove';
+  remove.dataset.rdsFileRemove = '';
+  remove.setAttribute('aria-label', `Remove ${file.name}`);
+  remove.textContent = 'Remove';
+  li.append(name, meta, remove);
+  return li;
+}
+
+// Progress and result for one chosen file of a [data-rds-file-upload] wrapper. file is the File from the input
+// (or its name). The status line (role=status) announces both; the list item shows the bar and the error.
+//   const up = fileUploadController(wrap); up.setProgress(file, 40); up.setResult(file, true);
+export function fileUploadController(wrap) {
+  const doc = wrap.ownerDocument;
+  const list = wrap.querySelector('[data-rds-file-list]');
+  const status = wrap.querySelector('[data-rds-file-status]');
+  const find = (file) =>
+    [...list.children].find((li) => (typeof file === 'string' ? li.dataset.fileName === file : listFiles.get(li) === file));
+  const nameOf = (file) => (typeof file === 'string' ? file : file.name);
+  return {
+    setProgress(file, pct) {
+      const value = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      const name = nameOf(file);
+      const li = find(file);
+      if (li && li.dataset.state !== 'done' && li.dataset.state !== 'error') {
+        let bar = li.querySelector('.rds-file-upload__progress');
+        if (!bar) {
+          bar = doc.createElement('progress');
+          bar.className = 'rds-file-upload__progress';
+          bar.max = 100;
+          bar.setAttribute('aria-label', `${name} progress`);
+          li.append(bar);
+        }
+        bar.value = value;
+      }
+      status.dataset.state = 'progress';
+      status.textContent = value >= 100 ? `${name}: finishing` : `Uploading ${name}, ${value}%`;
+    },
+    setResult(file, ok, msg) {
+      const name = nameOf(file);
+      const li = find(file);
+      if (li) {
+        li.querySelector('.rds-file-upload__progress')?.remove();
+        li.dataset.state = ok ? 'done' : 'error';
+        li.querySelector('.rds-file-upload__item-error')?.remove();
+        if (!ok) {
+          const err = doc.createElement('p');
+          err.className = 'rds-file-upload__item-error';
+          err.textContent = msg || `${name} failed to upload`;
+          (li.querySelector('.rds-file-upload__file') || li).append(err);
+        }
+      }
+      status.dataset.state = ok ? 'done' : 'error';
+      status.textContent = ok ? msg || `${name} uploaded` : msg || `${name} failed to upload`;
+    },
+  };
 }
 
 export function enhanceForms(root = document) {
@@ -232,23 +319,25 @@ export function enhanceForms(root = document) {
     const list = wrap.querySelector('[data-rds-file-list]');
     const files = [...(wrap.querySelector('[data-rds-file-input]').files || [])];
     list.innerHTML = '';
-    for (const file of files) {
-      const li = doc.createElement('li');
-      li.className = 'rds-file-upload__item rds-file-upload__item--plain';
-      const name = doc.createElement('span');
-      name.className = 'rds-file-upload__name';
-      name.textContent = file.name;
-      const meta = doc.createElement('span');
-      meta.className = 'rds-file-upload__meta';
-      meta.textContent = formatBytes(file.size);
-      li.append(name, meta);
-      list.append(li);
-    }
+    for (const file of files) list.append(fileItem(doc, file));
+    wrap.querySelector('[data-rds-file-status]').textContent = '';
   };
   on('change', (event) => {
     const input = event.target;
     if (!input.matches?.('[data-rds-file-input]')) return;
     showFiles(input.closest('[data-rds-file-upload]'));
+  });
+  // Remove one chosen file: the input drops it too, so the form posts what the list shows.
+  on('click', (event) => {
+    const btn = event.target.closest?.('[data-rds-file-remove]');
+    if (!btn) return;
+    const li = btn.closest('.rds-file-upload__item');
+    const wrap = btn.closest('[data-rds-file-upload]');
+    const file = listFiles.get(li);
+    const input = wrap.querySelector('[data-rds-file-input]');
+    setInputFiles(input, [...(input.files || [])].filter((f) => f !== file));
+    li.remove();
+    wrap.querySelector('[data-rds-file-status]').textContent = `${file.name} removed`;
   });
   on('dragover', (event) => {
     const zone = event.target.closest?.('.rds-file-upload__zone');
@@ -267,7 +356,7 @@ export function enhanceForms(root = document) {
     delete zone.dataset.dragging;
     const input = zone.closest('[data-rds-file-upload]').querySelector('[data-rds-file-input]');
     if (!event.dataTransfer?.files?.length) return;
-    input.files = event.dataTransfer.files;
+    setInputFiles(input, [...event.dataTransfer.files]);
     input.dispatchEvent(new win.Event('change', { bubbles: true }));
   });
 

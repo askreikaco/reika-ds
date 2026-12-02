@@ -12,6 +12,6 @@ describe('toast region clears the phone bottom bar', () => {
   });
 
   it('below 42rem, a page with a bottom bar sets --rk-bottom-nav-h to the row height plus the safe area (full bundle)', () => {
-    expect(bar).toMatch(/@media \(max-width: 41\.99rem\) \{\s*:root:has\(\.rds-app-shell__tabbar, rds-bottom-nav\) \{\s*--rk-bottom-nav-h: calc\(var\(--rk-row-h\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    expect(bar).toMatch(/@media \(max-width: 41\.99rem\) \{\s*:root:has\(\.rds-app-shell__tabbar:not\(\[hidden\]\), rds-bottom-nav\) \{\s*--rk-bottom-nav-h: calc\(var\(--rk-row-h\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
   });
 });

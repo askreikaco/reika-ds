@@ -19,6 +19,8 @@ export interface RatingBarsProps {
 }
 
 const clamp = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? 0 : Math.min(5, Math.max(0, Math.round(n))));
+// Shown value: one decimal, not the rounded bar step (4.5 shows "4.5", 4 shows "4.0").
+const oneDecimal = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? 0 : Math.min(5, Math.max(0, n))).toFixed(1);
 
 // One row per criterion: label, a 1-5 bar and the value. The bar is decorative; the value is text.
 export function RatingBars({ criteria, max = 5, className, label }: RatingBarsProps) {
@@ -33,7 +35,7 @@ export function RatingBars({ criteria, max = 5, className, label }: RatingBarsPr
               <span className={`rds-rating-bars__fill rds-rating-bars__fill--${v}`} />
             </span>
             <span className="rds-rating-bars__value">
-              {v} / {max}
+              {oneDecimal(c.value)} / {max}
             </span>
           </li>
         );

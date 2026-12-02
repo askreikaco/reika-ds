@@ -574,7 +574,7 @@ a.rds-tl__box:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cd
   block-size: var(--rk-icon-md);
   padding-inline: var(--rk-sp-01);
   border-radius: var(--rk-radius-pill);
-  background: var(--cds-interactive);
+  background: var(--cds-button-primary);
   color: var(--cds-text-on-color);
   font-size: var(--rk-fs-1);
   line-height: var(--rk-lh-1);
@@ -937,6 +937,48 @@ rds-bottom-nav:not(:defined) a[aria-current='page'] { color: var(--cds-text-prim
 rds-side-nav:not(:defined) a:focus-visible,
 rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
 
+/* Visually hidden, still announced (screen readers only): the file-upload status line. */
+.rds-sr-only { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- no-JS app frame: <rds-app-frame> before it is defined (no script, or the script not yet run). The page shows
+   its direct-child <nav> (plain <a> links) as one wrapping row above the content, then its content; header-end and
+   footer slots show in the flow. Fluid at every width (no breakpoint here). Once defined, the element removes the
+   direct-child navs and draws its own (rds-shell.js). ---- */
+rds-app-frame:not(:defined) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+rds-app-frame:not(:defined) > nav {
+  flex: none;
+  background: var(--cds-layer-01);
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+}
+rds-app-frame:not(:defined) > nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rk-sp-02);
+  margin: 0;
+  padding: var(--rk-sp-03);
+  list-style: none;
+}
+rds-app-frame:not(:defined) > nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--rk-touch-min);
+  padding-inline: var(--rk-sp-03);
+  color: var(--cds-link-primary);
+  font-size: var(--rk-fs-2);
+  text-decoration: none;
+}
+rds-app-frame:not(:defined) > nav a[aria-current='page'] { color: var(--cds-text-primary); font-weight: 600; }
+rds-app-frame:not(:defined) > nav a:focus-visible { outline: var(--rk-focus-ring-outer) solid var(--cds-focus); outline-offset: calc(-1 * var(--rk-focus-ring-outer)); }
+rds-app-frame:not(:defined) > :not(nav) { flex: 1 1 auto; min-inline-size: 0; padding: var(--rk-sp-05); }
+rds-app-frame:not(:defined) > [slot='header-end'] { display: flex; flex: none; order: -1; justify-content: flex-end; gap: var(--rk-sp-03); padding: var(--rk-sp-03) var(--rk-sp-05) 0; }
+rds-app-frame:not(:defined) > [slot='footer'] { display: block; flex: none; padding: var(--rk-sp-03) var(--rk-sp-05) 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .rds-ibtn,
   .rds-btn,
@@ -1144,7 +1186,7 @@ rds-bottom-nav:not(:defined) a:focus-visible { outline: var(--rk-focus-ring-oute
 
 /* ---- badge (count bubble; pinned to its anchor corner) ---- */
 .rds-badge-anchor { position: relative; display: inline-flex; flex-shrink: 0; }
-.rds-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-01); border-radius: var(--rk-radius-pill); background: var(--cds-interactive); color: var(--cds-text-on-color); font-size: var(--rk-fs-1); font-variant-numeric: tabular-nums; }
+.rds-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-inline-size: var(--rk-sp-05); block-size: var(--rk-sp-05); padding-inline: var(--rk-sp-01); border-radius: var(--rk-radius-pill); background: var(--cds-button-primary); color: var(--cds-text-on-color); font-size: var(--rk-fs-1); font-variant-numeric: tabular-nums; }
 .rds-badge--danger { background: var(--cds-support-error); }
 .rds-badge-anchor > .rds-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; transform: translate(40%, -40%); pointer-events: none; }
 

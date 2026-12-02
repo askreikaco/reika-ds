@@ -2,7 +2,7 @@
 // :root, which dist/reika-ds.components.css must not carry. Below 42rem, a page with a bar sets the bar's height plus
 // the home-indicator safe area; the toast region reads it (components/_toast.scss, web.css).
 @media (max-width: 41.99rem) {
-  :root:has(.rds-app-shell__tabbar, rds-bottom-nav) {
+  :root:has(.rds-app-shell__tabbar:not([hidden]), rds-bottom-nav) {
     --rk-bottom-nav-h: calc(var(--rk-row-h) + env(safe-area-inset-bottom, 0px));
   }
 }

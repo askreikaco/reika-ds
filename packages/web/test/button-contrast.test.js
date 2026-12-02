@@ -112,3 +112,20 @@ describe('selected segment white-text contrast (WCAG AA 4.5:1), button-primary f
     }
   });
 });
+
+// File upload "Choose files" (1.0.3): white text on the DS primary fill, in its rest, hover and active states.
+const fileUploadCss = readFileSync(new URL('_file-upload.scss', stylesDir), 'utf8');
+describe('file upload browse button: white text on the primary button fill (WCAG AA 4.5:1)', () => {
+  it('the browse fill is the primary button token, not --cds-interactive', () => {
+    expect(fileUploadCss).toMatch(/&__browse \{[^}]*background: var\(--cds-button-primary\);/s);
+  });
+  for (const [theme, text] of Object.entries(themes)) {
+    for (const token of ['cds-button-primary', 'cds-button-primary-hover', 'cds-button-primary-active']) {
+      it(`${theme}: ${token} with white text is at least 4.5:1`, () => {
+        const fill = resolve(text, token);
+        expect(fill).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(contrast(fill, resolve(text, 'cds-text-on-color'))).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+});
