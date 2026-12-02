@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.0.4 (unreleased)
+
+- New (WORKFORCE, @reika-ds/data): remote records may carry `deleted: true`; applyRemote removes the local row when the delete is newer or equal, and skips it otherwise.
+- Fix (WORKFORCE, @reika-ds/data): unsent local ops win; remote puts and deletes for an id with a pending op are skipped and counted in `ApplyResult.pending`.
+- New (WORKFORCE, @reika-ds/data): push may return `rejected` per op; `SyncOptions.onReject` is called after the op is removed; `Store.discardLocal(coll, id)` added.
+- New (WORKFORCE, @reika-ds/data): pull `hasMore` with `SyncOptions.maxPullPages` (default 20) pages per cycle, cursor stored per page.
+- Fix (WORKFORCE, @reika-ds/data): `lastSyncAt` is set only when every pushed op resolved and the pull reached the end.
+- New (WORKFORCE, @reika-ds/data): `scope` option on `createStore` gives a separate database per tenant; without it the database name is unchanged.
+- Docs (WORKFORCE, @reika-ds/data): README documents the above and when to use `wipe` versus `signOut`.
+
 ## 1.0.3 — 2026-12-02
 
 Patch: fix and additive only. No API removals. All packages ship at 1.0.3.

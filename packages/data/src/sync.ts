@@ -5,11 +5,13 @@ import type {
   SyncOptions,
   SyncPullBatch,
   SyncPullResult,
+  SyncRejected,
   SyncState,
   SyncStatus,
 } from './types.js';
 
 const DEFAULT_INTERVAL_MS = 60_000;
+const DEFAULT_MAX_PULL_PAGES = 20;
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_CAP_MS = 5 * 60_000;
 
@@ -111,22 +113,63 @@ export function createSync(store: Store, options: SyncOptions): SyncEngine {
     setStatus('syncing');
     const startedAt = Date.now();
     try {
+      // lastSyncAt drives offline expiry, so it must mean "server has everything". It is set only when
+      // every pushed op was resolved (acked or rejected) and the pull reached the end of the changes.
+      let pushResolved = true;
       const ops: OutboxOp[] = await store.outbox();
       if (ops.length > 0) {
         const res = await push(ops);
         const accepted = new Set(res.ackIds ?? []);
+        const byId = new Map(ops.map((o) => [o.id, o]));
+        const rejects = new Map<string, SyncRejected>();
+        for (const r of res.rejected ?? []) {
+          if (byId.has(r.id) && !accepted.has(r.id) && !rejects.has(r.id)) rejects.set(r.id, r);
+        }
         const confirmed = ops.filter((o) => accepted.has(o.id)).map((o) => o.id);
-        if (confirmed.length > 0) await store.ackOutbox(confirmed);
+        pushResolved = ops.every((o) => accepted.has(o.id) || rejects.has(o.id));
+        // Acked and rejected ops leave the outbox together. Restores come after, so pending-ops-win
+        // does not skip the server state.
+        const removed = [...confirmed, ...rejects.keys()];
+        if (removed.length > 0) await store.ackOutbox(removed);
+        for (const r of rejects.values()) {
+          const op = byId.get(r.id) as OutboxOp;
+          if (r.record) {
+            // Drop the local copy first so the server state wins whatever its updatedAt.
+            await store.discardLocal(op.coll, op.record.id);
+            await store.applyRemote(op.coll, [r.record]);
+          } else if (op.op === 'put') {
+            await store.discardLocal(op.coll, op.record.id);
+          }
+          try {
+            options.onReject?.({ op, reason: r.reason });
+          } catch {
+            // A throwing app callback must not stop the sync loop.
+          }
+        }
         for (const batch of res.records ?? []) await store.applyRemote(batch.coll, batch.records);
       }
-      const cursor = await store.pullCursor();
-      const next = normalizePull(await pull(cursor), cursor);
-      for (const batch of next.batches) await store.applyRemote(batch.coll, batch.records);
-      if (next.cursor !== cursor) await store.setPullCursor(next.cursor);
-      await store.markSynced(startedAt);
+      // Pull pages while the server says more is waiting, up to maxPullPages per cycle.
+      const maxPages = Math.max(1, options.maxPullPages ?? DEFAULT_MAX_PULL_PAGES);
+      let cursor = await store.pullCursor();
+      let pullDone = true;
+      for (let page = 1; ; page++) {
+        const raw = await pull(cursor);
+        const next = normalizePull(raw, cursor);
+        for (const batch of next.batches) await store.applyRemote(batch.coll, batch.records);
+        const moved = next.cursor !== cursor;
+        if (moved) await store.setPullCursor(next.cursor);
+        // pullDone describes the last page fetched: more waiting means this device is not caught up.
+        const hasMore = !Array.isArray(raw) && raw.hasMore === true;
+        pullDone = !hasMore;
+        // Stop if the cursor did not move (server loop guard) or the page budget is spent.
+        if (!hasMore || !moved || page >= maxPages) break;
+        cursor = next.cursor;
+      }
+      const synced = pushResolved && pullDone;
+      if (synced) await store.markSynced(startedAt);
       failures = 0;
       const queued = await queuedCount(0);
-      setStatus(isOffline() ? 'offline' : 'idle', { lastSyncAt: startedAt, queued });
+      setStatus(isOffline() ? 'offline' : 'idle', { ...(synced ? { lastSyncAt: startedAt } : {}), queued });
       schedule(intervalMs);
       return true;
     } catch (err) {

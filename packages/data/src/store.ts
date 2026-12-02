@@ -24,6 +24,7 @@ import type {
   NewRecord,
   OutboxOp,
   OverBudgetEvent,
+  RemoteRecord,
   SignOutResult,
   Store,
   UsageReport,
@@ -69,6 +70,8 @@ interface OutboxPayload {
 }
 
 const recordAad = (coll: string, id: string): string => `col\u0000${coll}\u0000${id}`;
+/** Key of an unsent op's target record, for the pending-ops-win check in applyRemote. */
+const pendingKey = (coll: string, id: string): string => `${coll}\u0000${id}`;
 const outboxAad = (opId: string): string => `outbox\u0000${opId}`;
 
 function validateOptions(o: CreateStoreOptions): void {
@@ -84,6 +87,9 @@ function validateOptions(o: CreateStoreOptions): void {
     if (!c || RESERVED.has(c)) throw new Error(`invalid collection name "${c}"`);
   }
   if (new Set(o.collections).size !== o.collections.length) throw new Error('duplicate collection names');
+  if (o.scope !== undefined && (typeof o.scope !== 'string' || o.scope === '' || o.scope.length > 128)) {
+    throw new Error('scope must be a non-empty string of at most 128 characters');
+  }
   const b = o.budget;
   if (b) {
     for (const [k, v] of [['accountMB', b.accountMB], ['moduleMB', b.moduleMB]] as const) {
@@ -118,7 +124,12 @@ async function loadOrCreateKey(db: IDBDatabase): Promise<CryptoKey> {
 
 export async function createStore(options: CreateStoreOptions): Promise<Store> {
   validateOptions(options);
-  const dbName = `reika-data:${options.name}:${await sha256Hex(options.userId)}`;
+  // Without scope the name is unchanged from earlier versions (no migration).
+  const account =
+    options.scope === undefined
+      ? await sha256Hex(options.userId)
+      : await sha256Hex(`${options.userId}\u0000${options.scope}`);
+  const dbName = `reika-data:${options.name}:${account}`;
   const db = await openDb(dbName, idbVersion(options.schemaVersion), options.collections);
   trackDatabase(dbName);
   for (const c of options.collections) {
@@ -272,38 +283,74 @@ class StoreImpl implements Store {
     });
   }
 
-  async applyRemote(coll: string, records: DataRecord[]): Promise<ApplyResult> {
+  async applyRemote(coll: string, records: RemoteRecord[]): Promise<ApplyResult> {
     this.live();
     const store = this.coll(coll);
     for (const r of records) {
       if (typeof r.id !== 'string' || r.id === '' || typeof r.updatedAt !== 'number' || !Number.isFinite(r.updatedAt)) {
         throw new Error('remote records need a string id and a numeric updatedAt');
       }
+      if (r.deleted !== undefined && r.deleted !== true) throw new Error('remote record "deleted" must be true when set');
     }
     return this.exclusive(async () => {
       const db = this.live();
+      // Pending ops win locally: a record whose id has an unsent op is not written, so the local
+      // change cannot vanish before push. The push response carries the server's state.
+      const pendingKeys = new Set((await this.outbox()).map((o) => pendingKey(o.coll, o.record.id)));
+      let pending = 0;
       // Keep the newest copy per id within the batch.
-      const latest = new Map<string, DataRecord>();
+      const latest = new Map<string, RemoteRecord>();
       for (const r of records) {
+        if (pendingKeys.has(pendingKey(coll, r.id))) {
+          pending += 1;
+          continue;
+        }
         const prev = latest.get(r.id);
         if (!prev || r.updatedAt >= prev.updatedAt) latest.set(r.id, r);
       }
-      const sealed: RecordRow[] = [];
+      const sealed = new Map<string, RecordRow>();
       for (const r of latest.values()) {
-        sealed.push({ id: r.id, updatedAt: r.updatedAt, la: Date.now(), ...(await seal(this.key, r, recordAad(coll, r.id))) });
+        if (r.deleted) continue;
+        sealed.set(r.id, { id: r.id, updatedAt: r.updatedAt, la: Date.now(), ...(await seal(this.key, r, recordAad(coll, r.id))) });
       }
       // Newer-or-equal local rows are kept; the comparison happens inside the write transaction.
       const tx = db.transaction([store, META], 'readwrite');
+      const os = tx.objectStore(store);
       const totals = await readTotals(tx);
       let applied = 0;
-      for (const row of sealed) if (await writeRecord(tx, totals, coll, row.id, row, true)) applied += 1;
+      for (const r of latest.values()) {
+        if (r.deleted) {
+          // A remote delete removes the local row only when it is newer than or equal to it.
+          // It never stores a marker, and with no local row there is nothing to do.
+          const local = (await reqP(os.get(r.id))) as RecordRow | undefined;
+          if (!local || local.updatedAt > r.updatedAt) continue;
+          await writeRecord(tx, totals, coll, r.id, null);
+          applied += 1;
+          continue;
+        }
+        const row = sealed.get(r.id);
+        if (row && (await writeRecord(tx, totals, coll, r.id, row, true))) applied += 1;
+      }
       tx.objectStore(META).put(totals, TOTALS_KEY);
       await txDone(tx);
-      const result: ApplyResult = { applied, skipped: records.length - applied };
+      const result: ApplyResult = { applied, skipped: records.length - applied, pending };
       const budget = await this.runBudget();
       await this.reportBudget(budget);
       if (budget.overBudget) return { ...result, overBudget: true, unsent: budget.unsent };
       return result;
+    });
+  }
+
+  async discardLocal(coll: string, id: string): Promise<void> {
+    const store = this.coll(coll);
+    if (typeof id !== 'string' || id === '') throw new Error('id must be a non-empty string');
+    return this.exclusive(async () => {
+      const db = this.live();
+      const tx = db.transaction([store, META], 'readwrite');
+      const totals = await readTotals(tx);
+      await writeRecord(tx, totals, coll, id, null);
+      tx.objectStore(META).put(totals, TOTALS_KEY);
+      await txDone(tx);
     });
   }
 

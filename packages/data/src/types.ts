@@ -9,6 +9,14 @@ export interface DataRecord extends NewRecord {
   updatedAt: number;
 }
 
+/**
+ * A record from the server. `deleted: true` is a remote delete: it removes the local row when its
+ * `updatedAt` is >= the local row's. A deleted marker is never stored.
+ */
+export interface RemoteRecord extends DataRecord {
+  deleted?: true;
+}
+
 /** One queued local write, in the order it was made. `id` is the outbox op id, not the record id. */
 export interface OutboxOp {
   id: string;
@@ -34,6 +42,12 @@ export interface ApplyResult {
   /** Present only when the store is still over budget after eviction. Unsent local writes are never dropped. */
   overBudget?: true;
   unsent?: number;
+  /**
+   * How many of the records above (already counted in `skipped`) were skipped because the id has an
+   * unsent local op. Pending ops win locally: the local change must not vanish before push, and the
+   * push response carries the server's state.
+   */
+  pending: number;
 }
 
 export interface BudgetOptions {
@@ -74,8 +88,13 @@ export interface Store {
   outbox(): Promise<OutboxOp[]>;
   /** Removes acknowledged ops by outbox op id. Returns how many were removed. */
   ackOutbox(ids: string[]): Promise<number>;
-  /** Server state merged last-write-wins by updatedAt. Does not touch the outbox. */
-  applyRemote(coll: string, records: DataRecord[]): Promise<ApplyResult>;
+  /**
+   * Server state merged last-write-wins by updatedAt. Does not touch the outbox. Records whose id has
+   * an unsent op are skipped (see ApplyResult.pending). `deleted: true` removes the row when newer or equal.
+   */
+  applyRemote(coll: string, records: RemoteRecord[]): Promise<ApplyResult>;
+  /** Removes the local row for an id without writing an outbox op. For restoring server state after a rejected push. */
+  discardLocal(coll: string, id: string): Promise<void>;
   /** Epoch ms of the last successful sync, or null if never marked. */
   lastSyncAt(): Promise<number | null>;
   markSynced(at?: number): Promise<void>;
@@ -108,6 +127,11 @@ export interface CreateStoreOptions {
   name: string;
   /** Hashed before use; never stored in clear. */
   userId: string;
+  /**
+   * Optional tenant scope (e.g. an org id). When set, the database is separate per (userId, scope).
+   * Unset keeps the original database name. Non-empty, at most 128 characters.
+   */
+  scope?: string;
   /** IndexedDB version. Bump when the collection list changes. */
   schemaVersion: number;
   collections: string[];
@@ -140,14 +164,30 @@ export interface SyncState {
 
 export interface SyncPullBatch {
   coll: string;
-  records: DataRecord[];
+  records: RemoteRecord[];
+}
+
+/** A push the server refused for one op. `id` is the outbox op id. */
+export interface SyncRejected {
+  id: string;
+  reason?: string;
+  /** Server state for the record. Restored locally after the op is removed from the outbox. */
+  record?: DataRecord;
 }
 
 export interface SyncPushResult {
   /** Outbox op ids the server accepted. Ops not listed stay queued and are sent again. */
-  ackIds: string[];
+  ackIds?: string[];
+  /** Outbox op ids the server refused. They are removed from the outbox and not retried. */
+  rejected?: SyncRejected[];
   /** Optional server state to merge after the push, applied last-write-wins. */
   records?: SyncPullBatch[];
+}
+
+/** Argument of SyncOptions.onReject. */
+export interface SyncRejectEvent {
+  op: OutboxOp;
+  reason?: string;
 }
 
 /** Pull result with the server's cursor for the next pull. */
@@ -155,6 +195,8 @@ export interface SyncPullResult {
   batches: SyncPullBatch[];
   /** Opaque, server-issued. Persisted by the engine and passed to the next pull. null means no cursor. */
   cursor: string | null;
+  /** True when more changes are waiting after `cursor`. The engine pulls again, up to maxPullPages per cycle. */
+  hasMore?: boolean;
 }
 
 export interface SyncOptions {
@@ -168,6 +210,10 @@ export interface SyncOptions {
   pull: (cursor: string | null) => Promise<SyncPullBatch[] | SyncPullResult>;
   /** Interval between healthy cycles. Default 60 000 ms. */
   intervalMs?: number;
+  /** Max pull pages per cycle while `hasMore` is true. Default 20. */
+  maxPullPages?: number;
+  /** Called for each op the server rejected, after it is removed from the outbox. Exceptions are ignored. */
+  onReject?: (event: SyncRejectEvent) => void;
   /** Called with each new state snapshot. Exceptions are ignored. */
   onState?: (state: SyncState) => void;
 }
