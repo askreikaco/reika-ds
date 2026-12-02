@@ -46,6 +46,11 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
+
+    // A leading slot with no content takes no space and no row gap, so the title starts at the row padding.
+    &:empty {
+      display: none;
+    }
   }
 
   // The title column keeps at least 12rem; under that the badge and end slots wrap below the title.

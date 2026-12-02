@@ -26,6 +26,12 @@ describe('ListRow', () => {
     expect(container.querySelector('.rds-list-row__leading')).toBeNull();
   });
 
+  it('renders no leading element when no leading content is given', () => {
+    const { container } = render(inList(<ListRow title="Example row" meta="Example meta" />));
+    expect(container.querySelector('.rds-list-row__leading')).toBeNull();
+    expect(container.querySelector('.rds-list-row__body')?.firstElementChild?.className).toBe('rds-list-row__main');
+  });
+
   it('every prop: leading, meta, badge, end, chevron and error icon are present', () => {
     const { container } = render(
       inList(

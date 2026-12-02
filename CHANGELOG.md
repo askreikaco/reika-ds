@@ -11,6 +11,7 @@
 - Fix (WORKFORCE, @reika-ds/data): `lastSyncAt` is set only when every pushed op resolved and the pull reached the end.
 - New (WORKFORCE, @reika-ds/data): `scope` option on `createStore` gives a separate database per tenant; without it the database name is unchanged.
 - Docs (WORKFORCE, @reika-ds/data): README documents the above and when to use `wipe` versus `signOut`.
+- Fix (SUPPLIERS, ListRow, React and styles): an empty leading slot takes no space and no row gap, so a row without an icon starts its title at the row padding. The 44px touch target is unchanged.
 
 ## 1.0.3 — 2026-12-02
 
