@@ -70,7 +70,9 @@ describe('rating', () => {
     expect(root.querySelectorAll('li.rds-rating-bars__row')).toHaveLength(2);
     expect(root.querySelector('.rds-rating-bars__fill--4')).not.toBeNull();
     expect(root.querySelector('.rds-rating-bars__fill--0')).not.toBeNull();
-    expect(root.querySelector('.rds-rating-bars__value').textContent).toBe('4 / 5');
+    expect(root.querySelector('.rds-rating-bars__value').textContent).toBe('4.0 / 5');
+    const half = dom(ratingBars({ criteria: [{ id: 'h', label: 'Half', value: 4.5 }] }));
+    expect(half.querySelector('.rds-rating-bars__value').textContent).toBe('4.5 / 5');
   });
 
   it('scoreBadge: one decimal and an accessible name', () => {

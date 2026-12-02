@@ -8,6 +8,7 @@ Patch: fix and additive only. No API removals. All packages ship at 1.0.3.
 
 - New (WORKFORCE, plain HTML and React FileUpload): `fileUpload({ multiple: false })` and `<FileUpload multiple={false}>` are single mode: a new choice replaces the file (React: `onRemove` for each item, then `onAdd` with the new file).
 - New (WORKFORCE): each chosen file has a Remove button labelled `Remove <name>` (web: enhanced by JS; without JS the native input stays usable, and choosing again replaces the selection). Web `fileUploadController(wrap)` gives `setProgress(file, pct)` and `setResult(file, ok, msg)` on the `role="status"` line; React shows the same live line from `items` (progress, uploaded, or failed with its error).
+- Fix (rating, web and React): `RatingBars` shows the value to one decimal (4.5 shows "4.5", not "5"; 4 shows "4.0"). The bar fill still steps to whole values.
 - Fix (web): the fileUpload helper text is in the drop zone once (it was repeated below the list), and its `aria-describedby` points at it.
 - Fix (WORKFORCE, no JS): `<rds-app-frame>` shows its plain direct-child `<nav>` links as one row above the content before the element is defined (JS off, or the script not yet run); `header-end` and `footer` slots show in the flow. Once defined, the element removes that nav and draws its own. Pattern in `packages/web/README.md`.
 - Fix (HUB, phone tabs): the count badge on a phone tab bar starts at the icon's end edge (web and React AppShell), so it sits outside the glyph's central 60% box and clear of the label.

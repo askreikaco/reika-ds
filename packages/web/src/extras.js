@@ -53,6 +53,8 @@ export function kanban(o) {
 // rating: ratingBars (one 1-5 bar per criterion), scoreBadge (overall), ratingInput (segmented radios, 44px).
 // ---------------------------------------------------------------------------------------------------------------
 const clamp = (n) => (n === undefined || n === null || Number.isNaN(Number(n)) ? 0 : Math.min(5, Math.max(0, Math.round(Number(n)))));
+// Shown value: one decimal, not the rounded bar step (4.5 shows "4.5", 4 shows "4.0").
+const oneDecimal = (n) => (n === undefined || n === null || Number.isNaN(Number(n)) ? 0 : Math.min(5, Math.max(0, Number(n)))).toFixed(1);
 
 /** @param {{ criteria: Array<{ id: string, label: any, value?: number }>, max?: number, label?: string }} o */
 export function ratingBars(o) {
@@ -60,7 +62,7 @@ export function ratingBars(o) {
   const rows = o.criteria
     .map((c) => {
       const v = clamp(c.value);
-      return `<li class="rds-rating-bars__row"><span class="rds-rating-bars__label">${content(c.label)}</span><span class="rds-rating-bars__track" aria-hidden="true"><span class="rds-rating-bars__fill rds-rating-bars__fill--${v}"></span></span><span class="rds-rating-bars__value">${v} / ${max}</span></li>`;
+      return `<li class="rds-rating-bars__row"><span class="rds-rating-bars__label">${content(c.label)}</span><span class="rds-rating-bars__track" aria-hidden="true"><span class="rds-rating-bars__fill rds-rating-bars__fill--${v}"></span></span><span class="rds-rating-bars__value">${oneDecimal(c.value)} / ${max}</span></li>`;
     })
     .join('');
   return `<ul${attrs({ class: 'rds-rating-bars', 'aria-label': o.label })}>${rows}</ul>`;
