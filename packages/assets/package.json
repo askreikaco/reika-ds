@@ -17,8 +17,8 @@
     "test": "node scripts/build.mjs --check"
   },
   "devDependencies": {
-    "@carbon/icons": "11.89.0",
-    "@carbon/pictograms": "12.85.0",
+    "@carbon/icons": "11.92.0",
+    "@carbon/pictograms": "12.88.0",
     "@resvg/resvg-js": "2.6.2"
   }
 }
