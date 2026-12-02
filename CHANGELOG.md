@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 1.0.4 (unreleased)
+## 1.0.4
 
 - New (WORKFORCE, @reika-ds/data): remote records may carry `deleted: true`; applyRemote removes the local row when the delete is newer or equal, and skips it otherwise.
 - Fix (WORKFORCE, @reika-ds/data): unsent local ops win; remote puts and deletes for an id with a pending op are skipped and counted in `ApplyResult.pending`.
