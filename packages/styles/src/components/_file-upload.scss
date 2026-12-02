@@ -51,8 +51,15 @@
     background: var(--cds-button-primary);
     color: var(--cds-text-on-color);
     cursor: pointer;
+    position: relative;
     @include type.type-style('label-01');
     @include fi.focus-ring;
+
+    // Plain HTML: the file input sits inside this label and is visually hidden, so the label shows the focus ring.
+    &:has(.rds-file-upload__input:focus-visible) {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
 
     // The DS primary button fill (white text passes 4.5:1 in both themes); not --cds-interactive, which is too light.
     &:hover:not(:disabled) {
@@ -68,10 +75,27 @@
       background: var(--cds-button-disabled);
       color: var(--cds-text-disabled);
     }
+
+    // The label is the control when its input is disabled (plain HTML): same look as the disabled button.
+    &:has(.rds-file-upload__input:disabled) {
+      cursor: not-allowed;
+      background: var(--cds-button-disabled);
+      color: var(--cds-text-disabled);
+    }
   }
 
+  // Visually hidden but focusable (same declarations as .rds-sr-only below): the picker is reached through the
+  // browse label, which shows the focus ring.
   &__input {
-    display: none;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   &__list {

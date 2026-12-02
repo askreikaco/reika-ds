@@ -152,6 +152,9 @@ export function FileUpload({ label, items, onAdd, onRemove, accept, maxSize, mul
           ref={inputRef}
           className="rds-file-upload__input"
           type="file"
+          // The browse button is the one tab stop and the control; the input is only the picker it opens.
+          tabIndex={-1}
+          aria-hidden="true"
           accept={accept}
           multiple={multiple}
           disabled={disabled}
