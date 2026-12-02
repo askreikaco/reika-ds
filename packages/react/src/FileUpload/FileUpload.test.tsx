@@ -94,3 +94,17 @@ describe('FileUpload', () => {
     expect(statusFor([item])).toEqual({ text: '', state: '' });
   });
 });
+
+describe('FileUpload keyboard tab stop', () => {
+  it('the browse button is the only focusable control; the picker input is out of the tab order and hidden from AT', () => {
+    const { container } = render(<FileUpload label="Example files" items={[]} onAdd={() => {}} onRemove={() => {}} />);
+    const focusable = Array.from(container.querySelectorAll<HTMLElement>('button, input, a, [tabindex]')).filter(
+      (el) => !(el as HTMLButtonElement | HTMLInputElement).disabled && el.tabIndex >= 0 && el.getAttribute('aria-hidden') !== 'true',
+    );
+    expect(focusable).toHaveLength(1);
+    expect(focusable[0].tagName).toBe('BUTTON');
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.tabIndex).toBe(-1);
+    expect(input.getAttribute('aria-hidden')).toBe('true');
+  });
+});

@@ -79,8 +79,10 @@ await sync.syncNow();        // run a cycle now; resolves when it ends
 sync.stop();                 // clear timers and listeners
 ```
 
-- A cycle: `outbox()` → `push` → `ackOutbox` for the ids in `ackIds` only → `applyRemote` for `records` →
-  `pull(cursor)` → `applyRemote` → store the new cursor → `markSynced(start time)`. Unacknowledged ops stay queued and are sent again.
+- A cycle: `outbox()` → `push` → `ackOutbox` for the ids in `ackIds` (and `rejected`, see below) → restore rejected
+  records → `applyRemote` for `records` → `pull(cursor)` (repeated while `hasMore`, see below) → `applyRemote` → store the
+  cursor after each page → `markSynced(start time)` only when every pushed op was acked or rejected and the pull reached the end.
+  Unacknowledged ops stay queued and are sent again.
 - Pull cursor: the server sets it. `pull` gets `null` on the first pull. Return `{ batches, cursor }` and the
   engine stores `cursor` (a string) in the store's meta and passes it to the next pull, also after a restart.
   A bare array of batches is accepted too; then the cursor is the largest `updatedAt` received, as a string
@@ -95,6 +97,44 @@ sync.stop();                 // clear timers and listeners
 - One cycle at a time. `syncNow()` during a cycle queues one more cycle after it and returns the same promise.
 - `queued` is refreshed by each cycle and `syncNow()`, not by local writes. Call `syncNow()` after writes that need an update.
 - React: `useSync(sync)` from `@reika-ds/react` returns the state and re-renders on change.
+
+### Outbox safety (1.0.4)
+
+- **Remote deletes.** A remote record with `deleted: true` (type `RemoteRecord`) removes the local row when its
+  `updatedAt` is >= the local row's `updatedAt`. Otherwise it is skipped. With no local row it is skipped too. No deleted
+  marker is ever stored.
+- **Pending ops win locally.** A remote record (put or delete) whose `coll` + `id` has an unsent outbox op is not
+  written. The count is in `ApplyResult.pending`; those records are also in `skipped`. The local change must not vanish
+  before push, and the push response carries the server's state.
+- **Rejected pushes.** `push` may return `rejected: [{ id, reason?, record? }]`, where `id` is the outbox op id. A
+  rejected op is removed from the outbox and not retried. The local row is then handled as follows, unless the record has
+  an unsent op (including one enqueued during the push) or a later accepted op for it in the same batch: in that case the
+  row is kept and nothing is restored or discarded.
+  - With `record`: the local row is replaced by it, whatever its `updatedAt`. A tombstone `{ id, updatedAt, deleted: true }`
+    removes the row. Use a tombstone when the server deleted the record while a local update was pending (typically a
+    404 or 410 from the push).
+  - Without `record`: the row is kept (default). `onReject({ op, reason })` may return `'discard'` to remove the row, for
+    example a create the server refused. It is called before any restore, and a throw keeps the row.
+  - `store.discardLocal(coll, id)` removes a row without writing an op. The engine uses it for restores; apps may too.
+- **Pull paging.** `pull` may return `hasMore: true` with `{ batches, cursor }`. The engine pulls again, up to
+  `maxPullPages` (default 20) per cycle, and stores the cursor after each page. It stops early if the cursor does not move.
+  A page budget that runs out, or a cursor that does not move, leaves the device not caught up: `lastSyncAt` is not updated.
+- **`lastSyncAt` means "server has everything".** It is set only when every pushed op was resolved and the final pull
+  page had no `hasMore`. Expiry depends on it.
+- **Tenant scope.** `createStore({ ..., scope })` (non-empty, at most 128 characters, e.g. an org id) gives a separate
+  database per (user, scope): `reika-data:<name>:<sha256(userId + NUL + scope)>`. Without `scope` the name is unchanged.
+- **Wipe, sign-out, revoke.** `wipe()` deletes immediately, without checking the outbox. `signOut()` refuses while ops
+  are unsent unless `{ force: true }`. Use `signOut` for user sign-out, and `wipe` (or `onRevoked`) for revoke and erasure.
+
+### Ordering, batches and clocks (1.0.4)
+
+- **Ordering.** `push` gets the whole outbox in one call, oldest first (enqueue order). For the same `coll` + `id`, a later
+  accepted op beats an earlier rejected one: the rejected op's restore is skipped (see above).
+- **Batches.** There is no maximum batch size. An app that needs batches can split the ops inside `push` and return the
+  results of all of them as one `ackIds` / `rejected` result. Ops that are neither acked nor rejected stay queued and are sent again.
+- **Clocks.** `updatedAt` comparisons (last-write-wins for puts, and remote deletes) assume the server stamps `updatedAt`
+  in pull and push results. Device clocks are not trusted for sync decisions. A local put stamps `Date.now()` only until
+  the server copy replaces it.
 
 ## Budgets
 

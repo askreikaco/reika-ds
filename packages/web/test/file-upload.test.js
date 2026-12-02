@@ -88,3 +88,20 @@ describe('fileUpload with JS', () => {
     expect(document.querySelector('[data-rds-file-remove]')).toBeNull();
   });
 });
+
+// The picker is reachable by keyboard and screen reader: the input is visually hidden (CSS), not removed or hidden.
+describe('plain-HTML picker is keyboard reachable', () => {
+  it('the file input sits inside the browse label and is focusable', () => {
+    document.body.innerHTML = F.fileUpload({ label: 'Documents', choose: 'Choose files' });
+    const input = document.querySelector('[data-rds-file-input]');
+    expect(input.closest('label.rds-file-upload__browse')).not.toBeNull();
+    expect(input.hasAttribute('hidden')).toBe(false);
+    expect(input.disabled).toBe(false);
+    expect(input.tabIndex).toBeGreaterThanOrEqual(0);
+  });
+
+  it('a disabled upload disables the input, so the label can show its disabled look', () => {
+    document.body.innerHTML = F.fileUpload({ label: 'Documents', disabled: true });
+    expect(document.querySelector('[data-rds-file-input]').disabled).toBe(true);
+  });
+});

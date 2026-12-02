@@ -165,20 +165,22 @@ describe('applyRemote (last-write-wins)', () => {
   it('applies newer remote records and skips older or equal ones; leaves the outbox alone', async () => {
     const s = await createStore(opts(userId));
     const local = await s.put('notes', { id: 'n1', v: 'local' });
+    // Ack the local op first: an unsent op makes its id pending, and pending ids are skipped (see the pending-wins tests).
+    await s.ackOutbox((await s.outbox()).map((o) => o.id));
     const before = (await s.outbox()).length;
 
     const older = { id: 'n1', v: 'old', updatedAt: local.updatedAt - 60_000 };
     const newer = { id: 'n1', v: 'new', updatedAt: local.updatedAt + 60_000 };
     const fresh = { id: 'n2', v: 'fresh', updatedAt: Date.now() - 1000 };
 
-    expect(await s.applyRemote('notes', [older])).toEqual({ applied: 0, skipped: 1 });
+    expect(await s.applyRemote('notes', [older])).toEqual({ applied: 0, skipped: 1, pending: 0 });
     expect((await s.get('notes', 'n1'))?.v).toBe('local');
 
-    expect(await s.applyRemote('notes', [newer, fresh])).toEqual({ applied: 2, skipped: 0 });
+    expect(await s.applyRemote('notes', [newer, fresh])).toEqual({ applied: 2, skipped: 0, pending: 0 });
     expect((await s.get('notes', 'n1'))?.v).toBe('new');
     expect((await s.get('notes', 'n2'))?.v).toBe('fresh');
 
-    expect(await s.applyRemote('notes', [{ ...newer, updatedAt: newer.updatedAt }])).toEqual({ applied: 0, skipped: 1 });
+    expect(await s.applyRemote('notes', [{ ...newer, updatedAt: newer.updatedAt }])).toEqual({ applied: 0, skipped: 1, pending: 0 });
     expect((await s.outbox()).length).toBe(before);
     s.close();
   });

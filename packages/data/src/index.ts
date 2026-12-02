@@ -17,6 +17,7 @@ export type {
   OverBudgetEvent,
   UsageReport,
   DataRecord,
+  RemoteRecord,
   ExpiryResult,
   ExportPayload,
   NewRecord,
@@ -28,6 +29,8 @@ export type {
   SyncPullBatch,
   SyncPullResult,
   SyncPushResult,
+  SyncRejectEvent,
+  SyncRejected,
   SyncState,
   SyncStatus,
 } from './types.js';

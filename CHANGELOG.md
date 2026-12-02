@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.0.4
+
+- New (WORKFORCE, @reika-ds/data): remote records may carry `deleted: true`; applyRemote removes the local row when the delete is newer or equal, and skips it otherwise.
+- Fix (WORKFORCE, @reika-ds/data): unsent local ops win; remote puts and deletes for an id with a pending op are skipped and counted in `ApplyResult.pending`.
+- New (WORKFORCE, @reika-ds/data): push may return `rejected` per op. A rejected op with `record` restores the server state, and a tombstone (`deleted: true`) removes the row. Without `record` the local row is kept by default; `onReject` may return `'discard'` to remove it. `SyncOptions.onReject` is called before any restore; `Store.discardLocal(coll, id)` added.
+- New (WORKFORCE, @reika-ds/data): pull `hasMore` with `SyncOptions.maxPullPages` (default 20) pages per cycle, cursor stored per page.
+- Fix (WORKFORCE, @reika-ds/data): `lastSyncAt` is set only when every pushed op resolved and the pull reached the end.
+- New (WORKFORCE, @reika-ds/data): `scope` option on `createStore` gives a separate database per tenant; without it the database name is unchanged.
+- Docs (WORKFORCE, @reika-ds/data): README documents the above, ordering and batches (one push call, no size limit), server-stamped `updatedAt`, and when to use `wipe` versus `signOut`.
+- Fix (WORKFORCE, a11y): plain-HTML fileUpload picker is keyboard and screen-reader reachable (input visually hidden, focus ring on the browse label).
+- Fix (SUPPLIERS, ListRow, React and styles): an empty leading slot takes no space and no row gap, so a row without an icon starts its title at the row padding. The 44px touch target is unchanged.
+
 ## 1.0.3 — 2026-12-02
 
 Patch: fix and additive only. No API removals. All packages ship at 1.0.3.

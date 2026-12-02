@@ -123,7 +123,7 @@ describe('overBudget reporting', () => {
   it('a within-budget applyRemote carries no overBudget key', async () => {
     const s = await small();
     const res = await s.applyRemote('notes', [{ id: 'a', body: 'hi', updatedAt: Date.now() }]);
-    expect(res).toEqual({ applied: 1, skipped: 0 });
+    expect(res).toEqual({ applied: 1, skipped: 0, pending: 0 });
     s.close();
   });
 
