@@ -12,6 +12,8 @@ import type {
 
 const DEFAULT_INTERVAL_MS = 60_000;
 const DEFAULT_MAX_PULL_PAGES = 20;
+/** Same key as the store uses for pending ids: coll and record id. */
+const keyOf = (o: OutboxOp): string => `${o.coll}\u0000${o.record.id}`;
 const BACKOFF_BASE_MS = 1_000;
 const BACKOFF_CAP_MS = 5 * 60_000;
 
@@ -131,14 +133,27 @@ export function createSync(store: Store, options: SyncOptions): SyncEngine {
         // does not skip the server state.
         const removed = [...confirmed, ...rejects.keys()];
         if (removed.length > 0) await store.ackOutbox(removed);
-        for (const r of rejects.values()) {
-          const op = byId.get(r.id) as OutboxOp;
-          if (r.record) {
-            // Drop the local copy first so the server state wins whatever its updatedAt.
-            await store.discardLocal(op.coll, op.record.id);
-            await store.applyRemote(op.coll, [r.record]);
-          } else if (op.op === 'put') {
-            await store.discardLocal(op.coll, op.record.id);
+        // A rejected op's restore replaces the local row, so it must not erase newer local intent. Skip the
+        // restore (onReject still runs) when either:
+        //  (1) the record has an unsent op now, including one enqueued while the push was in flight (not in
+        //      `ops`), so the user's unsent change would be deleted before it is pushed; or
+        //  (2) a later op for the same record in this batch was not rejected. Its accepted change is the local
+        //      truth, and the older server copy would erase it. `ops` is oldest first, so "later" is a higher index.
+        const stillPending = new Set((await store.outbox()).map(keyOf));
+        // Walk ops in order, so a later rejected op's restore runs after an earlier one's.
+        for (const [index, op] of ops.entries()) {
+          const r = rejects.get(op.id);
+          if (!r) continue;
+          const key = keyOf(op);
+          const superseded = ops.some((o, j) => j > index && keyOf(o) === key && !rejects.has(o.id));
+          if (!stillPending.has(key) && !superseded) {
+            if (r.record) {
+              // Drop the local copy first so the server state wins whatever its updatedAt.
+              await store.discardLocal(op.coll, op.record.id);
+              await store.applyRemote(op.coll, [r.record]);
+            } else if (op.op === 'put') {
+              await store.discardLocal(op.coll, op.record.id);
+            }
           }
           try {
             options.onReject?.({ op, reason: r.reason });

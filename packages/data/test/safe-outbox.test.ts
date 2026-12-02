@@ -140,6 +140,40 @@ describe('sync: per-op rejects', () => {
   });
 });
 
+describe('sync: reject restore never erases newer local intent', () => {
+  it('an earlier rejected op does not erase a later acked op for the same record', async () => {
+    await store.put('notes', { id: 'x', v: 'A' });
+    await store.put('notes', { id: 'x', v: 'B' });
+    const push = vi.fn(async (ops: OutboxOp[]) => ({
+      ackIds: [ops[1].id],
+      rejected: [{ id: ops[0].id, reason: 'old', record: { id: 'x', v: 'server', updatedAt: 1 } }],
+    }));
+    const sync = engine(store, { push, pull: noPull });
+    await sync.syncNow();
+    expect((await store.get('notes', 'x'))?.v).toBe('B');
+    expect(await store.outbox()).toEqual([]);
+  });
+
+  it('an op enqueued while the push is in flight keeps its local row and stays queued', async () => {
+    await store.put('notes', { id: 'x', v: 'A' });
+    const onReject = vi.fn();
+    let first = true;
+    const push = vi.fn(async (ops: OutboxOp[]) => {
+      if (!first) return { ackIds: [] as string[] }; // later cycles accept nothing, so the new op stays queued
+      first = false;
+      await store.put('notes', { id: 'x', v: 'user-edit' });
+      return { ackIds: [] as string[], rejected: [{ id: ops[0].id, reason: 'old', record: { id: 'x', v: 'server', updatedAt: 1 } }] };
+    });
+    const sync = engine(store, { push, pull: noPull, onReject });
+    await sync.syncNow();
+    expect((await store.get('notes', 'x'))?.v).toBe('user-edit');
+    const left = await store.outbox();
+    expect(left.length).toBe(1);
+    expect(left[0].record.v).toBe('user-edit');
+    expect(onReject).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('sync: pull paging', () => {
   it('pulls while hasMore is true and stops after the last page', async () => {
     let n = 0;

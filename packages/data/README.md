@@ -108,7 +108,8 @@ sync.stop();                 // clear timers and listeners
   before push, and the push response carries the server's state.
 - **Rejected pushes.** `push` may return `rejected: [{ id, reason?, record? }]`, where `id` is the outbox op id. A
   rejected op is removed from the outbox and not retried. If `record` is given, the local row is replaced by it (the
-  server state wins whatever its `updatedAt`). A rejected put without `record` removes the local row. Then
+  server state wins whatever its `updatedAt`), unless the record has an unsent op (including one enqueued during the push)
+  or a later accepted op for it in the same batch; then the local row is kept. A rejected put without `record` removes the local row. Then
   `onReject({ op, reason })` is called (exceptions ignored). `store.discardLocal(coll, id)` removes a row without writing
   an op. It is used for these restores and is available to apps.
 - **Pull paging.** `pull` may return `hasMore: true` with `{ batches, cursor }`. The engine pulls again, up to
