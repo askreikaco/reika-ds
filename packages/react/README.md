@@ -1,3 +1,92 @@
 # @reika-ds/react
 
-placeholder, see target spec
+React components on Carbon 1.118. Carbon is a peer dependency: apps load `@carbon/react` and `@reika-ds/styles`.
+Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
+
+## Components
+
+- `StatusTag`: tones `good`, `bad`, `warn`, `info`, `neutral`, `cool`, `caution`. `caution` is a low-emphasis warning
+  tint (`--cds-support-warning`) with primary text, the Carbon tag pattern.
+- `HelperText`: Carbon helper-text-01 type for a hint under a field or heading (`id` for `aria-describedby`).
+- `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
+- `Toolbar`: on phone (below 42rem) the search takes a full row, the Filter button the next, actions the last.
+- `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
+- `Kanban`: columns with header and count; phone scrolls sideways with snap. Per-card `Move to…` menu (keyboard), native
+  drag and drop only when `onMove` is set.
+- `RatingBars`, `ScoreBadge`, `RatingInput`: 1-5 criteria bars, overall score, and a segmented 1-5 input (44px radios).
+- `ImageViewer` (dialog: prev/next, ←/→, Esc, focus trap) and `ImageThumbGrid`.
+- `RedactedText` (`Hidden for privacy`, `block` variant) and the 64px pictograms `PasskeyPictogram`,
+  `AuthenticatorPictogram`, `EmailCodePictogram`.
+- `StateBlock`, `Card`, `Stat`, `ListRow`, `PageHeader`, `AppShell`, `DataTable`, `Sheet`, and the others listed in the
+  catalog (`apps/catalog`).
+
+## AppShell (phone header)
+
+- `phoneSwitcherWithBack` (default `true`): on phone the switcher stays visible when a Back control is shown, switcher first, then back. `false` hides the switcher.
+- The phone `title` is centred on the bar itself (inset 25% each side), so the slots on either side never push it off centre.
+- `sideNavFooter`: content above the side nav collapse row (account, sign-out rows).
+
+## Silent updates: `useSilentUpdate`
+
+```tsx
+import { useSilentUpdate, markBusy, clearBusy } from '@reika-ds/react';
+
+function App() {
+  const { notifyRouteChange } = useSilentUpdate({ canReload: () => outbox.isEmpty() });
+  // call notifyRouteChange() in your router on every route change
+}
+```
+
+A new service worker that is waiting is activated (`SKIP_WAITING`) and the page reloads only at a safe moment:
+
+- a route change (`notifyRouteChange()`),
+- the tab visible again after 5 minutes hidden,
+- 60 s without pointer or key input.
+
+It never reloads while a form or upload is busy: `markBusy(key)` before the work, `clearBusy(key)` after. `canReload`
+(sync or async) is a last check, e.g. the data outbox is empty. Options: `idleMs` (60 000), `hiddenMs` (300 000).
+Where service workers are unavailable the hook does nothing.
+
+## Sync status: `useSync`
+
+```tsx
+import { useSync } from '@reika-ds/react';
+
+function SyncStatus({ sync }) {               // sync: createSync(...) from @reika-ds/data
+  const { status, lastSyncAt, queued, error } = useSync(sync);
+  return <span>{status}{queued ? ` (${queued} queued)` : ''}</span>;
+}
+```
+
+Returns the engine's `state` and re-renders on each change. The type is structural, so this package does not depend on `@reika-ds/data`. The `SyncIndicator` UI is not part of this package yet.
+
+## Carbon to DS mapping
+
+Apps import these instead of `@carbon/react` for the parts below. Each wrapper takes Carbon's props, adds an `rds-`
+class and adds no visuals. The shell parts (Header, SideNav, Content) stay on `@carbon/react`.
+
+| Carbon (`@carbon/react`) | `@reika-ds/react` | Notes |
+| --- | --- | --- |
+| Button | `Button` | Same props. |
+| IconButton | `IconButton` | Needs `label`. |
+| Grid, Column | `Grid`, `Column` | Same props. |
+| Search | `Search` | Needs `labelText`. |
+| FormLabel | `FormLabel` | Same props. |
+| Stack | `Stack` | Same props. |
+| Tag | `Tag` | For plain tags; use `StatusTag` for tones with icon or count. |
+| InlineNotification | `InlineNotification` | Same props. |
+| Modal | `Modal` | Same props. |
+| SkeletonText | `SkeletonText` | Same props. |
+| TextInput | `TextInput` | Same props. |
+| Select, SelectItem | `Select`, `SelectItem` | Same props. |
+| Tile | `Tile` | Same props. |
+| Toggle | `Toggle` | Same props. |
+| Accordion, AccordionItem | `Accordion`, `AccordionItem` | Same props. |
+| (none) | `HelperText` | Carbon helper-text-01 type. |
+
+Not wrapped yet (apps may keep importing Carbon): Dropdown, Checkbox, TextArea, RadioButton, Table family, Tabs family,
+Breadcrumb, Pagination, Toggletip, and the shell parts.
+
+## Tests
+
+`npm test` in this package (Vitest + Testing Library, jsdom). Wrappers: `src/Wrappers/Wrappers.test.tsx`.

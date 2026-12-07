@@ -1,0 +1,265 @@
+// FileUpload: drop zone with a 48px browse button, a file list (type icon, name, size, progress, remove) and
+// per-file errors. The drop zone turns highlighted while a file is dragged over it.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+@use '../form-input' as fi;
+
+.rds-file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp.$spacing-03;
+    padding: sp.$spacing-05;
+    border: 0.0625rem dashed var(--cds-border-strong-01);
+    border-radius: 0;
+    background: var(--cds-layer-01);
+
+    &[data-dragging='true'] {
+      border-style: solid;
+      border-color: var(--cds-interactive);
+      background: var(--cds-highlight);
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__browse {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: tk.$touch-target;
+    margin: 0;
+    padding-inline: sp.$spacing-05;
+    border: 0;
+    border-radius: 0;
+    background: var(--cds-button-primary);
+    color: var(--cds-text-on-color);
+    cursor: pointer;
+    position: relative;
+    @include type.type-style('label-01');
+    @include fi.focus-ring;
+
+    // Plain HTML: the file input sits inside this label and is visually hidden, so the label shows the focus ring.
+    &:has(.rds-file-upload__input:focus-visible) {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+
+    // The DS primary button fill (white text passes 4.5:1 in both themes); not --cds-interactive, which is too light.
+    &:hover:not(:disabled) {
+      background: var(--cds-button-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--cds-button-primary-active);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background: var(--cds-button-disabled);
+      color: var(--cds-text-disabled);
+    }
+
+    // The label is the control when its input is disabled (plain HTML): same look as the disabled button.
+    &:has(.rds-file-upload__input:disabled) {
+      cursor: not-allowed;
+      background: var(--cds-button-disabled);
+      color: var(--cds-text-disabled);
+    }
+  }
+
+  // Visually hidden but focusable (same declarations as .rds-sr-only below): the picker is reached through the
+  // browse label, which shows the focus ring.
+  &__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: sp.$spacing-03;
+    min-block-size: tk.$touch-target;
+    padding-block: sp.$spacing-02;
+    border-block-end: 0.0625rem solid var(--cds-border-subtle-01);
+  }
+
+  // Plain-HTML list item (no icon): name and size, then the Remove button, in one row that wraps on phone.
+  &__item--plain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: sp.$spacing-03;
+    row-gap: sp.$spacing-01;
+
+    .rds-file-upload__name {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .rds-file-upload__item-error {
+      flex: 0 0 100%;
+    }
+  }
+
+  &__item[data-state='done'] &__name {
+    color: var(--cds-text-secondary);
+  }
+
+  &__item[data-state='error'] {
+    border-block-end-color: var(--cds-border-error);
+  }
+
+  // Progress bar of one file (native progress: no inline style, the value is its attribute).
+  &__progress {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 0.25rem;
+    margin: 0;
+    border: 0;
+    background: var(--cds-border-subtle-01);
+    color: var(--cds-interactive);
+
+    &::-webkit-progress-bar {
+      background: var(--cds-border-subtle-01);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--cds-interactive);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--cds-interactive);
+    }
+  }
+
+  // Live line for progress and results (role=status). Empty when nothing has happened.
+  &__status {
+    margin: 0;
+
+    // Empty: no line, and no gap from the flex column.
+    &:empty {
+      margin-block-start: calc(-1 * sp.$spacing-03);
+    }
+
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+    overflow-wrap: anywhere;
+
+    &[data-state='error'] {
+      color: var(--cds-text-error);
+    }
+  }
+
+  &__icon {
+    fill: var(--cds-icon-primary);
+  }
+
+  &__file {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-01;
+    min-inline-size: 0;
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+    color: var(--cds-text-primary);
+    @include type.type-style('body-compact-01');
+  }
+
+  &__meta {
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__track {
+    block-size: 0.25rem;
+    background: var(--cds-border-subtle-01);
+  }
+
+  &__fill {
+    block-size: 100%;
+    background: var(--cds-interactive);
+  }
+
+  &__item-error {
+    margin: 0;
+    color: var(--cds-text-error);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: tk.$touch-min;
+    min-inline-size: tk.$touch-min;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cds-link-primary);
+    cursor: pointer;
+    @include type.type-style('label-01');
+    @include fi.focus-ring;
+  }
+
+  &__errors {
+    margin: 0;
+    color: var(--cds-text-error);
+    @include type.type-style('helper-text-01');
+  }
+
+  &__helper {
+    margin: 0;
+    color: var(--cds-text-helper);
+    @include type.type-style('helper-text-01');
+  }
+}
+
+// Visually hidden, still in the accessibility tree: the status line (role=status) is read by screen readers only,
+// so each message is shown once (the visible file row carries the per-file text).
+.rds-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

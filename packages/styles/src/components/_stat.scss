@@ -1,0 +1,142 @@
+// Stat: label, value and optional sub line, trend and sparkline. StatGrid lays stats out.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as bp;
+@use '../tokens' as *;
+
+.rds-stat {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__label,
+  &__sub {
+    color: var(--cds-text-secondary);
+    overflow-wrap: anywhere;
+    @include type.type-style('label-01');
+  }
+
+  // The value is set by size, never bold.
+  &__value {
+    color: var(--cds-text-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+
+    &--sm {
+      @include type.type-style('heading-03');
+    }
+
+    &--md {
+      @include type.type-style('heading-04');
+
+      @include bp.breakpoint-down(md) {
+        @include type.type-style('heading-03');
+      }
+    }
+
+    // kpi: the headline figure, the largest type on a page (heading-06 on lg, heading-05 below).
+    &--kpi {
+      @include type.type-style('heading-05');
+
+      @include bp.breakpoint-up(lg) {
+        @include type.type-style('heading-06');
+      }
+    }
+
+    &--lg {
+      @include type.type-style('heading-05');
+
+      @include bp.breakpoint-down(md) {
+        @include type.type-style('heading-04');
+      }
+    }
+
+    &--success {
+      color: var(--cds-support-success);
+    }
+
+    &--error {
+      color: var(--cds-support-error);
+    }
+  }
+
+  &__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: sp.$spacing-01;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  // Value and sparkline share one row; the sparkline keeps a fixed width and sits on the value's baseline.
+  &__figure {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: sp.$spacing-05;
+    min-inline-size: 0;
+  }
+
+  &__sparkline {
+    display: block;
+    flex: 0 0 auto;
+    inline-size: 7.5rem;
+    max-inline-size: 40%;
+    padding-block-end: sp.$spacing-01;
+  }
+
+  &--tile {
+    padding: $card-pad-block $card-pad-inline;
+    background: var(--cds-layer-01);
+  }
+}
+
+.rds-stat-grid {
+  row-gap: sp.$spacing-05;
+
+  // Carbon's grid adds its own margin inside the container edge. StatGrid starts flush with the container;
+  // the gutter between columns stays, so no outer inset.
+  &.cds--css-grid {
+    padding-inline: 0;
+    max-inline-size: none;
+    column-gap: var(--cds-grid-gutter);
+  }
+
+  > * {
+    margin-inline: 0;
+  }
+}
+
+// MoneyStat: the amount is the figure; the as-of caption sits under the source line.
+.rds-stat__asof {
+  color: var(--cds-text-secondary);
+  @include type.type-style('label-01');
+}
+
+// StatGroup: three figures in a row (one per row on phone), never summed; the note says so.
+.rds-stat-group {
+  display: grid;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  &__items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp.$spacing-05;
+
+    @include bp.breakpoint-up(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__item {
+    min-inline-size: 0;
+  }
+
+  &__note {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('helper-text-01');
+  }
+}

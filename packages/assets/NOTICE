@@ -1,0 +1,17 @@
+@reika-ds/assets
+
+This package contains icons and pictograms from the IBM Carbon Design System:
+
+- @carbon/icons 11.89.0 (icons/)
+- @carbon/pictograms 12.85.0 (pictograms/)
+
+Copyright IBM Corp.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+The full licence text is in the Carbon packages (LICENSE) and in the repository LICENSE file.
+
+Modifications: every SVG and PNG in this package is recoloured. The fill is set to a REIKA brand
+colour from the @reika-ds/tokens source (brand group), other fill attributes and <title> elements are
+removed, and the icon and pictogram shapes are otherwise unchanged. PNG files are rendered from the
+recoloured SVG files at 256 px (icons) and 512 px wide (pictograms) with a transparent background.
+
+REIKA names and logos are trademarks and are not covered by this licence.

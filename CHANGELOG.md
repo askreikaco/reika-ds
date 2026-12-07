@@ -1,0 +1,183 @@
+# Changelog
+
+## Unreleased
+
+## 1.0.4
+
+- New (WORKFORCE, @reika-ds/data): remote records may carry `deleted: true`; applyRemote removes the local row when the delete is newer or equal, and skips it otherwise.
+- Fix (WORKFORCE, @reika-ds/data): unsent local ops win; remote puts and deletes for an id with a pending op are skipped and counted in `ApplyResult.pending`.
+- New (WORKFORCE, @reika-ds/data): push may return `rejected` per op. A rejected op with `record` restores the server state, and a tombstone (`deleted: true`) removes the row. Without `record` the local row is kept by default; `onReject` may return `'discard'` to remove it. `SyncOptions.onReject` is called before any restore; `Store.discardLocal(coll, id)` added.
+- New (WORKFORCE, @reika-ds/data): pull `hasMore` with `SyncOptions.maxPullPages` (default 20) pages per cycle, cursor stored per page.
+- Fix (WORKFORCE, @reika-ds/data): `lastSyncAt` is set only when every pushed op resolved and the pull reached the end.
+- New (WORKFORCE, @reika-ds/data): `scope` option on `createStore` gives a separate database per tenant; without it the database name is unchanged.
+- Docs (WORKFORCE, @reika-ds/data): README documents the above, ordering and batches (one push call, no size limit), server-stamped `updatedAt`, and when to use `wipe` versus `signOut`.
+- Fix (WORKFORCE, a11y): plain-HTML fileUpload picker is keyboard and screen-reader reachable (input visually hidden, focus ring on the browse label).
+- Fix (SUPPLIERS, ListRow, React and styles): an empty leading slot takes no space and no row gap, so a row without an icon starts its title at the row padding. The 44px touch target is unchanged.
+
+## 1.0.3 — 2026-12-02
+
+Patch: fix and additive only. No API removals. All packages ship at 1.0.3.
+
+- New (WORKFORCE, plain HTML and React FileUpload): `fileUpload({ multiple: false })` and `<FileUpload multiple={false}>` are single mode: a new choice replaces the file (React: `onRemove` for each item, then `onAdd` with the new file).
+- New (WORKFORCE): each chosen file has a Remove button labelled `Remove <name>` (web: enhanced by JS; without JS the native input stays usable, and choosing again replaces the selection). Web `fileUploadController(wrap)` gives `setProgress(file, pct)` and `setResult(file, ok, msg)` on the `role="status"` line; React shows the same live line from `items` (progress, uploaded, or failed with its error).
+- Fix (rating, web and React): `RatingBars` shows the value to one decimal (4.5 shows "4.5", not "5"; 4 shows "4.0"). The bar fill still steps to whole values.
+- Fix (web): the fileUpload helper text is in the drop zone once (it was repeated below the list), and its `aria-describedby` points at it.
+- Fix (WORKFORCE, no JS): `<rds-app-frame>` shows its plain direct-child `<nav>` links as one row above the content before the element is defined (JS off, or the script not yet run); `header-end` and `footer` slots show in the flow. Once defined, the element removes that nav and draws its own. Pattern in `packages/web/README.md`.
+- Fix (HUB, phone tabs): the count badge on a phone tab bar starts at the icon's end edge (web and React AppShell), so it sits outside the glyph's central 60% box and clear of the label.
+- Fix (WORKFORCE, phone): `.rds-form-actions` sticks above the phone bottom nav: `bottom` is `--rk-bottom-nav-h` (the bar height plus the safe area) when a bar is shown, else the safe area. The bar variable is set only while a visible bar exists (`:root:has(.rds-app-shell__tabbar:not([hidden]), rds-bottom-nav)`).
+- New (tests): browser checks with `playwright-core` (Chrome, skipped without it): upload replace, remove and status at 390; no-JS frame with JS off and with the script blocked, and the WORKFORCE skeleton (footer form and nav visible, nav removed on upgrade); badge measured against the glyph's central box and the label (web and React); formActions above the bottom nav at several scroll positions. Unit tests for the upload markup, controller and React single mode.
+- Changed: the `reika-ds.css` size guard is re-baselined for 1.0.3 (the upload progress and status rules, the badge and form-actions offsets).
+
+## 1.0.2 — 2026-12-02
+
+Patch: fix-only. No API changes. All packages ship at 1.0.2.
+
+- Fix (HUB): status pills in the shell header-end slot are centred in the 48px header (were top-aligned at 390 and 1440). The base tag rule (`.rds-tag`, web.css) and the styles base rules (`.rds-status-tag`, `.rds-badge-anchor`) no longer set `align-self`, which beat the header's centring rule. They use `inline-size: fit-content` instead, so a tag does not stretch in a column flex parent.
+- Fix (GIAPHA, phone): the toast region sits above the phone bottom tab bar and the home-indicator safe area, in web `toast()` and React `ToastProvider` (same `.rds-toast-region` rules). The offset rule is in the full bundle only (`_bottom-bar.scss`, it needs `:root`), so `dist/reika-ds.components.css` stays free of `:root`.
+- New (tests): browser checks with `playwright-core` (exact pin) on Chrome, skipped when no Chrome is found (`REIKA_CHROME` sets the path): header-end pill centred within 1px at 390 and 1440, toast above the tab bar at 390, tags keep their width in a column.
+- Changed: the web shell demo's header-end pill is `.rds-tag` (it was a Carbon tag).
+- Fix (HUB, phone): the header no longer overlaps. The phone title is a shrinking middle item (was absolutely centred and could sit under a wide end slot), ellipsised; the header-end slot takes at most half the bar on phone, and its pill labels ellipsise (pill text in its own span; give each pill a `title`). The React AppShell uses the same classes.
+- New (WORKFORCE): `.rds-link--standalone` (web.css and styles) for a link on its own line or row: inline-flex, centred, 44px minimum hit area, no visual change. Plain `.rds-link` is unchanged. There is no link helper in web or React, so no option or prop was added.
+- Fix (WORKFORCE): the listItem select checkbox (web `listItem({ select })`) and the React `ListRow` checkbox take `name`, `value` and `checked` (and `disabled`), so a bulk form posts `name=value` without JS (React: `selectName`, `selectValue`).
+
+## 1.0.1 — 2026-12-02
+
+Patch: additive and fix-only. No API removals, no breaking changes. All packages ship at 1.0.1.
+
+- Fix (HUB, plain HTML): `web.css` now contains `web-container.css` (folded in at build, so the DataTable phone cards, stat grid and card grid breakpoints cannot be missed). The documented load order is in `packages/web/README.md` ("Plain HTML: load order"): `tokens.css`, `reika-ds.min.css`, `web.css`, `fonts/fonts.css`. `dist/display-demo.html` loads exactly those files.
+- Fix (HUB): the toggle switch is a pill (`--rk-radius-pill` on track and thumb only; documented in the tokens README as the one exception to radius 0). The state text (On/Off) is visible in DataTable cells and SettingsGroup rows, web and React.
+- New (HUB): `menuItems` and the React `Menu` take `type: 'radio' | 'checkbox'` with `checked`: role `menuitemradio` / `menuitemcheckbox`, `aria-checked`, and a check mark (kept in place when unchecked).
+- New (HUB): DataTable cells accept `{ text, title?, href? }` (text escaped). A `truncate` column option gives one line, an ellipsis and a title attribute (web and React).
+- Fix (HUB): the header-end slot is a flex row at topbar height, so status pills centre in the header.
+- Fix (SSO): the brand primary button uses `--rk-brand-green-hover` and `--rk-brand-green-active` on hover and active (web and styles). `--rk-brand-teal` (about 3.5:1 with white) is no longer behind white text. The contrast test asserts rest, hover and active.
+- Fix (ERP): `tokens.literal.json` exports `cds-field-01` and `cds-field-02` in both themes; `rk-shadow` and `rk-shadow-pop` are exported as literals and asserted in the export test.
+- Fix (release): `assets` is in the release tarball set (`@reika-ds/assets` ships as `reika-ds-assets-1.0.1.tgz`).
+- Fix (ChoiceControl): up to 4 options wrap their labels to two lines; more than 4 scroll sideways with snap.
+- Fix (LabelValue): the dense variant has a gap (`--rk-sp-02`) between label and value.
+- Fix (catalog): UpdateToast demo sits in the toast region; its colours use the inverse pair (readable in dark). The catalog applies the Carbon theme class to `body`, has a favicon (the REIKA logo), and the code blocks scroll.
+- New (catalog): Buttons page (React), and `web-buttons.html` (plain HTML): every kind and size, brand, wide, loading, and icon-only with a count badge.
+- Fix (ListRow): selection is the checkbox's checked state; the row carries no `aria-selected` (valid only in a listbox, grid or tree). Documented and tested.
+- Changed: `@reika-ds/web` `dist/` adds `web-buttons.html`.
+- Fix (WORKFORCE, strict CSP): `@reika-ds/web` emits no `style=` attribute. `meter()` is a native `<progress class="rds-progress__bar">` with the count and percent text always visible (`showCount: false` hides it); `segmentBar()` is an SVG with `x` and `width` attributes; `statGrid()` and `cardGrid()` use `rds-stat-grid--cols-N` and `rds-card-grid--cols-N` / `--md-M` classes; `avatar()` takes one of six fixed colour classes (`rds-avatar--c1`..`c6`) by a hash of the name. React keeps its CSS custom properties, set through CSSOM (allowed under CSP). `web-csp.html` is a demo served with `default-src 'self'; style-src 'self'`; the test `no-inline-style.test.js` renders every helper and asserts no `style=`.
+- Fix (web): `.rds-card-grid` is a block box, so the inner grid takes the full width.
+- Fix (tags): removable and toggle tags are 24px visually (md), with a 16px remove glyph; the 44px touch target is a centred `::before` on the remove control and the toggle chip, not padding or min-height. The small tag uses spacing-token padding. The React dismissible close control has the same 44px target.
+- Fix (React toggle): the On/Off state text is visible in DataTable cells and SettingsGroup rows; the top label is visually hidden there (the column header or row title is the visible label; the label stays in the DOM).
+- Fix (badge): `.rds-badge-anchor` is sized to its button, so the count sits on the button's corner, not at the cell edge.
+- Fix (toast): the UpdateToast Dismiss button uses the inverse text colour on the inverse surface.
+- Changed: the `reika-ds.css` size guard is re-baselined to 220607 bytes (from 217971) for the 1.0.1 rules.
+
+## 1.0.0 — 2026-12-02
+
+First stable release. The DS API is frozen from 1.0.0 onward.
+
+- Frozen API: all six `@reika-ds/*` packages ship at 1.0.0.
+- Batches: tokens, forms, data display, shell parts 1 and 2, data sync, extras, and the badge fix.
+- Breaking notes: `dist/tokens.json` is unchanged. `danger` follows Carbon (red solid fill). `UpdateToast` is deprecated; use `useToast()`.
+
+- New: shell part 2 in `@reika-ds/react`: `Popover` (anchored panel, closes on outside click and Escape, flips at the viewport edge), `Menu` (arrows, Home and End, Escape returns focus, Tab closes), `Tooltip` (hover and focus, Escape hides, `aria-describedby`), `SkipLink`, `PublicFrame` and `AuthCard` (g100 top bar with the wordmark slot, card at the content width), `RecordHeader` (back link, title, tags, external link in a new tab, actions), `LanguageSelect` (vi, en, 简体中文, 日本語, 한국어), `SyncIndicator` (structural state `{ status, lastSyncAt, queued, error }`), `OutboxBanner`, `MaskedValue` (reveal only when `canReveal`), `LockedState`.
+- New: `StateBlock` kinds `success`, `expired`, `redirecting` (React).
+- Changed: `Toolbar` count badge on the phone Filter button (`filterCount`), active filter chips (`activeFilters`, each removable) and `onClearFilters`.
+- Changed: `ThemeChoice` is three 44px segments (radio inputs, arrow keys native) and applies the theme (`data-theme` on `<html>`, the Carbon theme class; `apply={false}` to opt out).
+- New: plain-HTML shell part 2 in `@reika-ds/web`: `tooltip`, `popover`, `pageHeader`, `recordHeader`, `skipLink`, `publicFrame`, `authCard`, `themeChoice`, `languageSelect`, `stateBlock` (success, error, expired, redirecting, empty), `lockedState`, `syncIndicator` and `syncText`, `outboxBanner`, `maskedValue`; `tooltipController`, `themeController`, `revealController`, `toolbarController` (controls.js), `applyTheme`.
+- Changed: `sheet()` takes `placement: 'panel'` (right panel from md, full screen on phone, fluid), `size: 'sm'`, `halves: true` (two-button footer), `submit: true` (error slot). `sheetController` takes `onSubmit`: a `[data-rds-submit]` handler that returns false or throws keeps the sheet open; a thrown message shows in the error slot.
+- Changed: `toolbar()` takes `filters` (inline on md and up, in a sheet behind a Filter button below 42rem through `toolbarController`), `filterCount`, `chips` and `clear`.
+- Changed: `menuController` keys: Home and End in menus; Tab closes a menu. `switcher` rows without an icon show the app's first letter on a tile.
+- New: `rds-app-frame` follows `themeController` (its `theme` attribute). `<rds-side-nav>` and `<rds-bottom-nav>` show server-rendered links before they are defined (`:not(:defined)`, web.css).
+- New: icons `locked`, `cloud-offline`, `renew`, `arrow-left`, `launch`, `error-filled`, `checkmark-filled`, `time` (Carbon 32px shapes, copied from `@carbon/icons`).
+- New: `@reika-ds/styles` partials `popover` (Popover, Menu, Tooltip, `.rds-ibtn`), `public-frame` (skip link, `.rds-link`, `.rds-vh`, `.rds-logo`), `status-extras` (theme choice, language select, sync, outbox, masked, locked); `rk-public-*` classes in `_utilities.scss` (publicFrame); record header and switcher tile in the shell SCSS.
+- Changed: `@reika-ds/styles` size guard re-baselined for the shell part 2 CSS (about 14 KB).
+- Demo: `dist/web-shell2.html` (every web piece, with `brand/reika-logo-*.png`) and `dist/web-shell2-nojs.html` (no script). Catalog: Menu and tooltip, RecordHeader and toolbar filters, PublicFrame, theme and language, States and sync.
+- Fix: the React catalog loads `@reika-ds/tokens` `tokens.css` (the `--rk-*` custom properties were missing there).
+
+- New: extras in `@reika-ds/react`: `Kanban` (columns with count, phone snap scroll, per-card Move to menu, optional native drag and drop), `RatingBars`, `ScoreBadge`, `RatingInput` (segmented 1-5 radiogroup, 44px), `ImageViewer` (dialog gallery: prev/next, ←/→, counter, caption, Esc, focus trap) and `ImageThumbGrid`, `RedactedText` (block variant), `PasskeyPictogram`, `AuthenticatorPictogram`, `EmailCodePictogram` (64px, token colours).
+- New: extras in `@reika-ds/web`: `kanban`, `ratingBars`, `scoreBadge`, `ratingInput`, `redactedText`, `thumbGrid`, `pictogram(name)`; the move menu is a `<details>` (no JS). `web-extras.html` demo.
+- New: 45 Carbon icons in `@reika-ds/web` `icon()` (Carbon 32px paths from `@carbon/icons`; the set is now 77). Full list in `packages/web/README.md`.
+- Styles: `_kanban`, `_rating`, `_image-viewer`, `_redacted-text`, `_pictogram`, `_visually-hidden` partials; bundle size guard re-baselined (about 11.8 KB).
+- Not in this release: QR code (`QRBlock`). No verified encoder yet; it is skipped rather than shipped unverified.
+- Fix: `--rk-auth-w` (27.5rem, 440px) token in `@reika-ds/tokens`; `AuthCard` and `authCard()` cap at it (16px gutters on phone).
+- Fix: selected segments (`ThemeChoice`, `SegmentedControl`, `RatingInput`) fill with `--cds-button-primary` (dark 3.35:1 before, 5.00:1 now with white text); contrast test covers both themes.
+- Fix: the sign-in button inside `PublicFrame` uses the brand modifier (`Button brand`, `button(label, { brand: true })`).
+- Docs: `packages/web/README.md` lists the shell part 2 helpers with one example each.
+- Size guard re-baselined after the merge with main (#60): 217971 bytes.
+- New: `Button` (`@reika-ds/react`) and `button()` (`@reika-ds/web`) share one markup and styles (`_button.scss`; web.css mirrors them). Kinds follow Carbon: `primary`, `secondary`, `tertiary`, `ghost`, `danger` (red solid fill, Carbon's danger), `danger-tertiary` (red outline), `danger-ghost` (red text). `danger-solid` is an accepted alias of `danger`. Sizes sm 32px, md 44px, lg 48px. Options: `wide`, `iconOnly` with `count`, `icon` (trailing), `loading` (spinner, aria-busy), `brand` (signed-out pages), `idp` (48px identity-provider button with a logo slot).
+- Breaking: `@reika-ds/react` `Button` is the new implementation (it was a Carbon passthrough). Carbon's meanings are kept: `danger` is the red fill, and the web class `rds-btn--danger` is the same fill. Mapping for HUB: `.app-btn--danger` (outline) → `danger-tertiary`; the old text-only red `danger` is now `danger-ghost`.
+- New: `InlineNotification` (`@reika-ds/react`): `text`, `action`, `wide` (no 46rem cap); role status for info and success, alert for warning and error. Web: `notice()`.
+- New: toast queue. `ToastProvider` and `useToast()` (`@reika-ds/react`); `toast()` returns `{ id, dismiss }` (`@reika-ds/web`). At most 3 visible, default timeout 6 s, hover or focus pauses, action (for example Undo), aria-live polite region.
+- Deprecated: `UpdateToast`. Use `useToast()`.
+- New: `Tabs` (`@reika-ds/react`, roving focus, Left/Right/Home/End) and `tabs()` plus `tabsController()` (`@reika-ds/web`).
+- New: `Stepper` (`@reika-ds/react`) and `stepper()` (`@reika-ds/web`): state in words (Done, Current step, Not started, Needs attention), aria-current on the current step.
+- New: `Sheet` contract (`@reika-ds/react`): `primary.onSubmit` (return false or throw to keep open; a thrown message shows in the error slot), `error` slot, `footer` slot, `halves` footer, `size="sm"`, `placement="panel"` (full screen on phone, right-side panel from 42rem), body scrolls with the footer pinned, focus returns to the opener.
+- Fix: the body of a `Sheet` now scrolls while the footer stays pinned.
+
+- New: DataTable props: `caption`, `loading`, `error` (+ `onRetry`), `rowHref`, `rowActions`, `rowMenu` (overflow), `onToggle` (toggle column), `columnVisibility` (picker), `stickyHeader`, `phoneCards` (label: value card mode below md), `pagination.pageBase` (0 or 1).
+- New: ListRow props: `tile`, `selectable`/`selected`/`onSelectChange`, `titleHref`, `menu`, `action`, `details` (disclosure), `variant` dense/danger/ghost; `ListRowGroupHeader` (aria-expanded).
+- New: StatusTag kinds `ok`, `err`, `grey` (aliases of good, bad, neutral); `person` chip with Avatar.
+- New: `Avatar` (circle or crest), `Badge` (count bubble, max+), `Skeleton`, `InlineLoading` (aria-live).
+- New: `Progress` kinds `meter` (width from --rds-meter-value) and `segments` (yes/pending/no with legend).
+- New: `Stat` `variant="kpi"`, `MoneyStat` (VND, source, as-of), `StatGroup` (three figures, never summed), `CardGrid`.
+- New: `CodeSnippet` (copy), `LogView`, `Sparkline`, `BarChart`, `LineChart`, `DonutChart` (plain SVG, --rk-chart-1..5, table fallback).
+- New (web): `dataTable`, `itemGroup`, `avatar`, `badge`, `skeleton`, `inlineLoading`, `meter`, `segmentBar`, `stat`, `moneyStat`, `statGrid`, `statGroup`, `cardGrid`, `clickableCard`, `codeSnippet`, `logView`, `sparkline`, `barChart`, `lineChart`, `donutChart`; `tag` kinds, `person`, `remove`; `listItem` `select`, `disclosure`, `leadingTile`; `timelineItem` `dot` and `redacted`; `section` `untitled`.
+- New (web): `web-container.css` (container-query breakpoints for the DataTable phone cards, stat and card grids). Deviation from the no-width-media rule in `web.css`, kept out of it on purpose; for review.
+- Baseline: `reika-ds.css` size re-baselined (components grew about 13.8 KB across the kit).
+
+- New: `@reika-ds/data` `createSync(store, { push, pull, intervalMs?, onState? })`: flushes the outbox, acks what the server confirms, pulls with the server-issued cursor (`null` first; persisted in the store) and merges last-write-wins. Exponential backoff with jitter (cap 5 min), pauses offline and resumes on `online`, one cycle at a time. Returns `state`, `subscribe`, `syncNow` and `stop`.
+- New: `@reika-ds/data` `wipeAll()`: deletes every `reika-data:*` database for this origin (global sign-out). Tracks database names in `localStorage["reika-data:dbs"]` for browsers without `indexedDB.databases()`.
+- New: `@reika-ds/react` `useSync(sync)`: returns the sync state and re-renders on change.
+- New: forms kit in `@reika-ds/react`: `PasswordInput`, `OtpInput` (boxes or single field, paste fills all boxes), `NumberInput` (locale and VND format, `parseLocaleNumber`), `DateInput` (dd/mm/yyyy, native picker, extras slot, auto value with override), `Checkbox`, `Radio`, `RadioGroup` (rows, selectable variant), `SegmentedControl` (role radiogroup), `Combobox` (listbox, keyboard, async `loadOptions`, add-new option), `FileUpload` (drop zone, list, progress, per-file errors), `CopyField`, `FormSection`, `FormActions`, `FieldGrid`.
+- New: `Field` `layout="inline"` and a required mark; error text has an icon.
+- Test: `Toggle` role=switch covered by a test (existing wrapper, unchanged).
+- New: plain-HTML forms in `@reika-ds/web`: `field`, `input`, `textarea`, `select`, `searchInput`, `passwordInput`, `otpInput`, `numberInput`, `dateInput`, `checkbox`, `radio`, `radioGroup`, `toggle`, `segmented`, `combobox`, `fileUpload`, `copyField`, `formSection`, `formActions`, `fieldGrid`; `enhanceForms(root)` adds the JS behaviour. Forms submit without JS.
+- Styles: `_form-input.scss` mixins; bundle size guard re-baselined (about 37 KB of new component CSS).
+- Fix: `Field` `layout="inline"` is side by side from md, stacked on phone.
+- New: `@reika-ds/tokens` completes 1.0: `--rk-font`, `--rk-font-serif`, `--rk-font-mono`, `--rk-font-email`; `--rk-font-sans` is the full stack with CJK fallbacks (same name).
+- New: `@reika-ds/tokens` sizes and widths: `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page`, `--rk-icon-lg`, `--rk-w-xs/sm/md/lg`, `--rk-email-w`, `--rk-control-h`, `--rk-focus-ring-w`, `--rk-nav-h`.
+- New: `@reika-ds/tokens` breakpoints as `--rk-bp-*` (tokens.css) and `_breakpoints.scss` (`$rk-bp-*`); 767px legacy documented.
+- New: `@reika-ds/tokens` `--rk-radius` (0), `--rk-cat-1..5` (per theme), `--rk-brand-green-hover` and `-active`.
+- Changed: `--rk-radius-pill` is 999px (was 62.5rem); tags and chips only.
+- New: `dist/tokens.literal.json`: email-safe export (`light`, `dark`, `email`; literals only, no `var()` or `color-mix`). `dist/tokens.json` keeps its resolved shape.
+- New: `dist/frappe-bridge.css`: Frappe desk variables mapped to REIKA tokens.
+
+## 0.5.2: packaging — ESM import extensions, React 19 peer range
+
+- Fix: packaging: `@reika-ds/data` dist imports carry `.js` extensions (Node and browser ESM no longer fail with ERR_MODULE_NOT_FOUND).
+- Fix: `@reika-ds/tokens` `main` is `dist/tokens.js` (ESM); it was `tokens.json`, which Node cannot import without an import attribute.
+- Fix: `@reika-ds/react` peers `react` and `react-dom` accept `>=18.3.1 <20` (React 19).
+- New: `scripts/packaging.test.mjs` packs every package, installs the tarballs with plain npm next to react@19, and imports them.
+
+## 0.5.1
+
+- New: `useSilentUpdate` (`@reika-ds/react`): a waiting service worker activates and the page reloads only at a safe moment (route change, 5 min hidden, 60 s idle), never while `markBusy` keys are set or `canReload` says no. `UpdateToast` is deprecated (kept).
+- New: `rds-app-frame` `silent-update` (on by default) with `window.rdsMarkBusy` / `rdsClearBusy`, the same behaviour for plain HTML.
+- New: `StatusTag` tone `caution` (low-emphasis warning tint, Carbon tag pattern).
+- New: `HelperText` (Carbon helper-text-01) in `@reika-ds/react`.
+- New: Carbon wrappers in `@reika-ds/react`: Button, IconButton, Grid, Column, Search, FormLabel, Stack, Tag, InlineNotification, Modal, SkeletonText, TextInput, Select, SelectItem, Tile, Toggle, Accordion, AccordionItem. Mapping table in the README.
+- New: token `--rk-font-sans` (IBM Plex Sans stack), in tokens.json, css, scss, json and ts.
+- Fix: `StatGrid` no longer starts about 2rem in from the container edge.
+- Fix: `Toolbar` on phone (below 42rem): search, then filters, then actions, one row each.
+- Fix: `rds-app-frame` nav icons use the icon tokens (secondary, primary when current). Tooltip icon `fill` uses the icon tokens.
+- Fix: `rds-app-frame` hides an in-page `[data-rds-page-title]` heading on phone when the bar shows the title.
+- New: `rds-app-frame` `theme="light|dark|system"` (default `system`, follows prefers-color-scheme). Header stays g100.
+- New: `rds-app-frame` side-nav footer slot (`slot="footer"`), and `AppShell` `sideNavFooter` prop, above the collapse row.
+- New: `listItem({ as: 'button' })` for action rows (Sign out), a real button with the row visuals.
+- Fix: side-nav links at least 48px tall; bottom-nav count badge sits outside the icon glyph.
+- Data: `@reika-ds/data` storage budgets, LRU eviction, pin, usage, running totals (#49).
+- Phone header: switcher stays with Back (`phoneSwitcherWithBack`, `phone-switcher-with-back`); title centred on the bar; expanded side-nav icons use the icon tokens.
+- All packages move to 0.5.1 together (release tarballs are built as one version set).
+
+## 0.5.0
+
+- New: `@reika-ds/data` 0.5.0. Framework-agnostic encrypted local-first store (IndexedDB per user, AES-GCM-256 at rest, outbox, LWW merge, expiry and revoke wipe, encrypted export). See `packages/data/README.md`.
+- All packages move to 0.5.0 together (release tarballs are built as one version set).
+
+## 0.4.2
+
+- Web demo shell renders styled; `reika-ds.min.css` ships Carbon base CSS for plain HTML. React apps must not load it.
+- Icon-only 3rem rail, centred header actions, full-height shell background.
+
+## 0.4.1
+
+- Deprecated: web `reika-ds.min.css` missed Carbon base CSS; use 0.4.2 or later.
+
+## 0.4.0
+
+- Breaking: `AppShell` navigation API changes. See the migration section in `README.md`.

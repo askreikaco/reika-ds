@@ -1,5 +1,33 @@
 {
   "name": "@reika-ds/web",
-  "version": "0.0.0",
-  "private": true
+  "version": "1.0.4",
+  "private": false,
+  "description": "HTML-string helpers and CSS for apps without React: list item (row, card, compact, tree, table row), section, toolbar, tag, icon button, menu, sheet, timeline item, empty state; and the app shell as custom elements (rds-app-frame, rds-side-nav, rds-bottom-nav).",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./web.css": "./dist/web.css",
+    "./catalog.html": "./dist/catalog.html",
+    "./package.json": "./package.json",
+    "./rds-shell.js": "./dist/rds-shell.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "lint": "node ../styles/scripts/lint-consumer.mjs src/web.css"
+  },
+  "devDependencies": {
+    "@reika-ds/styles": "1.0.4",
+    "@reika-ds/tokens": "1.0.4",
+    "jsdom": "25.0.1",
+    "playwright-core": "1.60.0"
+  }
 }

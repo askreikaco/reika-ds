@@ -1,0 +1,167 @@
+// Popover, Menu and Tooltip (React). Same classes and look as the web helpers in @reika-ds/web (web.css), so a page
+// that mixes both renders one style. Tokens only (--rk-*, --cds-*); no width media queries; hover under (hover: hover).
+
+// Popover: a panel anchored to its trigger. The panel flips above (--up) or aligns to the end edge (--end) when it
+// would leave the viewport; Popover measures this on open.
+.rds-popover {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+
+  &__trigger[aria-expanded='true'] {
+    background: var(--cds-layer-selected-01);
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: var(--rk-z-pop);
+    inset-block-start: calc(100% + var(--rk-sp-02));
+    inset-inline-start: 0;
+    display: grid;
+    gap: var(--rk-sp-03);
+    min-inline-size: calc(var(--rk-sp-13) + var(--rk-sp-09));
+    max-inline-size: calc(100vw - 2 * var(--rk-sp-03));
+    max-block-size: 100vh;
+    overflow-y: auto;
+    padding: var(--rk-sp-04) var(--rk-sp-05);
+    border: 1px solid var(--cds-border-subtle-01);
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    box-shadow: var(--rk-shadow-pop);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &--up {
+      inset-block-start: auto;
+      inset-block-end: calc(100% + var(--rk-sp-02));
+    }
+
+    &--end {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+  }
+}
+
+// Menu: a button that opens a list of actions (role menu). Same visuals as the web menu.
+.rds-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.rds-menu {
+  position: absolute;
+  z-index: var(--rk-z-pop);
+  inset-block-start: calc(100% + var(--rk-sp-02));
+  inset-inline-start: 0;
+  min-inline-size: calc(var(--rk-sp-13) + var(--rk-sp-09));
+  max-inline-size: calc(100vw - 2 * var(--rk-sp-03));
+  max-block-size: 100vh;
+  overflow-y: auto;
+  padding-block: var(--rk-sp-02);
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+  box-shadow: var(--rk-shadow-pop);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--rk-touch-min);
+    padding-inline: var(--rk-sp-05);
+    border: 0;
+    background: transparent;
+    color: var(--cds-text-primary);
+    font: inherit;
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+      outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+    }
+
+    &:disabled {
+      color: var(--cds-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &--danger {
+      color: var(--cds-text-error);
+    }
+
+    &--checkable {
+      gap: var(--rk-sp-03);
+    }
+  }
+
+  &__sep {
+    block-size: 0;
+    margin-block: var(--rk-sp-02);
+    border-block-start: 1px solid var(--cds-border-subtle-01);
+  }
+}
+
+// Radio and checkbox items: the check mark keeps its place when unchecked, so labels line up.
+.rds-menu__check {
+  flex-shrink: 0;
+  inline-size: var(--rk-icon-sm);
+  block-size: var(--rk-icon-sm);
+  fill: currentColor;
+  visibility: hidden;
+}
+
+.rds-menu__item[aria-checked='true'] .rds-menu__check {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .rds-menu__item:not(:disabled):hover {
+    background: var(--cds-layer-hover-01);
+  }
+}
+
+// Tooltip: a hint bubble on hover and focus. The wrapper is the anchor.
+.rds-tipwrap {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+
+  &:focus-within > .rds-tooltip {
+    display: block;
+  }
+
+  &[data-rds-dismissed] > .rds-tooltip {
+    display: none;
+  }
+}
+
+.rds-tooltip {
+  position: absolute;
+  z-index: var(--rk-z-pop);
+  inset-block-end: calc(100% + var(--rk-sp-02));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: none;
+  inline-size: max-content;
+  max-inline-size: var(--rk-w-sm);
+  padding: var(--rk-sp-02) var(--rk-sp-03);
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
+  font-size: var(--rk-fs-1);
+  line-height: var(--rk-lh-1);
+  text-align: start;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .rds-tipwrap:hover > .rds-tooltip {
+    display: block;
+  }
+}

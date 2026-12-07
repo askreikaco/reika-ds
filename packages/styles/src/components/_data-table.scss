@@ -1,0 +1,259 @@
+// DataTable: scroll region, numeric and toggle cells, whole-row links, sticky header, card mode (phone), caption and
+// column picker. Carbon Table draws the table itself; this file adds the REIKA layout on top. Tokens only.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as *;
+
+.rds-data-table {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  // Wide tables scroll inside their own region; the page itself never scrolls sideways.
+  &__scroll {
+    overflow-x: auto;
+    max-inline-size: 100%;
+  }
+
+  // A table keeps a readable minimum width; on phone the scroll region above takes the overflow.
+  &__table {
+    min-inline-size: 40rem;
+  }
+
+  // Two classes: Carbon sets text-align on table cells, and this must win over it.
+  .rds-data-table &__numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__caption {
+    padding-block: sp.$spacing-03;
+    color: var(--cds-text-secondary);
+    text-align: start;
+    @include type.type-style('label-01');
+  }
+
+  // Whole-row link: the anchor in the first cell is stretched over the row. Actions sit after it and stay clickable.
+  &__rowlink {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: -$focus-ring-outer;
+    }
+  }
+
+  &__row--link {
+    position: relative;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--cds-layer-hover);
+    }
+  }
+
+  &__actions,
+  &__actions-head {
+    position: relative;
+    inline-size: 1%;
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  &__actions > * + * {
+    margin-inline-start: sp.$spacing-02;
+  }
+
+  &__toggle {
+    inline-size: 1%;
+    white-space: nowrap;
+
+    // The top label is visually hidden here (the column header is the visible label); it stays in the DOM for screen
+    // readers, and the On/Off state text beside the switch is visible.
+    .cds--toggle__label-text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  // truncate column: one line, ellipsis. The cell gives way to the other columns; the title attribute has the full text.
+  &__truncate {
+    max-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  &__ellipsis {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__cell-link {
+    color: var(--cds-link-primary);
+  }
+
+  // Column picker: a native disclosure, works without JS, sits in the toolbar strip.
+  &__columns {
+    position: relative;
+    margin-inline-start: auto;
+    align-self: center;
+  }
+
+  &__columns-summary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: $touch-min;
+    padding-inline: sp.$spacing-03;
+    color: var(--cds-link-primary);
+    cursor: pointer;
+    list-style: none;
+    @include type.type-style('label-01');
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__columns-list {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    margin: 0;
+    padding: sp.$spacing-04;
+    border: 0;
+    background: var(--cds-layer-01);
+    box-shadow: $shadow-pop;
+    min-inline-size: 12rem;
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: z(pop);
+  }
+
+  // Sticky header (md and up): the body scrolls inside a region with a fixed height.
+  &--sticky {
+    @media (min-width: $breakpoint-md) {
+      .rds-data-table__scroll {
+        max-block-size: 30rem;
+        overflow-y: auto;
+      }
+
+      .rds-data-table__table thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: z(sticky);
+        background: var(--cds-layer-01);
+      }
+    }
+  }
+
+  // Card mode (phone): one card per row, label: value pairs. Carbon Table is not rendered in this mode.
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    padding: sp.$spacing-04;
+    background: var(--cds-layer-01);
+    border: 1px solid var(--cds-border-subtle-01);
+    min-inline-size: 0;
+
+    &--link {
+      position: relative;
+      cursor: pointer;
+
+      .rds-data-table__rowlink::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+      }
+    }
+
+    &--selected {
+      background: var(--cds-layer-selected-01);
+    }
+  }
+
+  &__card-head {
+    display: flex;
+    align-items: center;
+    gap: sp.$spacing-03;
+    min-inline-size: 0;
+  }
+
+  &__card-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    color: var(--cds-text-primary);
+    overflow-wrap: anywhere;
+    @include type.type-style('body-compact-01');
+  }
+
+  &__card-actions {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: sp.$spacing-02;
+  }
+
+  &__card-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp.$spacing-02;
+    margin: 0;
+  }
+
+  &__card-field {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: sp.$spacing-03;
+
+    dt {
+      color: var(--cds-text-secondary);
+      overflow-wrap: anywhere;
+      @include type.type-style('label-01');
+    }
+
+    dd {
+      margin: 0;
+      color: var(--cds-text-primary);
+      overflow-wrap: anywhere;
+      text-align: start;
+      @include type.type-style('body-compact-01');
+    }
+  }
+}

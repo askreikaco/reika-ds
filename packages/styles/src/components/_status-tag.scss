@@ -1,0 +1,70 @@
+// StatusTag: Carbon Tag with an icon slot, a count slot and max width. Tone colours come from Carbon Tag types.
+@use '@carbon/styles/scss/spacing' as sp;
+
+.rds-status-tag {
+  display: inline-flex;
+  // No align-self: a base rule would beat a container's (the shell header-end centres its children). fit-content
+  // stops a stretch in a column flex parent without fixing the place in the row.
+  inline-size: fit-content;
+  max-inline-size: 100%;
+
+  &__icon {
+    display: inline-block;
+    flex-shrink: 0;
+    margin-inline-end: sp.$spacing-01;
+    vertical-align: middle;
+    fill: currentColor;
+
+    svg {
+      display: block;
+    }
+  }
+
+  &__count {
+    margin-inline-start: sp.$spacing-02;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Dismissible tags: the icon sits in a wrapper next to the Carbon dismissible tag.
+  &--dismissible {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+}
+
+// Caution: a low-emphasis warning tint (Carbon tag pattern), text in primary text colour. Tokens only.
+// The class sits on the Carbon tag element itself (Tag or DismissibleTag), next to rds-status-tag.
+.rds-status-tag.rds-status-tag--caution {
+  background-color: color-mix(in srgb, var(--cds-support-warning) 18%, transparent);
+  color: var(--cds-text-primary);
+}
+
+// Dismissible tags: the close control is 16px; its 44px touch target is a centred ::before (touch size is not visual
+// size), and the tag is overflow visible so the target is not clipped. The tag keeps its Carbon height (24px md).
+.rds-status-tag:has(.cds--tag__close-icon) {
+  overflow: visible;
+}
+
+.rds-status-tag .cds--tag__close-icon {
+  position: relative;
+  inline-size: sp.$spacing-05;
+  block-size: sp.$spacing-05;
+}
+
+.rds-status-tag .cds--tag__close-icon::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--rk-touch-min);
+  block-size: var(--rk-touch-min);
+  margin: calc(var(--rk-touch-min) / -2) 0 0 calc(var(--rk-touch-min) / -2);
+}
+
+// Person chip: the Avatar sits at the start of the tag, aligned with the text.
+.rds-status-tag__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: sp.$spacing-02;
+}

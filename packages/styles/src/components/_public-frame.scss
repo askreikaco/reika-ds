@@ -1,0 +1,71 @@
+// Public (signed-out) frame and auth card, the skip link and the link style. Tokens only.
+
+// Skip link: first focusable element; hidden until it has focus.
+.rds-skip-link {
+  position: absolute;
+  z-index: var(--rk-z-toast);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  padding: var(--rk-sp-03) var(--rk-sp-04);
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
+  font-size: var(--rk-fs-2);
+  text-decoration: none;
+
+  &:focus-visible {
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    overflow: visible;
+    inset-block-start: var(--rk-sp-03);
+    inset-inline-start: var(--rk-sp-03);
+    min-block-size: var(--rk-touch-min);
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+  }
+}
+
+// REIKA wordmark image in a bar or card slot (the caller passes the img with class rds-logo).
+.rds-logo {
+  display: block;
+  block-size: var(--rk-sp-06);
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+// Visually hidden text (screen readers only).
+.rds-vh {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Link: the standalone link style (underlined, link tokens). Inline text links inherit the text colour.
+.rds-link {
+  color: var(--cds-link-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--rk-focus-ring-inner);
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: var(--rk-focus-ring-inner);
+  }
+
+  // A link on its own line or row: 44px minimum hit area, no visual change.
+  &--standalone {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--rk-touch-min);
+  }
+}
+
+@media (hover: hover) {
+  .rds-link:hover {
+    color: var(--cds-link-primary-hover);
+  }
+}

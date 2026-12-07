@@ -1,0 +1,90 @@
+// ChoiceControl: segmented, range (segmented with fixed ranges), dropdown, radio and chips. Carbon draws the
+// controls; this file adds the chips, the read-only value and the layout around them.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-choice {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp.$spacing-02;
+    margin: 0;
+    padding: 0;
+  }
+
+  // Chip: a button with aria-pressed. The whole chip is the touch target (2.75rem high).
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding-inline: sp.$spacing-04;
+    border: 0.0625rem solid var(--cds-border-strong-01);
+    border-radius: 1.5rem;
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    @include type.type-style('label-01');
+
+    &[aria-pressed='true'] {
+      background: var(--cds-highlight);
+      border-color: var(--cds-interactive);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--cds-text-disabled);
+      border-color: var(--cds-border-disabled);
+    }
+
+    &:focus-visible {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  &__label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__readonly {
+    margin: 0;
+    color: var(--cds-text-primary);
+    @include type.type-style('body-compact-01');
+  }
+}
+
+// SegmentedControl / range (Carbon ContentSwitcher). Up to 4 options: the labels wrap to a second line instead of
+// ellipsis. More than 4: one row that scrolls sideways and snaps to each option. Selectors are 3 classes deep to beat
+// Carbon's :not() rules; the reika styles load after Carbon.
+.rds-choice--wrap .cds--content-switcher .cds--content-switcher-btn {
+  flex: 1 1 5.5rem;
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: 2.75rem;
+  white-space: normal;
+  overflow: visible;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rds-choice--scroll .cds--content-switcher {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.rds-choice--scroll .cds--content-switcher .cds--content-switcher-btn {
+  flex: 0 0 auto;
+  inline-size: auto;
+  min-inline-size: 7rem;
+  scroll-snap-align: start;
+}

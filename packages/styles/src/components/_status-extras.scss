@@ -1,0 +1,278 @@
+// Theme choice, language select, sync indicator, outbox banner, masked value and locked state (React and plain HTML).
+// Tokens only. Touch targets are 44px at every width.
+
+.rds-theme-choice {
+  display: grid;
+  gap: var(--rk-sp-02);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__legend {
+    margin-block-end: var(--rk-sp-02);
+    padding: 0;
+    color: var(--cds-text-secondary);
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+  }
+
+  // Three equal segments, each 44px tall and at least 44px wide.
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--cds-border-strong-01);
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    min-inline-size: 0;
+
+    + .rds-theme-choice__option {
+      border-inline-start: 1px solid var(--cds-border-strong-01);
+    }
+  }
+
+  // Radio hidden but focusable; the label is the segment.
+  &__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  &__label {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--rk-touch-min);
+    min-inline-size: var(--rk-touch-min);
+    padding-inline: var(--rk-sp-03);
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+    text-align: center;
+    cursor: pointer;
+  }
+
+}
+
+.rds-theme-choice__input:checked + .rds-theme-choice__label {
+  background: var(--cds-button-primary);
+  color: var(--cds-text-on-color);
+}
+
+.rds-theme-choice__input:focus-visible + .rds-theme-choice__label {
+  outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+  outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+}
+
+@media (hover: hover) {
+  .rds-theme-choice__label:hover {
+    background: var(--cds-layer-hover-01);
+  }
+
+  .rds-theme-choice__input:checked + .rds-theme-choice__label:hover {
+    background: var(--cds-button-primary);
+  }
+}
+
+// Language select: the CJK names use the CJK fallback in --rk-font-sans.
+.rds-lang {
+  display: grid;
+  gap: var(--rk-sp-02);
+  min-inline-size: 0;
+
+  &__label {
+    color: var(--cds-text-secondary);
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+  }
+
+  &__select {
+    inline-size: 100%;
+    min-block-size: var(--rk-touch-min);
+    padding-inline: var(--rk-sp-04);
+    border: 0;
+    border-block-end: 1px solid var(--cds-border-strong-01);
+    border-radius: var(--rk-radius-input);
+    background: var(--cds-field-01);
+    color: var(--cds-text-primary);
+    font-family: var(--rk-font-sans);
+    font-size: var(--rk-fs-3);
+    line-height: var(--rk-lh-3);
+
+    &:focus-visible {
+      outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+      outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+    }
+  }
+}
+
+// Sync indicator: one status line. The dot carries the state with the words, not colour alone.
+.rds-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-sp-02);
+  margin: 0;
+  color: var(--cds-text-secondary);
+  font-size: var(--rk-fs-2);
+  line-height: var(--rk-lh-2);
+
+  &__dot {
+    flex-shrink: 0;
+    inline-size: var(--rk-sp-03);
+    block-size: var(--rk-sp-03);
+    border-radius: var(--rk-radius-pill);
+    background: var(--cds-icon-secondary);
+  }
+
+  &--synced .rds-sync__dot { background: var(--cds-support-success); }
+  &--queued .rds-sync__dot { background: var(--cds-support-warning); }
+  &--syncing .rds-sync__dot { background: var(--cds-interactive); }
+
+  &--error {
+    color: var(--cds-text-error);
+
+    .rds-sync__dot {
+      background: var(--cds-support-error);
+    }
+  }
+}
+
+// Outbox banner: changes waiting to be sent.
+.rds-outbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-sp-03) var(--rk-sp-05);
+  padding: var(--rk-sp-03) var(--rk-sp-05);
+  border-inline-start: var(--rk-focus-ring-outer) solid var(--cds-support-warning);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+
+  &__text {
+    margin: 0;
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+    overflow-wrap: anywhere;
+  }
+
+  &__action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rk-sp-02);
+  }
+}
+
+// Icon button (React side of the web .rds-ibtn): 44px square, no fill, the icon in the icon token colour.
+.rds-ibtn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--rk-touch-min);
+  block-size: var(--rk-touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cds-icon-primary);
+  cursor: pointer;
+
+  svg {
+    display: block;
+    fill: currentColor;
+  }
+
+  &:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus);
+    outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+  }
+
+  &:active {
+    background: var(--cds-layer-active-01);
+  }
+}
+
+@media (hover: hover) {
+  .rds-ibtn:hover {
+    background: var(--cds-layer-hover-01);
+  }
+}
+
+// Masked value: "•••• 123"; the reveal button is 44px.
+.rds-masked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-sp-02);
+  color: var(--cds-text-primary);
+  font-variant-numeric: tabular-nums;
+
+  &__mask,
+  &__full {
+    font-family: var(--rk-font-mono);
+    font-size: var(--rk-fs-3);
+    line-height: var(--rk-lh-3);
+    overflow-wrap: anywhere;
+  }
+
+  &__mask[hidden],
+  &__full[hidden] {
+    display: none;
+  }
+
+  &__btn {
+    min-inline-size: var(--rk-touch-min);
+  }
+}
+
+// Locked state: the user needs a role. Dashed border, no error colour: it is not a fault.
+.rds-locked {
+  display: grid;
+  justify-items: start;
+  gap: var(--rk-sp-03);
+  min-inline-size: 0;
+  padding: var(--rk-sp-06) var(--rk-sp-05);
+  border: 1px dashed var(--cds-border-strong-01);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+
+  &__icon {
+    inline-size: var(--rk-icon-lg);
+    block-size: var(--rk-icon-lg);
+    fill: var(--cds-icon-secondary);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--rk-fs-3);
+    line-height: var(--rk-lh-3);
+    overflow-wrap: anywhere;
+  }
+
+  &__role {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+  }
+
+  &__message {
+    margin: 0;
+    max-inline-size: var(--rk-measure-text);
+    color: var(--cds-text-secondary);
+    font-size: var(--rk-fs-2);
+    line-height: var(--rk-lh-2);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rk-sp-03);
+  }
+}

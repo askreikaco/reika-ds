@@ -1,0 +1,168 @@
+// Sheet: Carbon ComposedModal in two placements. modal = centred dialog (Carbon). bottom = slides up from the
+// bottom edge, full width, with a grab handle and a footer that stays in view. The component picks the placement.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-sheet {
+  // Body and footer take the same side gutter as the Carbon modal header.
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-05;
+    padding-inline: sp.$spacing-05;
+  }
+
+  // Grab handle: only shown in the bottom placement.
+  &__handle {
+    display: none;
+    align-self: center;
+    inline-size: sp.$spacing-07;
+    block-size: 0.25rem;
+    margin-block: sp.$spacing-02 sp.$spacing-03;
+    border-radius: 0.125rem;
+    background: var(--cds-border-strong-01);
+  }
+
+  // Definition list of the values the user is about to confirm.
+  &__confirm {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: sp.$spacing-03 sp.$spacing-05;
+    margin: 0;
+  }
+
+  // Rows are wrappers only: the grid lays out the dt and dd cells.
+  &__confirm-row {
+    display: contents;
+  }
+
+  &__confirm-label {
+    margin: 0;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__confirm-value {
+    margin: 0;
+    overflow-wrap: anywhere;
+    @include type.type-style('body-compact-01');
+  }
+
+  // Footer: buttons at the end edge, wrapping on narrow widths.
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: sp.$spacing-03;
+    padding-block-start: sp.$spacing-05;
+    padding-inline: sp.$spacing-05;
+  }
+
+  &--bottom .rds-sheet__handle {
+    display: block;
+  }
+}
+
+// Bottom placement, on the ComposedModal container (containerClassName). Compound selectors only, so the rule
+// never reaches into Carbon internals by descendant.
+.rds-sheet.rds-sheet--bottom .rds-sheet__container {
+  position: fixed;
+  inset-block-start: auto;
+  inset-block-end: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: 85dvh;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 240ms ease-out;
+}
+
+.rds-sheet.rds-sheet--bottom.is-visible .rds-sheet__container {
+  transform: translate3d(0, 0, 0);
+}
+
+// The footer stays in view while the body scrolls.
+.rds-sheet.rds-sheet--bottom .rds-sheet__footer {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: auto;
+  padding-block-end: sp.$spacing-05;
+  background: var(--cds-layer-01);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-sheet.rds-sheet--bottom .rds-sheet__container {
+    transition: none;
+  }
+}
+
+// Contract 1.0: body scrolls, footer pinned. The container is a column with a bounded height; only the body scrolls.
+.rds-sheet__container {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 90dvh;
+}
+
+.rds-sheet__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rds-sheet__footer {
+  flex: 0 0 auto;
+}
+
+// Error slot: above the footer, announced as an alert. Text wraps; colour is the error token plus the words.
+.rds-sheet__error {
+  margin-inline: sp.$spacing-05;
+  margin-block-start: sp.$spacing-03;
+  padding-inline-start: sp.$spacing-04;
+  border-inline-start: 3px solid var(--cds-support-error);
+  color: var(--cds-text-error);
+  overflow-wrap: anywhere;
+  @include type.type-style('body-compact-01');
+}
+
+// Halves: two equal-width buttons across the footer.
+.rds-sheet__footer--halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  justify-content: stretch;
+
+  > * {
+    inline-size: 100%;
+    min-inline-size: 0;
+    justify-content: center;
+  }
+}
+
+// Small: a narrow dialog for a passive switcher.
+.rds-sheet--sm .rds-sheet__container {
+  max-inline-size: 20rem;
+}
+
+// Panel: full screen on phone, a right-side panel from 42rem up.
+.rds-sheet.rds-sheet--panel .rds-sheet__container {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  block-size: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 42rem) {
+  .rds-sheet.rds-sheet--panel .rds-sheet__container {
+    inset-inline-start: auto;
+    inline-size: min(32rem, 100%);
+  }
+}

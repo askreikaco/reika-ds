@@ -1,0 +1,63 @@
+// Toast: queue region (fixed, bottom) with up to three toasts. The same markup and rules as toast() in @reika-ds/web.
+// Kind is shown by a 4px edge and the role (status or alert), never colour alone.
+// Above the phone bottom tab bar: --rk-bottom-nav-h is set on the page while a bar is shown (below 42rem).
+// Without a bar the region clears only the home-indicator safe area.
+.rds-toast-region {
+  position: fixed;
+  inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + 1rem);
+  inset-inline: 1rem;
+  z-index: var(--rk-z-toast);
+  display: grid;
+  gap: 0.5rem;
+  justify-items: end;
+  pointer-events: none;
+}
+
+.rds-toast {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: min(100%, 36rem);
+  box-sizing: border-box;
+  padding: 0 0 0 1rem;
+  border-radius: var(--rk-radius-card);
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
+  box-shadow: var(--rk-shadow-pop);
+  border-inline-start: 4px solid var(--cds-border-subtle-01);
+
+  &--success { border-inline-start-color: var(--cds-support-success); }
+  &--warning { border-inline-start-color: var(--cds-support-warning); }
+  &--error { border-inline-start-color: var(--cds-support-error); }
+  &--info { border-inline-start-color: var(--cds-support-info); }
+
+  &__body { min-inline-size: 0; padding-block: 0.75rem; }
+  &__title { margin: 0; font-size: var(--rk-fs-2); line-height: var(--rk-lh-2); font-weight: 600; overflow-wrap: anywhere; }
+  &__text { margin: 0.125rem 0 0; font-size: var(--rk-fs-2); line-height: var(--rk-lh-2); overflow-wrap: anywhere; }
+
+  &__action,
+  &__close {
+    min-block-size: var(--rk-touch-min);
+    min-inline-size: var(--rk-touch-min);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  &__action {
+    padding-inline: 0.75rem;
+    color: var(--cds-link-inverse-hover);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  &__close { font-size: var(--rk-fs-4); line-height: 1; }
+
+  &__action:focus-visible,
+  &__close:focus-visible {
+    outline: var(--rk-focus-ring-outer) solid var(--cds-focus-inverse);
+    outline-offset: calc(-1 * var(--rk-focus-ring-outer));
+  }
+}

@@ -1,0 +1,157 @@
+// Toolbar: search, quick chips, filters, sort and columns above a list or table. Carbon controls inside;
+// this file lays them out and keeps every control at a touch-friendly height on phone.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '@carbon/styles/scss/breakpoint' as bp;
+
+.rds-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-03;
+  min-inline-size: 0;
+
+  // Main row: search, phone Filter button and actions in one line that never wraps.
+  &__main {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: sp.$spacing-03;
+    min-inline-size: 0;
+  }
+
+  &__search {
+    inline-size: 100%;
+  }
+
+  &__main &__search {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: sp.$spacing-03;
+  }
+
+  // Quick chips scroll sideways inside their own row, so the page never scrolls sideways.
+  &__chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: sp.$spacing-02;
+    overflow-x: auto;
+    padding-block: 0.125rem;
+    scrollbar-width: thin;
+  }
+
+  // Tag used as a button: the whole chip is the touch target and shows its state with aria-pressed.
+  &__chip.cds--tag {
+    cursor: pointer;
+    flex-shrink: 0;
+    min-block-size: 2rem;
+    margin: 0;
+    border: 0;
+    font: inherit;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp.$spacing-03;
+    min-inline-size: 0;
+  }
+
+  &__count {
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    @include type.type-style('label-01');
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-03;
+    margin-inline-start: auto;
+    min-inline-size: 0;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-03;
+  }
+
+  &__sort {
+    min-inline-size: 10rem;
+  }
+
+  // Phone (below md): search takes a full row, the Filter button the next, actions the last row.
+  @include bp.breakpoint-down(md) {
+    .rds-toolbar__main {
+      flex-wrap: wrap;
+    }
+
+    .rds-toolbar__search {
+      flex: 0 0 100%;
+    }
+
+    .rds-toolbar__filter-button {
+      order: 1;
+    }
+
+    .rds-toolbar__actions {
+      order: 2;
+      flex: 0 0 100%;
+      justify-content: flex-end;
+    }
+  }
+
+  // Compact density: the same controls at Carbon's small size, with tighter gaps.
+  &--compact {
+    gap: sp.$spacing-02;
+
+    .rds-toolbar__controls,
+    .rds-toolbar__filters {
+      gap: sp.$spacing-02;
+    }
+  }
+}
+
+// Toolbar 1.0: count badge on the phone Filter button, active filter chips and Clear filters (React Toolbar).
+.rds-toolbar {
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--rk-icon-md);
+    block-size: var(--rk-icon-md);
+    margin-inline-start: sp.$spacing-02;
+    padding-inline: sp.$spacing-01;
+    border-radius: var(--rk-radius-pill);
+    background: var(--cds-button-primary);
+    color: var(--cds-text-on-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-02;
+  }
+
+  &__chip {
+    min-block-size: 2.75rem;
+  }
+
+  &__clear {
+    min-block-size: 2.75rem;
+  }
+}
+

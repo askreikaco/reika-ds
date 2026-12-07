@@ -1,0 +1,34 @@
+// FormActions: sticky bottom action bar. From md the primary action sits on the right; on phone the buttons stack
+// full width, primary on top.
+@use 'sass:map';
+@use '@carbon/styles/scss/spacing' as sp;
+@use '../tokens' as tk;
+
+.rds-form-actions {
+  // Sticky above the phone bottom nav: --rk-bottom-nav-h (the bar's height plus the safe area) is set on :root only
+  // when a bar is shown (_bottom-bar.scss). With no bar, the bottom edge is the safe area alone.
+  position: sticky;
+  inset-block-end: var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px));
+  z-index: map.get(tk.$z-layers, 'sticky');
+  display: flex;
+  flex-direction: column-reverse;
+  gap: sp.$spacing-03;
+  box-sizing: border-box;
+  padding: sp.$spacing-04 sp.$spacing-05;
+  border-block-start: 0.0625rem solid var(--cds-border-subtle-01);
+  background: var(--cds-background);
+
+  > * {
+    inline-size: 100%;
+  }
+
+  @media (min-width: tk.$breakpoint-md) {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+
+    > * {
+      inline-size: auto;
+    }
+  }
+}

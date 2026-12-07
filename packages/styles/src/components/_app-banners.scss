@@ -1,0 +1,55 @@
+// OfflineBanner and UpdateToast: presentational strips, fixed above the bottom edge (or top for offline).
+@use 'sass:map';
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as tk;
+
+.rds-offline-banner {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: map.get(tk.$z-layers, 'bar');
+  padding: sp.$spacing-03 sp.$spacing-05;
+  background: var(--cds-support-warning);
+  color: var(--cds-text-primary);
+
+  &__text {
+    margin: 0;
+    @include type.type-style('body-compact-01');
+  }
+}
+
+.rds-update-toast {
+  position: fixed;
+  z-index: map.get(tk.$z-layers, 'toast');
+  inset-inline: sp.$spacing-05;
+  inset-block-end: sp.$spacing-05;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: sp.$spacing-03 sp.$spacing-05;
+  max-inline-size: tk.$measure-form;
+  margin-inline: auto;
+  padding: sp.$spacing-04 sp.$spacing-05;
+  // The inverse pair (as the Toast): readable in light and dark, the text is the inverse text colour.
+  background: var(--cds-background-inverse);
+  color: var(--cds-text-inverse);
+  box-shadow: tk.$shadow-pop;
+
+  &__text {
+    margin: 0;
+    @include type.type-style('body-compact-02');
+  }
+
+  &__actions {
+    display: flex;
+    gap: sp.$spacing-03;
+  }
+
+  // Dismiss (tertiary) on the inverse surface: inverse text and outline, so it reads in light and dark.
+  .cds--btn--tertiary {
+    color: var(--cds-text-inverse);
+    border-color: var(--cds-text-inverse);
+    background: transparent;
+  }
+}
