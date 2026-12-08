@@ -3,7 +3,7 @@ import { DismissibleTag, Tag } from '@carbon/react';
 import { Avatar } from '../Avatar/Avatar.js';
 
 // ok, err and grey are the kind names; good, bad and neutral stay for existing callers (same colours).
-export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool' | 'caution' | 'ok' | 'err' | 'grey';
+export type StatusTone = 'good' | 'bad' | 'warn' | 'info' | 'neutral' | 'cool' | 'caution' | 'ok' | 'err' | 'grey' | 'purple';
 export type StatusTagSize = 'sm' | 'md' | 'lg';
 
 // Tone -> Carbon Tag type. warn uses magenta, the Carbon colour for warnings.
@@ -19,6 +19,7 @@ export const STATUS_TONE_TYPE = {
   ok: 'green',
   err: 'red',
   grey: 'gray',
+  purple: 'purple',
 } as const satisfies Record<StatusTone, string>;
 
 export interface StatusTagLabels {

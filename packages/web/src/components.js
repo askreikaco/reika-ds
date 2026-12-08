@@ -29,7 +29,7 @@ export function iconButton(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // tag: short label. Tones carry meaning with a border and a dot, never colour alone (text stays primary).
 // ---------------------------------------------------------------------------------------------------------------
-const TONES = ['gray', 'info', 'success', 'warning', 'error', 'accent', 'caution'];
+const TONES = ['gray', 'info', 'success', 'warning', 'error', 'accent', 'caution', 'purple'];
 // Kind names (ok, warn, err, grey) map to the same tones as the React StatusTag.
 const TONE_ALIAS = { ok: 'success', warn: 'warning', err: 'error', grey: 'gray' };
 /** Removable tag: the × button has an accessible name (remove.label) and posts/clicks as the caller's markup says. */
@@ -42,7 +42,7 @@ function removeButton(r) {
  * @param {string|object} text
  * @param {{ tone?: string, size?: 'sm'|'md', as?: 'span'|'button', pressed?: boolean, attrs?: object,
  *   person?: { name: string, src?: string }, remove?: { label: string, attrs?: object } }} [o]
- *   tone: gray|info|success|warning|error|accent|caution (or kind names ok|warn|err|grey). person: a chip with an avatar lead.
+ *   tone: gray|info|success|warning|error|accent|caution|purple (or kind names ok|warn|err|grey). person: a chip with an avatar lead.
  *   remove: adds the × button (aria-label = remove.label). Its attrs go on the button (e.g. data-rds-remove).
  */
 export function tag(text, o = {}) {

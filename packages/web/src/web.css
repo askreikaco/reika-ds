@@ -165,6 +165,7 @@
 .rds-tag--warning { --rds-tone: var(--cds-support-warning); }
 .rds-tag--error { --rds-tone: var(--cds-support-error); }
 .rds-tag--accent { --rds-tone: var(--cds-interactive); }
+.rds-tag--purple { --rds-tone: var(--cds-tag-color-purple); }
 /* Visual height is 24px (md, the same as a plain tag); the touch target is 44px and comes from a centred ::before, not
    from padding or min-height (touch size is not visual size). Removable and toggle tags are overflow visible so it is not
    clipped. The remove control is 16px. */
