@@ -370,6 +370,16 @@ describe('charts, code and logs', () => {
     expect(container.querySelector('polyline')).not.toBeNull();
   });
 
+  it('Sparkline: default is not filled; fill adds the modifier and keeps the stretched viewBox', () => {
+    const { container, rerender } = render(<Sparkline values={[1, 5, 3]} label="Example trend" />);
+    const svg = container.querySelector('svg.rds-spark');
+    expect(svg).not.toHaveClass('rds-spark--fill');
+    expect(svg).toHaveAttribute('preserveAspectRatio', 'none');
+    rerender(<Sparkline values={[1, 5, 3]} label="Example trend" fill />);
+    expect(container.querySelector('svg.rds-spark')).toHaveClass('rds-spark--fill');
+    expect(container.querySelector('svg.rds-spark')).toHaveAttribute('viewBox', '0 0 100 24');
+  });
+
   it('CodeSnippet: the code is in a labelled pre; copy shows the copied state', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

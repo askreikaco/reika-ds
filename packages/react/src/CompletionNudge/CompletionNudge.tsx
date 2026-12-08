@@ -19,12 +19,28 @@ export interface CompletionNudgeProps {
   action?: { label: string; href: string };
   /** Router adapter for the links (same as ListRow linkAs). */
   linkAs?: LinkComponent;
+  /** false (default): bar, steps and action. true: one line, "<title> <percent>% complete" and the action as an inline link; the steps are not shown. */
+  compact?: boolean;
 }
 
 // Progress nudge: a bar with the percent, the next steps as links and one optional action. One primary action only.
-export function CompletionNudge({ title, percent, steps, action, linkAs }: CompletionNudgeProps) {
+export function CompletionNudge({ title, percent, steps, action, linkAs, compact = false }: CompletionNudgeProps) {
   const Link = linkAs ?? DefaultLink;
   const value = Math.min(100, Math.max(0, Math.round(Number.isFinite(percent) ? percent : 0)));
+  if (compact) {
+    return (
+      <section className="rds-nudge rds-nudge--compact">
+        <p className="rds-nudge__line">
+          {title} <span className="rds-nudge__percent">{value}% complete</span>
+        </p>
+        {action ? (
+          <Link href={action.href} className="rds-nudge__link">
+            {action.label}
+          </Link>
+        ) : null}
+      </section>
+    );
+  }
   return (
     <section className="rds-nudge">
       <Progress kind="bar" value={value} label={typeof title === 'string' ? title : undefined} helper={`${value}%`} />

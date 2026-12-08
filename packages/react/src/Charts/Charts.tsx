@@ -65,13 +65,21 @@ function Legend({ items }: { items: string[] }) {
   );
 }
 
-// Sparkline: a line in a small box with no axes. Inline in a Stat or a table cell.
-export function Sparkline({ values, label }: { values: number[]; label: string }) {
+export interface SparklineProps {
+  values: number[];
+  /** Accessible name of the line. */
+  label: string;
+  /** false (default): 4rem wide, inline in a Stat or a table cell. true: spans the full width of its container (height unchanged). */
+  fill?: boolean;
+}
+
+// Sparkline: a line in a small box with no axes. Inline in a Stat or a table cell, or full width with fill.
+export function Sparkline({ values, label, fill = false }: SparklineProps) {
   const w = 100;
   const h = 24;
   const pts = toPoints(values, w, h);
   return (
-    <svg className="rds-spark" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} preserveAspectRatio="none">
+    <svg className={`rds-spark${fill ? ' rds-spark--fill' : ''}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} preserveAspectRatio="none">
       {pts ? <polyline className="rds-chart__stroke1 rds-spark__line" points={pts} fill="none" /> : null}
     </svg>
   );

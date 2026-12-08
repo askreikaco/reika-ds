@@ -55,9 +55,17 @@ export function PromotedPatternsPage() {
         <Cell label="ring with badge">
           <CompletionRing name="Example Person" percent={60} badge={2} />
         </Cell>
+        <Cell label="ring with badge, info tone">
+          <CompletionRing name="Example Person" percent={60} badge={2} badgeTone="info" />
+        </Cell>
         <Cell label="nudge">
           <div className="catalog__wide">
             <CompletionNudge title="Example profile" percent={60} steps={[{ label: 'Example step', href: '#/progress' }]} action={{ label: 'Example continue', href: '#/progress' }} />
+          </div>
+        </Cell>
+        <Cell label="nudge, compact">
+          <div className="catalog__wide">
+            <CompletionNudge title="Example profile" percent={60} action={{ label: 'Example continue', href: '#/progress' }} compact />
           </div>
         </Cell>
       </Section>
