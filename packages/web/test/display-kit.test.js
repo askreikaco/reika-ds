@@ -91,6 +91,10 @@ describe('tag kinds, person chip and remove (web)', () => {
     expect(W.tag('x', { tone: 'caution' })).toContain('rds-tag--caution');
   });
 
+  it('purple is a tag tone (Carbon purple token, same name as the React tone)', () => {
+    expect(W.tag('x', { tone: 'purple' })).toContain('rds-tag--purple');
+  });
+
   it('remove: the × button carries an accessible name', () => {
     const html = W.tag('Example', { remove: { label: 'Example remove' } });
     expect(html).toContain('aria-label="Example remove"');

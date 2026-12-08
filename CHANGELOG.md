@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.5
+
+- Added (React and web): `purple` StatusTag tone. React `tone="purple"` uses the Carbon Tag type `purple`; web `tag({ tone: 'purple' })` uses `.rds-tag--purple` with the Carbon `--cds-tag-color-purple` token.
+- Fixed (React, ListRow, styles): the row start inset is one value, 1rem (`$spacing-05`), from Carbon's contained-list content padding. It was doubled to 2rem on phone (the row and the content both added 1rem), so titles started at 32px. Titles now start at 16px in every variant, and the group header aligns with them. Consumers can drop page overrides of `.rds-list-row` padding that existed to undo the double inset.
+- Note: release assets include `reika-ds-react-<v>.tgz`. Its `@reika-ds/styles` dependency is rewritten to the matching release-asset URL by design, so the tarball installs without a registry.
+
 ## 1.0.4
 
 - New (WORKFORCE, @reika-ds/data): remote records may carry `deleted: true`; applyRemote removes the local row when the delete is newer or equal, and skips it otherwise.

@@ -41,6 +41,7 @@ describe('StatusTag', () => {
     ['neutral', 'gray'],
     ['cool', 'cool-gray'],
     ['caution', 'gray'],
+    ['purple', 'purple'],
   ])('tone %s maps to Carbon type %s', (tone, type) => {
     expect(STATUS_TONE_TYPE[tone]).toBe(type);
     const { container, unmount } = render(<StatusTag tone={tone}>Example status</StatusTag>);
