@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.1.0
+
+- New (React and styles): `PersonHeader` (name, avatar or initials, meta line, status tags, actions, optional back link). Phone: actions are a full-width row below.
+- New (React and styles): `ListPage` (PageHeader with `count` and `countLabel`, Toolbar, body or StateBlock for loading, error and empty; `fullBleedPhone` lets the list run edge to edge on phone).
+- New (React and styles): `DetailPage` (PersonHeader-style header, line `tabs`, side card `aside`). `layout` is `'aside'` by default (two columns from lg, aside sticky; aside above the content on phone) or `'stacked'` (one column, aside above the content). The stacked and phone order gets a `$spacing-05` gap between the aside card and the tab content.
+- Changed: CSS bundle baseline rises by about 3.7 KB for the three new parts (owner-approved 2026-12-08). Consumers that pin the bundle size see the new size after upgrading.
+
 ## 1.0.5
 
 - Added (React and web): `purple` StatusTag tone. React `tone="purple"` uses the Carbon Tag type `purple`; web `tag({ tone: 'purple' })` uses `.rds-tag--purple` with the Carbon `--cds-tag-color-purple` token.

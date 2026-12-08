@@ -83,6 +83,9 @@ class and adds no visuals. The shell parts (Header, SideNav, Content) stay on `@
 | Toggle | `Toggle` | Same props. |
 | Accordion, AccordionItem | `Accordion`, `AccordionItem` | Same props. |
 | (none) | `HelperText` | Carbon helper-text-01 type. |
+| (none) | `PersonHeader` | Person title block with avatar, meta, tags and actions. Not a Carbon component. |
+| (none) | `ListPage` | Page header, toolbar, and loading, error and empty states around a list. Not a Carbon component. |
+| (none) | `DetailPage` | Header, line tabs and an aside card; `layout` `'aside'` (default) or `'stacked'`. Not a Carbon component. |
 
 Not wrapped yet (apps may keep importing Carbon): Dropdown, Checkbox, TextArea, RadioButton, Table family, Tabs family,
 Breadcrumb, Pagination, Toggletip, and the shell parts.
