@@ -145,6 +145,11 @@ $chart-fallback: interactive, support-success, support-warning, support-error, i
   block-size: sp.$spacing-06;
   overflow: visible;
 
+  // fill: full container width; preserveAspectRatio="none" stretches the line, the height stays.
+  &--fill {
+    inline-size: 100%;
+  }
+
   &__line {
     fill: none;
     stroke-width: 2;

@@ -23,4 +23,21 @@ describe('CompletionNudge', () => {
     expect(container.querySelector('.rds-nudge__steps')).toBeNull();
     expect(container.querySelector('.rds-nudge__cta')).toBeNull();
   });
+
+  it('compact: one line with the percent and an inline action, no bar and no steps', () => {
+    const { container } = render(
+      <CompletionNudge
+        title="Example profile"
+        percent={40}
+        steps={[{ label: 'Example step one', href: '/example/one' }]}
+        action={{ label: 'Example continue', href: '/example/continue' }}
+        compact
+      />,
+    );
+    expect(container.querySelector('.rds-nudge--compact')).not.toBeNull();
+    expect(container.querySelector('.rds-nudge__line')).toHaveTextContent('Example profile 40% complete');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Example step one' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Example continue' })).toHaveAttribute('href', '/example/continue');
+  });
 });

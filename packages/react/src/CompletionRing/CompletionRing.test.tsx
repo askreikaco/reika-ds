@@ -20,4 +20,17 @@ describe('CompletionRing', () => {
     render(<CompletionRing name="Example Person" percent={10} badge={3} />);
     expect(screen.getByText('3')).toHaveClass('rds-completion__badge');
   });
+
+  it('badge tone defaults to error; badgeTone adds the matching modifier', () => {
+    const { rerender } = render(<CompletionRing name="Example Person" percent={10} badge={3} />);
+    expect(screen.getByText('3')).toHaveClass('rds-completion__badge--error');
+    rerender(<CompletionRing name="Example Person" percent={10} badge={3} badgeTone="info" />);
+    expect(screen.getByText('3')).toHaveClass('rds-completion__badge--info');
+    expect(screen.getByText('3')).not.toHaveClass('rds-completion__badge--error');
+  });
+
+  it.each(['neutral', 'success'] as const)('badgeTone %s adds its modifier', (tone) => {
+    render(<CompletionRing name="Example Person" percent={10} badge={1} badgeTone={tone} />);
+    expect(screen.getByText('1')).toHaveClass(`rds-completion__badge--${tone}`);
+  });
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Added (HR, React and styles): `Sparkline` `fill` prop. `fill` spans the full width of its container (height unchanged). Default unchanged (4rem).
+- Added (HR, React and styles): `CompletionRing` `badgeTone` prop: `error` (default), `info`, `neutral` or `success`. Default unchanged.
+- Added (HR, React and styles): `CompletionNudge` `compact` prop: one line, "<title> <percent>% complete" and the action as an inline link. Steps are not shown in compact. Default unchanged.
+- Note: requested by HR adoption in reika-app; defaults unchanged.
+
 ## 1.2.0
 
 - New (HR, React): `Toolbar` `download` prop: an icon button after the filter button (CSV of the visible rows). Extends the existing Toolbar; `actions` still holds Add.

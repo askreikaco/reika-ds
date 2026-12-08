@@ -171,6 +171,9 @@ export function DisplayKitPage() {
         <div className="catalog__row">
           <Sparkline label="Xu hướng 7 ngày" values={[3, 5, 4, 6, 8, 7, 9]} />
         </div>
+        <Card title="Example sparkline, fill">
+          <Sparkline fill label="Example trend, full width" values={[3, 5, 4, 6, 8, 7, 9]} />
+        </Card>
         <BarChart label="Số hồ sơ theo tháng" data={[{ label: 'Tháng 9', value: 12 }, { label: 'Tháng 10', value: 18 }, { label: 'Tháng 11', value: 9 }]} />
         <LineChart label="Thu và chi" xLabels={['T9', 'T10', 'T11']} series={[{ name: 'Thu', values: [4, 6, 5] }, { name: 'Chi', values: [3, 4, 6] }]} />
         <DonutChart label="Trạng thái hồ sơ" data={[{ label: 'Đã duyệt', value: 60 }, { label: 'Chờ', value: 30 }, { label: 'Từ chối', value: 10 }]} center="100" />

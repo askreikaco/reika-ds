@@ -129,6 +129,7 @@ export type { CodeSnippetProps, CodeSnippetLabels } from './CodeSnippet/CodeSnip
 export { LogView } from './LogView/LogView.js';
 export type { LogViewProps, LogRow, LogLevel } from './LogView/LogView.js';
 export { Sparkline, BarChart, LineChart, DonutChart, StackedBarChart } from './Charts/Charts.js';
+export type { SparklineProps } from './Charts/Charts.js';
 export type {
   ChartDatum,
   ChartSeries,
@@ -222,7 +223,7 @@ export type { MonthCountCalendarProps, MonthCountCalendarLabels, DayCount } from
 export { InlineEditGroup, InlineEditSection } from './InlineEditSection/InlineEditSection.js';
 export type { InlineEditSectionProps, InlineEditLabels } from './InlineEditSection/InlineEditSection.js';
 export { CompletionRing, completionPercent } from './CompletionRing/CompletionRing.js';
-export type { CompletionRingProps } from './CompletionRing/CompletionRing.js';
+export type { CompletionRingProps, CompletionBadgeTone } from './CompletionRing/CompletionRing.js';
 export { CompletionNudge } from './CompletionNudge/CompletionNudge.js';
 export type { CompletionNudgeProps, CompletionNudgeStep } from './CompletionNudge/CompletionNudge.js';
 export { PresetChips } from './PresetChips/PresetChips.js';
