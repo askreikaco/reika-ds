@@ -128,8 +128,18 @@ export { CodeSnippet } from './CodeSnippet/CodeSnippet.js';
 export type { CodeSnippetProps, CodeSnippetLabels } from './CodeSnippet/CodeSnippet.js';
 export { LogView } from './LogView/LogView.js';
 export type { LogViewProps, LogRow, LogLevel } from './LogView/LogView.js';
-export { Sparkline, BarChart, LineChart, DonutChart } from './Charts/Charts.js';
-export type { ChartDatum, ChartSeries, ChartLabels, BarChartProps, LineChartProps, DonutChartProps } from './Charts/Charts.js';
+export { Sparkline, BarChart, LineChart, DonutChart, StackedBarChart } from './Charts/Charts.js';
+export type {
+  ChartDatum,
+  ChartSeries,
+  ChartLabels,
+  BarChartProps,
+  BarOrientation,
+  BarSort,
+  LineChartProps,
+  DonutChartProps,
+  StackedBarChartProps,
+} from './Charts/Charts.js';
 export type { CardGridProps } from './CardGrid/CardGrid.js';
 export { Tip } from './Tip/Tip.js';
 export type { TipProps, TipVariant, TipAlign, TipLabels } from './Tip/Tip.js';
@@ -207,3 +217,13 @@ export { ListPage } from './ListPage/ListPage.js';
 export type { ListPageProps, ListPageState } from './ListPage/ListPage.js';
 export { DetailPage } from './DetailPage/DetailPage.js';
 export type { DetailPageProps, DetailPageTab } from './DetailPage/DetailPage.js';
+export { MonthCountCalendar, isoDate, monthCells, todayIso } from './MonthCountCalendar/MonthCountCalendar.js';
+export type { MonthCountCalendarProps, MonthCountCalendarLabels, DayCount } from './MonthCountCalendar/MonthCountCalendar.js';
+export { InlineEditGroup, InlineEditSection } from './InlineEditSection/InlineEditSection.js';
+export type { InlineEditSectionProps, InlineEditLabels } from './InlineEditSection/InlineEditSection.js';
+export { CompletionRing, completionPercent } from './CompletionRing/CompletionRing.js';
+export type { CompletionRingProps } from './CompletionRing/CompletionRing.js';
+export { CompletionNudge } from './CompletionNudge/CompletionNudge.js';
+export type { CompletionNudgeProps, CompletionNudgeStep } from './CompletionNudge/CompletionNudge.js';
+export { PresetChips } from './PresetChips/PresetChips.js';
+export type { PresetChipsProps, PresetChip } from './PresetChips/PresetChips.js';

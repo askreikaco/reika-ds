@@ -162,4 +162,16 @@ describe('Toolbar', () => {
     expect(screen.queryByRole('group', { name: 'Active filters' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
   });
+
+  it('download: an icon button after the filter button calls onDownload', () => {
+    const onDownload = vi.fn();
+    render(<Toolbar search={{ value: '', onChange: () => {} }} download={{ label: 'Example download', onDownload }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Example download' }));
+    expect(onDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it('no download prop: no download button is rendered', () => {
+    render(<Toolbar search={{ value: '', onChange: () => {} }} />);
+    expect(screen.queryByRole('button', { name: 'Example download' })).toBeNull();
+  });
 });

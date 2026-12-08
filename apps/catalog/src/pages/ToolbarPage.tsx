@@ -52,6 +52,13 @@ export function ToolbarPage() {
           </div>
         </Cell>
       </Section>
+      <Section title="Download">
+        <Cell label="download icon, after the filter button">
+          <div className="catalog__wide">
+            <Toolbar search={{ value: '', onChange: () => {} }} download={{ label: 'Example download', onDownload: () => {} }} actions={<span>Example add</span>} />
+          </div>
+        </Cell>
+      </Section>
     </>
   );
 }

@@ -1,0 +1,134 @@
+// MonthCountCalendar: month grid, a count badge per day (two series), selected and today markers. Days are 44px touch targets.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as *;
+
+.rds-mcal {
+  display: grid;
+  gap: sp.$spacing-04;
+  min-inline-size: 0;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp.$spacing-03;
+  }
+
+  &__title {
+    color: var(--cds-text-primary);
+    text-align: center;
+    @include type.type-style('heading-03');
+  }
+
+  &__grid {
+    display: grid;
+    gap: sp.$spacing-01;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: sp.$spacing-01;
+  }
+
+  &__weekday {
+    color: var(--cds-text-secondary);
+    text-align: center;
+    @include type.type-style('label-01');
+  }
+
+  &__cell,
+  &__pad {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  &__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: $touch-min;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('body-compact-01');
+
+    &:hover {
+      background: var(--cds-layer-hover-01);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+
+    &--today {
+      border-color: var(--cds-border-strong-01);
+    }
+
+    &--selected {
+      background: var(--cds-highlight);
+      color: var(--cds-text-primary);
+      border-color: var(--cds-interactive);
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: sp.$spacing-04;
+    padding-inline: sp.$spacing-01;
+    color: var(--cds-text-on-color);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
+
+    &--a {
+      background: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive)));
+    }
+
+    &--b {
+      background: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+      color: var(--cds-text-primary);
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp.$spacing-02 sp.$spacing-05;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: sp.$spacing-02;
+    }
+  }
+
+  &__swatch {
+    display: inline-block;
+    inline-size: sp.$spacing-03;
+    block-size: sp.$spacing-03;
+
+    &--a {
+      background: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive)));
+    }
+
+    &--b {
+      background: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+    }
+  }
+}

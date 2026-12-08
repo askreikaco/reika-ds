@@ -24,7 +24,9 @@ const bundle = dist('reika-ds.css');
 // SegmentedControl wrap, dismissible tag close target. The guard still catches unplanned drift.
 // Re-baselined in 1.0.3 (was 220607): file upload single mode, progress and status line; badge offset; form-actions sticky above the bottom nav; upload and badge fills on the primary button token.
 // Re-baselined for the prototype PersonHeader, ListPage and DetailPage CSS (about 3.7 KB): 227279 bytes.
-const BUNDLE_BYTES_BEFORE = 227279;
+// Re-baselined for the HR promotion (Charts horizontal, diverging and comparison, StackedBarChart, MonthCountCalendar,
+// InlineEditSection, CompletionRing and CompletionNudge, PresetChips, Toolbar download) on top of the PersonHeader baseline: 236142 bytes.
+const BUNDLE_BYTES_BEFORE = 236142;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {

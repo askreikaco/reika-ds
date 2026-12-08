@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Button, Dropdown, OverflowMenu, OverflowMenuItem, Search, Tag } from '@carbon/react';
-import { Column, Filter } from '@carbon/icons-react';
+import { Column, Download, Filter } from '@carbon/icons-react';
 import { Sheet } from '../Sheet/Sheet.js';
 import { useIsPhone } from '../internal/useIsPhone.js';
 
@@ -46,6 +46,8 @@ export interface ToolbarProps {
   activeFilters?: Array<{ id: string; label: string; onRemove?: () => void }>;
   /** Clear filters button, shown with the chips. */
   onClearFilters?: () => void;
+  /** Icon button that downloads the visible rows (for example CSV). In the search row, after the filter button. */
+  download?: { label: string; onDownload: () => void };
   sort?: { options: ToolbarOption[]; value: string; onChange: (id: string) => void };
   /** Column visibility: each option toggles its id in value. */
   columns?: { options: ToolbarOption[]; value: string[]; onChange: (ids: string[]) => void };
@@ -69,6 +71,7 @@ export function Toolbar({
   onClearFilters,
   sort,
   columns,
+  download,
   actions,
   count,
   density = 'default',
@@ -90,7 +93,10 @@ export function Toolbar({
       </Button>
     ) : null;
   const filterControl = filters && !phone ? <div className="rds-toolbar__filters">{filters}</div> : null;
-  const showMain = Boolean(search || actions || phoneFilterButton);
+  const downloadButton = download ? (
+    <Button kind="ghost" size={size} hasIconOnly renderIcon={Download} iconDescription={download.label} tooltipPosition="bottom" onClick={download.onDownload} className="rds-toolbar__download" />
+  ) : null;
+  const showMain = Boolean(search || actions || phoneFilterButton || downloadButton);
 
   return (
     <div className={`rds-toolbar rds-toolbar--${density}`}>
@@ -110,6 +116,7 @@ export function Toolbar({
             />
           ) : null}
           {phoneFilterButton}
+          {downloadButton}
           {actions ? <div className="rds-toolbar__actions">{actions}</div> : null}
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 // Plain SVG charts (no chart library). Colours: var(--rk-chart-1..5) through CSS classes, never raw colour in code.
 // Every chart has an accessible table fallback (a details element with the same data), and a legend with swatches.
@@ -86,34 +86,142 @@ function toPoints(values: number[], w: number, h: number): string {
   return values.map((v, i) => `${(i * step).toFixed(2)},${(h - ((v - min) / span) * h).toFixed(2)}`).join(' ');
 }
 
+export type BarOrientation = 'vertical' | 'horizontal';
+export type BarSort = 'none' | 'desc' | 'asc';
+
 export interface BarChartProps {
   data: ChartDatum[];
   /** Accessible name of the chart. */
   label: string;
   labels?: ChartLabels;
+  /** vertical (default): columns from zero. horizontal: one row per category, labels on the left. */
+  orientation?: BarOrientation;
+  /** Order of the categories: none keeps the data order (default), desc largest first, asc smallest first. */
+  sort?: BarSort;
+  /** horizontal only: values may be negative; bars grow left or right of a centre line (diverging). */
+  diverging?: boolean;
+  /** vertical only: one dashed comparison line on the same scale, one value per datum (for example last year). */
+  comparison?: ChartSeries;
+  /** Legend name of the bars (vertical only, with comparison). Default: the value label. */
+  barName?: string;
 }
 
-// Vertical bars from zero. Bar heights are shares of the largest value (a viewBox, so it scales with the card).
-export function BarChart({ data, label, labels }: BarChartProps) {
+function sortData(data: ChartDatum[], sort: BarSort): ChartDatum[] {
+  if (sort === 'none') return data;
+  const sign = sort === 'desc' ? -1 : 1;
+  return [...data].sort((a, b) => sign * (a.value - b.value));
+}
+
+// Horizontal bars (plain rows: label, track, bar). Diverging: the centre line is 50 %, the largest absolute value fills half the track.
+function HorizontalBars({ data, label, diverging, labels }: { data: ChartDatum[]; label: string; diverging: boolean; labels: Required<ChartLabels> }) {
+  const max = Math.max(1, ...data.map((d) => Math.abs(d.value)));
+  return (
+    <figure className="rds-chart rds-chart--hbar">
+      <ul className={`rds-hbar${diverging ? ' rds-hbar--diverging' : ''}`} aria-label={label}>
+        {data.map((d) => {
+          const size = (Math.abs(d.value) / max) * (diverging ? 50 : 100);
+          const start = diverging ? (d.value < 0 ? 50 - size : 50) : 0;
+          return (
+            <li key={d.label} className="rds-hbar__row">
+              <span className="rds-hbar__label">{d.label}</span>
+              <span className="rds-hbar__track">
+                <span
+                  className={`rds-hbar__fill${d.value < 0 ? ' rds-hbar__fill--negative' : ''}`}
+                  style={{ '--rds-bar-start': String(start), '--rds-bar-size': String(size) } as CSSProperties}
+                />
+              </span>
+              <span className="rds-chart__num rds-hbar__value">{d.value.toLocaleString('vi-VN')}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <FallbackTable head={[labels.category, labels.value]} rows={data.map((d) => [d.label, d.value.toLocaleString('vi-VN')])} labels={labels} />
+    </figure>
+  );
+}
+
+// Bars: vertical columns from zero (optionally with one dashed comparison line on the same scale), or horizontal rows.
+// Sort and diverging are options of the same chart. Bar heights are shares of the largest value (a viewBox, so it scales with the card).
+export function BarChart({ data, label, labels, orientation = 'vertical', sort = 'none', diverging = false, comparison, barName }: BarChartProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
-  const max = Math.max(1, ...data.map((d) => d.value));
+  const rows = sortData(data, sort);
+  if (orientation === 'horizontal') {
+    return <HorizontalBars data={rows} label={label} diverging={diverging} labels={L} />;
+  }
+  const values = [...rows.map((d) => d.value), ...(comparison?.values ?? [])];
+  const max = Math.max(1, ...values);
   const w = 100;
   const h = 60;
-  const band = data.length ? w / data.length : w;
+  const band = rows.length ? w / rows.length : w;
+  const compare = comparison
+    ? rows.map((_, i) => `${(i * band + band / 2).toFixed(2)},${(h - ((Math.max(0, comparison.values[i] ?? 0)) / max) * (h - 2)).toFixed(2)}`).join(' ')
+    : '';
   return (
     <figure className="rds-chart">
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} preserveAspectRatio="none" className="rds-chart__svg">
-        {data.map((d, i) => {
+        {rows.map((d, i) => {
           const bh = (Math.max(0, d.value) / max) * (h - 2);
           return <rect key={d.label} className="rds-chart__fill1" x={i * band + band * 0.2} y={h - bh} width={band * 0.6} height={bh} />;
         })}
+        {comparison ? <polyline className="rds-chart__stroke2 rds-chart__line rds-chart__dash" points={compare} /> : null}
       </svg>
       <ul className="rds-chart__axis" aria-hidden="true">
-        {data.map((d) => (
+        {rows.map((d) => (
           <li key={d.label}>{d.label}</li>
         ))}
       </ul>
-      <FallbackTable head={[L.category, L.value]} rows={data.map((d) => [d.label, d.value.toLocaleString('vi-VN')])} labels={L} />
+      {comparison ? (
+        <Legend items={[barName ?? L.value, comparison.name]} />
+      ) : null}
+      <FallbackTable
+        head={comparison ? [L.category, L.value, comparison.name] : [L.category, L.value]}
+        rows={rows.map((d, i) => (comparison ? [d.label, d.value.toLocaleString('vi-VN'), (comparison.values[i] ?? 0).toLocaleString('vi-VN')] : [d.label, d.value.toLocaleString('vi-VN')]))}
+        labels={L}
+      />
+    </figure>
+  );
+}
+
+export interface StackedBarChartProps {
+  /** One column per category, in order. */
+  categories: string[];
+  /** Up to five stacked parts; values[i] is the part's value in categories[i]. Values are positive. */
+  series: ChartSeries[];
+  label: string;
+  labels?: ChartLabels;
+}
+
+// Stacked columns: each column is the sum of its parts, one colour per series (legend names them, the table holds every value).
+export function StackedBarChart({ categories, series, label, labels }: StackedBarChartProps) {
+  const L = { ...DEFAULT_LABELS, ...labels };
+  const w = 100;
+  const h = 60;
+  const band = categories.length ? w / categories.length : w;
+  const totals = categories.map((_, i) => series.slice(0, MAX_SERIES).reduce((sum, s) => sum + Math.max(0, s.values[i] ?? 0), 0));
+  const max = Math.max(1, ...totals);
+  return (
+    <figure className="rds-chart">
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} preserveAspectRatio="none" className="rds-chart__svg">
+        {categories.map((cat, i) => {
+          let base = h;
+          return series.slice(0, MAX_SERIES).map((s, j) => {
+            const bh = (Math.max(0, s.values[i] ?? 0) / max) * (h - 2);
+            base -= bh;
+            return <rect key={`${cat}-${s.name}`} className={`rds-chart__fill${j + 1}`} x={i * band + band * 0.2} y={base} width={band * 0.6} height={bh} />;
+          });
+        })}
+      </svg>
+      <ul className="rds-chart__axis" aria-hidden="true">
+        {categories.map((c) => (
+          <li key={c}>{c}</li>
+        ))}
+      </ul>
+      <Legend items={series.map((s) => s.name)} />
+      <FallbackTable
+        head={[L.category, ...series.map((s) => s.name)]}
+        rows={categories.map((c, i) => [c, ...series.map((s) => (s.values[i] ?? 0).toLocaleString('vi-VN'))])}
+        labels={L}
+      />
     </figure>
   );
 }

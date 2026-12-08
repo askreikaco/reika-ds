@@ -27,6 +27,7 @@ import { ButtonsPage } from './pages/ButtonsPage';
 import { PersonHeaderPage } from './pages/PersonHeaderPage';
 import { ListPagePage } from './pages/ListPagePage';
 import { DetailPagePage } from './pages/DetailPagePage';
+import { PromotedPatternsPage } from './pages/PromotedPatternsPage';
 
 export interface Route {
   slug: string;
@@ -66,6 +67,7 @@ export const routes: Route[] = [
   { slug: 'person-header', title: 'PersonHeader', Page: PersonHeaderPage },
   { slug: 'list-page', title: 'ListPage', Page: ListPagePage },
   { slug: 'detail-page', title: 'DetailPage', Page: DetailPagePage },
+  { slug: 'promoted-patterns', title: 'Charts, calendar, inline edit, completion, chips', Page: PromotedPatternsPage },
 ];
 
 // Hash routes: #/<slug>. Unknown or empty hash shows the first page.
