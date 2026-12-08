@@ -24,6 +24,9 @@ import { CarbonPartsPage } from './pages/CarbonPartsPage';
 import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages/Shell2Pages';
 import { DisplayKitPage } from './pages/DisplayKitPage';
 import { ButtonsPage } from './pages/ButtonsPage';
+import { PersonHeaderPage } from './pages/PersonHeaderPage';
+import { ListPagePage } from './pages/ListPagePage';
+import { DetailPagePage } from './pages/DetailPagePage';
 import { PromotedPatternsPage } from './pages/PromotedPatternsPage';
 
 export interface Route {
@@ -61,6 +64,9 @@ export const routes: Route[] = [
   { slug: 'carbon-parts', title: 'Carbon parts', Page: CarbonPartsPage },
   { slug: 'display-kit', title: 'Display kit', Page: DisplayKitPage },
   { slug: 'buttons', title: 'Buttons', Page: ButtonsPage },
+  { slug: 'person-header', title: 'PersonHeader', Page: PersonHeaderPage },
+  { slug: 'list-page', title: 'ListPage', Page: ListPagePage },
+  { slug: 'detail-page', title: 'DetailPage', Page: DetailPagePage },
   { slug: 'promoted-patterns', title: 'Charts, calendar, inline edit, completion, chips', Page: PromotedPatternsPage },
 ];
 

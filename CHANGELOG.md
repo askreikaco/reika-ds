@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.0
+
+- New (React and styles): `PersonHeader` (name, avatar or initials, meta line, status tags, actions, optional back link). Phone: actions are a full-width row below.
+- New (React and styles): `ListPage` (PageHeader with `count` and `countLabel`, Toolbar, body or StateBlock for loading, error and empty; `fullBleedPhone` lets the list run edge to edge on phone).
+- New (React and styles): `DetailPage` (PersonHeader-style header, line `tabs`, side card `aside`). `layout` is `'aside'` by default (two columns from lg, aside sticky; aside above the content on phone) or `'stacked'` (one column, aside above the content). The stacked and phone order gets a `$spacing-05` gap between the aside card and the tab content.
+- Changed: CSS bundle baseline rises by about 3.7 KB for the three new parts (owner-approved 2026-12-08). Consumers that pin the bundle size see the new size after upgrading.
 - New (HR, React): `Toolbar` `download` prop: an icon button after the filter button (CSV of the visible rows). Extends the existing Toolbar; `actions` still holds Add.
 - New (HR, React): `BarChart` options `orientation` ("horizontal" rows), `sort` ("desc" | "asc"), `diverging` (horizontal, bars left and right of a centre line) and `comparison` (one dashed line on the same scale, vertical). Defaults unchanged.
 - New (HR, React): `StackedBarChart` (stacked columns, up to five parts, legend and data table).

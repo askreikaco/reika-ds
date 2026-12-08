@@ -1,0 +1,59 @@
+// DetailPage: header, line tabs, then the selected panel. aside layout splits the panel in two from lg (66rem).
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/breakpoint' as bp;
+
+.rds-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-05;
+  min-inline-size: 0;
+
+  &__split {
+    display: grid;
+    gap: sp.$spacing-05;
+    min-inline-size: 0;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-05;
+    min-inline-size: 0;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  // Phone: aside above the content (order), same as stacked. From lg: content left (2fr), aside right (1fr), one row,
+  // aside sticky. DOM order stays content first.
+  &--aside &__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &--aside &__side {
+    order: -1;
+  }
+
+  @include bp.breakpoint-up(lg) {
+    &--aside &__split {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    &--aside &__main {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    &--aside &__side {
+      order: 0;
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      inset-block-start: sp.$spacing-05;
+    }
+  }
+}
