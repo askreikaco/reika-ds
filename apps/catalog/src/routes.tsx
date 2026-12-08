@@ -24,6 +24,9 @@ import { CarbonPartsPage } from './pages/CarbonPartsPage';
 import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages/Shell2Pages';
 import { DisplayKitPage } from './pages/DisplayKitPage';
 import { ButtonsPage } from './pages/ButtonsPage';
+import { PersonHeaderPage } from './pages/PersonHeaderPage';
+import { ListPagePage } from './pages/ListPagePage';
+import { DetailPagePage } from './pages/DetailPagePage';
 
 export interface Route {
   slug: string;
@@ -60,6 +63,9 @@ export const routes: Route[] = [
   { slug: 'carbon-parts', title: 'Carbon parts', Page: CarbonPartsPage },
   { slug: 'display-kit', title: 'Display kit', Page: DisplayKitPage },
   { slug: 'buttons', title: 'Buttons', Page: ButtonsPage },
+  { slug: 'person-header', title: 'PersonHeader', Page: PersonHeaderPage },
+  { slug: 'list-page', title: 'ListPage', Page: ListPagePage },
+  { slug: 'detail-page', title: 'DetailPage', Page: DetailPagePage },
 ];
 
 // Hash routes: #/<slug>. Unknown or empty hash shows the first page.

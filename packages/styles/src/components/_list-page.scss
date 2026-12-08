@@ -1,0 +1,20 @@
+// ListPage: PageHeader, Toolbar, then the body. The body can cancel the phone page gutter (fullBleedPhone).
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/breakpoint' as bp;
+
+.rds-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$spacing-05;
+  min-inline-size: 0;
+
+  &__body {
+    min-inline-size: 0;
+  }
+
+  @include bp.breakpoint-down(md) {
+    &__body--full-bleed-phone {
+      margin-inline: -#{sp.$spacing-05};
+    }
+  }
+}
