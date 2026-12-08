@@ -1,0 +1,44 @@
+// PresetChips: single-select chip group. Pill shape (chips are the pill exception with toggles and tags), 44px targets.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as *;
+
+.rds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp.$spacing-02;
+  min-inline-size: 0;
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: sp.$spacing-02;
+    min-block-size: $touch-min;
+    padding-inline: sp.$spacing-04;
+    border: 1px solid var(--cds-border-strong-01);
+    border-radius: var(--rk-radius-pill);
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    @include type.type-style('label-01');
+
+    &:hover:not(:disabled) {
+      background: var(--cds-layer-hover-01);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      color: var(--cds-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &--selected {
+      border-color: var(--cds-interactive);
+      background: var(--cds-highlight);
+    }
+  }
+}

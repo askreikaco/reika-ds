@@ -1,0 +1,44 @@
+// InlineEditSection: title, pencil button, read-only view or edit fields with Cancel and Save.
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+
+.rds-inline-edit {
+  display: grid;
+  gap: sp.$spacing-04;
+  padding-block: sp.$spacing-05;
+  border-block-end: 1px solid var(--cds-border-subtle-01);
+  min-inline-size: 0;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp.$spacing-03;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--cds-text-primary);
+    @include type.type-style('heading-02');
+  }
+
+  &__view,
+  &__fields {
+    display: grid;
+    gap: sp.$spacing-04;
+    min-inline-size: 0;
+  }
+
+  &__form {
+    display: grid;
+    gap: sp.$spacing-05;
+    min-inline-size: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: sp.$spacing-03;
+  }
+}

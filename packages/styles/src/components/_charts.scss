@@ -151,3 +151,67 @@ $chart-fallback: interactive, support-success, support-warning, support-error, i
     vector-effect: non-scaling-stroke;
   }
 }
+
+// Comparison line of BarChart (vertical): dashed on the same scale as the bars.
+.rds-chart__dash {
+  stroke-dasharray: 6 4;
+}
+
+// Horizontal bars (BarChart orientation="horizontal"): one row per category. The fill starts at --rds-bar-start (percent of
+// the track) and is --rds-bar-size wide (percent). Diverging rows put the centre line at 50 %.
+.rds-hbar {
+  display: grid;
+  gap: sp.$spacing-03;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: sp.$spacing-03;
+    min-inline-size: 0;
+  }
+
+  &__label {
+    overflow-wrap: anywhere;
+    color: var(--cds-text-secondary);
+    @include type.type-style('label-01');
+  }
+
+  &__track {
+    position: relative;
+    block-size: sp.$spacing-04;
+    min-inline-size: 0;
+    background: var(--cds-layer-accent-01);
+  }
+
+  &__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--rds-bar-start, 0) * 1%);
+    inline-size: calc(var(--rds-bar-size, 0) * 1%);
+    background-color: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive)));
+
+    &--negative {
+      background-color: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-error)));
+    }
+  }
+
+  &__value {
+    color: var(--cds-text-primary);
+    @include type.type-style('label-01');
+  }
+
+  // Diverging: the centre line, drawn on the track.
+  &--diverging &__track::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    background: var(--cds-border-strong-01);
+  }
+}
