@@ -24,4 +24,23 @@ describe('Carbon parts that REIKA components correct', () => {
   it('card title and header button share one middle line', () => {
     expect(rule('.rds-card__head')).toContain('align-items: center');
   });
+
+  it('toolbar chips take only the font family from the page, so its line height never cuts a letter', () => {
+    const chip = rule('.rds-toolbar__chip.cds--tag');
+    expect(chip).toContain('font-family: inherit');
+    expect(chip).not.toMatch(/font: |line-height/);
+  });
+
+  it('quick chips stay on one row on phone only', () => {
+    const css = distCss();
+    const at = css.indexOf('.rds-toolbar__chips--quick {');
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(css.lastIndexOf('@media', at), css.indexOf('}', at))).toMatch(/^@media \(max-width: [\d.]+rem\) \{[^]*flex-wrap: nowrap/);
+    expect(css.indexOf('.rds-toolbar__chips--quick {', at + 1)).toBe(-1);
+  });
+
+  it('a field grid has two phone columns only when asked', () => {
+    expect(rule('.rds-field-grid--phone-2')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(rule('.rds-field-grid')).not.toContain('grid-template-columns: repeat');
+  });
 });

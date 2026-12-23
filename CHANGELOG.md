@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+- Added (React and styles): `FieldGrid` `phoneColumns` prop: 1 (default) or 2 columns on phone, for short read-only values.
+- Changed (React, `Sheet`): focus starts on the first field that can be used, or on the title when there is none or when the first field is a date (Carbon opens the calendar on focus). It used to start on the Close button. A `data-modal-primary-focus` mark in the children or the footer wins. Check sheets whose first field is hidden, a file upload, or marked by hand.
+- Changed (styles, `Toolbar`): chips take only the font family from the page, so g and y are no longer cut. Their text now has the Carbon Tag size (12px); on a page with 16px text the chips look smaller than before.
+- Changed (React and styles, `Toolbar`): on phone the quick chips stay on one row that scrolls sideways, and the Filter button and `actions` share one row.
+- Fixed (styles, `Sheet`): a long body no longer squeezes the title; the handle sits above the title.
+- Fixed (styles, `DataTable`): the header of a numeric column is aligned to the end, like its figures.
+- Fixed (styles, `ChoiceControl`): the frame of a wrapping switch grows with its buttons, so there is no second line.
+- Fixed (styles, `Card`): a header button is centred with the title; no extra space under the last list row of a flush card.
+- Fixed (@reika-ds/data): opening the same store in several tabs at once no longer fails. A request error that was handled does not fail the transaction; only an abort does.
+
 ## 1.2.1
 
 - Added (HR, React and styles): `Sparkline` `fill` prop. `fill` spans the full width of its container (height unchanged). Default unchanged (4rem).
