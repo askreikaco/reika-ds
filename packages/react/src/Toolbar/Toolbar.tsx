@@ -122,7 +122,7 @@ export function Toolbar({
       ) : null}
 
       {quick && quick.length > 0 ? (
-        <div className="rds-toolbar__chips" role="group" aria-label={L.quickFilters}>
+        <div className="rds-toolbar__chips rds-toolbar__chips--quick" role="group" aria-label={L.quickFilters}>
           {quick.map((chip) => (
             <Tag
               key={chip.id}

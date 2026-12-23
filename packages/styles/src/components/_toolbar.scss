@@ -52,7 +52,7 @@
     min-block-size: 2rem;
     margin: 0;
     border: 0;
-    font: inherit;
+    font-family: inherit; // family only: a page with a tight line height cut the letters g and y
   }
 
   &__row {
@@ -144,6 +144,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: sp.$spacing-02;
+  }
+
+  // Quick chips on phone: one row that scrolls sideways, so the list starts higher on the screen.
+  @include bp.breakpoint-down(md) {
+    .rds-toolbar__chips--quick {
+      flex-wrap: nowrap;
+    }
   }
 
   &__chip {
