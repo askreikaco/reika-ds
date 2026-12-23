@@ -42,6 +42,57 @@ describe('Sheet', () => {
     expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
   });
 
+  it('skips a field that is not on screen', () => {
+    // jsdom has no layout, so it has no checkVisibility either.
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility');
+    Object.defineProperty(Element.prototype, 'checkVisibility', {
+      configurable: true,
+      value(this: Element) {
+        return this.closest('[style*="display: none"]') === null;
+      },
+    });
+    try {
+      render(
+        <Sheet {...baseProps}>
+          <div style={{ display: 'none' }}>
+            <input aria-label="Example hidden" />
+          </div>
+          <input aria-label="Example field" />
+        </Sheet>,
+      );
+      expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'checkVisibility', original);
+      else delete (Element.prototype as Partial<Element>).checkVisibility;
+    }
+  });
+
+  it('skips the input behind a file button, which Tab cannot reach', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input type="file" tabIndex={-1} aria-label="Example file" />
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+  });
+
+  it('starts on a marked button in the footer', () => {
+    render(
+      <Sheet
+        {...baseProps}
+        footer={
+          <button type="button" data-modal-primary-focus>
+            Example cancel
+          </button>
+        }
+      >
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('button', { name: 'Example cancel' })).toHaveFocus();
+  });
+
   it('starts on the title when there is no field', () => {
     render(<Sheet {...baseProps}>Example body</Sheet>);
     expect(screen.getByText('Example sheet')).toHaveFocus();

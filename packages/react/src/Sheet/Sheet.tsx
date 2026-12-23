@@ -60,7 +60,7 @@ export interface SheetProps {
 const PRIMARY_FOCUS = 'data-modal-primary-focus';
 // What counts as a field. The checked option stands for a group of radios or switches.
 const FIELDS = ['input', 'select', 'textarea', '[role="combobox"]', '[role="tab"][aria-selected="true"]', '[role="radio"][aria-checked="true"]']
-  .map((field) => `${field}:not([type="hidden"], [readonly], :disabled)`)
+  .map((field) => `${field}:not([type="hidden"], [tabindex="-1"], [readonly], :disabled)`)
   .join(', ');
 // Carbon opens the calendar as soon as a date field gets focus, so a sheet does not start there.
 const DATE_FIELD = '.cds--date-picker__input';
@@ -105,10 +105,11 @@ export function Sheet({
   }, [open]);
 
   // Carbon focuses the marked element once the sheet is open; without a mark it takes the Close button and shows its
-  // tooltip. A layout effect, so the mark is there before Carbon looks. A mark in the children wins.
+  // tooltip. A layout effect, so the mark is there before Carbon looks. A mark in the children or the footer wins.
   useLayoutEffect(() => {
-    if (!open || body.current?.querySelector(`[${PRIMARY_FOCUS}]`)) return undefined;
-    const field = body.current?.querySelector(FIELDS);
+    if (!open || heading.current?.closest('[role="dialog"]')?.querySelector(`[${PRIMARY_FOCUS}]`)) return undefined;
+    // A field that is not on screen cannot take the focus.
+    const field = [...(body.current?.querySelectorAll(FIELDS) ?? [])].find((one) => one.checkVisibility?.() ?? true);
     const target = field && !field.matches(DATE_FIELD) ? field : heading.current;
     target?.setAttribute(PRIMARY_FOCUS, '');
     return () => target?.removeAttribute(PRIMARY_FOCUS);
