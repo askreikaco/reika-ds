@@ -11,4 +11,11 @@ describe('FieldGrid', () => {
     );
     expect(container.querySelector('.rds-field-grid.rds-field-grid--3')).not.toBeNull();
   });
+
+  it('phoneColumns: two columns on phone only when asked', () => {
+    const { container, rerender } = render(<FieldGrid>x</FieldGrid>);
+    expect(container.firstChild).not.toHaveClass('rds-field-grid--phone-2');
+    rerender(<FieldGrid phoneColumns={2}>x</FieldGrid>);
+    expect(container.firstChild).toHaveClass('rds-field-grid--phone-2');
+  });
 });
