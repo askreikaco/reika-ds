@@ -9,10 +9,11 @@ export function reqP<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
+/** Settles with the transaction. A request error the caller handled (preventDefault) still bubbles to the transaction as
+ * an error event, so only an abort counts as a failure: every unhandled error ends in one. */
 export function txDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error ?? new Error('transaction aborted'));
   });
 }
