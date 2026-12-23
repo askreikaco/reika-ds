@@ -65,6 +65,11 @@
 // SegmentedControl / range (Carbon ContentSwitcher). Up to 4 options: the labels wrap to a second line instead of
 // ellipsis. More than 4: one row that scrolls sideways and snaps to each option. Selectors are 3 classes deep to beat
 // Carbon's :not() rules; the reika styles load after Carbon.
+// The frame grows with its buttons: at Carbon's fixed height the taller buttons stick out and draw a second line.
+.rds-choice--wrap .cds--content-switcher {
+  block-size: auto;
+}
+
 .rds-choice--wrap .cds--content-switcher .cds--content-switcher-btn {
   flex: 1 1 5.5rem;
   inline-size: auto;

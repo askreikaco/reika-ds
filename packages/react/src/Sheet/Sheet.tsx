@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, ComposedModal, ModalHeader } from '@carbon/react';
 import { useIsPhone } from '../internal/useIsPhone.js';
 
@@ -57,9 +57,17 @@ export interface SheetProps {
   labels?: SheetLabels;
 }
 
+const PRIMARY_FOCUS = 'data-modal-primary-focus';
+// What counts as a field. The checked option stands for a group of radios or switches.
+const FIELDS = ['input', 'select', 'textarea', '[role="combobox"]', '[role="tab"][aria-selected="true"]', '[role="radio"][aria-checked="true"]']
+  .map((field) => `${field}:not([type="hidden"], [tabindex="-1"], [readonly], :disabled)`)
+  .join(', ');
+// Carbon opens the calendar as soon as a date field gets focus, so a sheet does not start there.
+const DATE_FIELD = '.cds--date-picker__input';
+
 // One dialog for forms, confirmations and filter panels. Built on Carbon ComposedModal, which gives the scrim, Escape
-// to close and the focus trap. Focus returns to the element that opened the sheet. The body scrolls; the footer
-// stays pinned. The bottom and panel placements, and the footer layouts, are this component's own styles.
+// to close and the focus trap. Focus starts on the first field, or on the title when there is none, and returns to the
+// element that opened the sheet. The body scrolls; the footer stays pinned. The bottom and panel placements, and the footer layouts, are this component's own styles.
 export function Sheet({
   open,
   onClose,
@@ -82,6 +90,8 @@ export function Sheet({
   const [pending, setPending] = useState(false);
   const [thrown, setThrown] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  const heading = useRef<HTMLSpanElement>(null);
+  const body = useRef<HTMLDivElement>(null);
 
   // Focus return: remember the element that had focus when the sheet opened, and give it back on close.
   useEffect(() => {
@@ -92,6 +102,17 @@ export function Sheet({
       };
     }
     return undefined;
+  }, [open]);
+
+  // Carbon focuses the marked element once the sheet is open; without a mark it takes the Close button and shows its
+  // tooltip. A layout effect, so the mark is there before Carbon looks. A mark in the children or the footer wins.
+  useLayoutEffect(() => {
+    if (!open || heading.current?.closest('[role="dialog"]')?.querySelector(`[${PRIMARY_FOCUS}]`)) return undefined;
+    // A field that is not on screen cannot take the focus.
+    const field = [...(body.current?.querySelectorAll(FIELDS) ?? [])].find((one) => one.checkVisibility?.() ?? true);
+    const target = field && !field.matches(DATE_FIELD) ? field : heading.current;
+    target?.setAttribute(PRIMARY_FOCUS, '');
+    return () => target?.removeAttribute(PRIMARY_FOCUS);
   }, [open]);
 
   const submit = async () => {
@@ -126,9 +147,16 @@ export function Sheet({
       className={`rds-sheet rds-sheet--${resolved}${size === 'sm' ? ' rds-sheet--sm' : ''}`}
       containerClassName="rds-sheet__container"
     >
-      <ModalHeader title={title} iconDescription={L.close} />
       {bottom ? <span className="rds-sheet__handle" aria-hidden="true" /> : null}
-      <div className="rds-sheet__body">
+      <ModalHeader
+        title={
+          <span ref={heading} tabIndex={-1} className="rds-sheet__title">
+            {title}
+          </span>
+        }
+        iconDescription={L.close}
+      />
+      <div ref={body} className="rds-sheet__body">
         {confirm ? (
           <dl className="rds-sheet__confirm">
             {confirm.values.map((item) => (

@@ -51,7 +51,7 @@ export interface ToolbarProps {
   sort?: { options: ToolbarOption[]; value: string; onChange: (id: string) => void };
   /** Column visibility: each option toggles its id in value. */
   columns?: { options: ToolbarOption[]; value: string[]; onChange: (ids: string[]) => void };
-  /** Buttons at the end of the search row (e.g. primary Add). Same row, never wraps. */
+  /** Buttons at the end of the search row (e.g. primary Add). On a phone they share the next row with the Filter button and may wrap. */
   actions?: ReactNode;
   /** Result count or summary, shown at the start of the second row. */
   count?: ReactNode;

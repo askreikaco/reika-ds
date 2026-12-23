@@ -30,6 +30,94 @@ describe('Sheet', () => {
     expect(document.querySelector('.rds-sheet')).not.toHaveClass('is-visible');
   });
 
+  it('starts on the first field, not on the Close button', () => {
+    render(
+      <Sheet {...baseProps}>
+        <button type="button">Example help</button>
+        <input type="hidden" />
+        <input aria-label="Example fixed" readOnly />
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+  });
+
+  it('skips a field that is not on screen', () => {
+    // jsdom has no layout, so it has no checkVisibility either.
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility');
+    Object.defineProperty(Element.prototype, 'checkVisibility', {
+      configurable: true,
+      value(this: Element) {
+        return this.closest('[style*="display: none"]') === null;
+      },
+    });
+    try {
+      render(
+        <Sheet {...baseProps}>
+          <div style={{ display: 'none' }}>
+            <input aria-label="Example hidden" />
+          </div>
+          <input aria-label="Example field" />
+        </Sheet>,
+      );
+      expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'checkVisibility', original);
+      else delete (Element.prototype as Partial<Element>).checkVisibility;
+    }
+  });
+
+  it('skips the input behind a file button, which Tab cannot reach', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input type="file" tabIndex={-1} aria-label="Example file" />
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+  });
+
+  it('starts on a marked button in the footer', () => {
+    render(
+      <Sheet
+        {...baseProps}
+        footer={
+          <button type="button" data-modal-primary-focus>
+            Example cancel
+          </button>
+        }
+      >
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('button', { name: 'Example cancel' })).toHaveFocus();
+  });
+
+  it('starts on the title when there is no field', () => {
+    render(<Sheet {...baseProps}>Example body</Sheet>);
+    expect(screen.getByText('Example sheet')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close' })).not.toHaveFocus();
+  });
+
+  it('starts on the title when the first field would open a calendar', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input aria-label="Example day" className="cds--date-picker__input" />
+      </Sheet>,
+    );
+    expect(screen.getByText('Example sheet')).toHaveFocus();
+  });
+
+  it('starts where the caller marks it', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input aria-label="Example first" />
+        <input aria-label="Example second" data-modal-primary-focus />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example second' })).toHaveFocus();
+  });
+
   it('Escape closes through onClose (Carbon behaviour)', () => {
     const onClose = vi.fn();
     render(<Sheet {...baseProps} onClose={onClose}>Example body</Sheet>);

@@ -12,7 +12,7 @@
 
   &__head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: sp.$spacing-03;
@@ -69,6 +69,11 @@
     .rds-card__footer {
       padding-inline: $card-pad-inline;
     }
+  }
+
+  // Rows bring their own space, so the card adds none under the last one.
+  &--flush:not(:has(> .rds-card__footer)):has(.rds-list-row) {
+    padding-block-end: 0;
   }
 
   // bare: children set their own spacing (charts, maps). No padding anywhere on the card.
