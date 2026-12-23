@@ -91,7 +91,7 @@
     min-inline-size: 10rem;
   }
 
-  // Phone (below md): search takes a full row, the Filter button the next, actions the last row.
+  // Phone (below md): search takes a full row; the Filter button and the actions share the next one.
   @include bp.breakpoint-down(md) {
     .rds-toolbar__main {
       flex-wrap: wrap;
@@ -107,7 +107,8 @@
 
     .rds-toolbar__actions {
       order: 2;
-      flex: 0 0 100%;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
       justify-content: flex-end;
     }
   }

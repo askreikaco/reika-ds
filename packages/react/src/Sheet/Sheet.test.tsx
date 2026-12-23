@@ -30,6 +30,43 @@ describe('Sheet', () => {
     expect(document.querySelector('.rds-sheet')).not.toHaveClass('is-visible');
   });
 
+  it('starts on the first field, not on the Close button', () => {
+    render(
+      <Sheet {...baseProps}>
+        <button type="button">Example help</button>
+        <input type="hidden" />
+        <input aria-label="Example fixed" readOnly />
+        <input aria-label="Example field" />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+  });
+
+  it('starts on the title when there is no field', () => {
+    render(<Sheet {...baseProps}>Example body</Sheet>);
+    expect(screen.getByText('Example sheet')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close' })).not.toHaveFocus();
+  });
+
+  it('starts on the title when the first field would open a calendar', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input aria-label="Example day" className="cds--date-picker__input" />
+      </Sheet>,
+    );
+    expect(screen.getByText('Example sheet')).toHaveFocus();
+  });
+
+  it('starts where the caller marks it', () => {
+    render(
+      <Sheet {...baseProps}>
+        <input aria-label="Example first" />
+        <input aria-label="Example second" data-modal-primary-focus />
+      </Sheet>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Example second' })).toHaveFocus();
+  });
+
   it('Escape closes through onClose (Carbon behaviour)', () => {
     const onClose = vi.fn();
     render(<Sheet {...baseProps} onClose={onClose}>Example body</Sheet>);
