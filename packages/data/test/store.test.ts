@@ -277,3 +277,12 @@ describe('exportEncrypted', () => {
     s.close();
   });
 });
+
+describe('first open in many tabs at once', () => {
+  it('every tab opens, and all share one key', async () => {
+    const stores = await Promise.all(Array.from({ length: 8 }, () => createStore(opts(userId))));
+    await stores[0]!.put('notes', { id: 'n1', updatedAt: 1, text: MARKER });
+    for (const s of stores) expect(await s.get('notes', 'n1')).toMatchObject({ text: MARKER });
+    for (const s of stores) s.close();
+  });
+});
