@@ -87,11 +87,12 @@ function FocusReturn({ open, heading }: { open: boolean; heading: RefObject<HTML
   return null;
 }
 
-// On the Close button Carbon's tooltip takes the first Escape for itself, so the sheet would need two.
+// On the Close button Carbon's tooltip takes the first Escape for itself, so the sheet would need two. Only for the top
+// sheet: Carbon can put the focus on the Close button of a sheet below it, and that one must stay open.
 function closeOnFirstEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape') return;
   const close = (event.target as Element).closest<HTMLElement>('.cds--modal-close');
-  if (!close) return;
+  if (!close || close.closest('.cds--modal') !== [...document.querySelectorAll('.cds--modal.is-visible')].at(-1)) return;
   event.preventDefault();
   event.stopPropagation();
   close.click();

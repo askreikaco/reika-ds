@@ -270,6 +270,23 @@ describe('Sheet', () => {
     expect(closeLower).not.toHaveBeenCalled();
   });
 
+  it('Escape on the Close button of a lower sheet leaves that sheet open', () => {
+    const closeLower = vi.fn();
+    const closeUpper = vi.fn();
+    render(
+      <>
+        <Sheet {...baseProps} title="Example lower" onClose={closeLower} labels={{ close: 'Example close' }} />
+        <Sheet {...baseProps} title="Example upper" onClose={closeUpper} />
+      </>,
+    );
+    const close = screen.getByRole('button', { name: 'Example close' });
+    fireEvent.mouseDown(close);
+    act(() => close.focus());
+    fireEvent.keyDown(close, { key: 'Escape' });
+    expect(closeLower).not.toHaveBeenCalled();
+    expect(closeUpper).toHaveBeenCalledTimes(1);
+  });
+
   it('other keys on the Close button do not close the sheet', () => {
     const onClose = vi.fn();
     render(<Sheet {...baseProps} onClose={onClose}>Example body</Sheet>);
