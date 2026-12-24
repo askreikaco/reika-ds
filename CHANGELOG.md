@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed (React, `Sheet`): the dialog is named by its title, so a screen reader says which sheet opened.
+- Fixed (React, `Sheet`): a sheet that is mounted already open gives focus back to the element that opened it. It used to give it to its own title.
+- Fixed (React, `Sheet`): one Escape closes the sheet when the Close button has focus. The first one used to close only the tooltip.
+- Fixed (styles, `Sheet`): the bottom and panel placements, and a modal on phone, keep clear of the status bar and the home indicator. Pages without `viewport-fit=cover` look the same.
+
 ## 1.3.0
 
 - Added (React and styles): `FieldGrid` `phoneColumns` prop: 1 (default) or 2 columns on phone, for short read-only values.

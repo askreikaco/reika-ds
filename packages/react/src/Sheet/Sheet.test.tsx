@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Sheet } from './Sheet.js';
 import { setViewport } from '../../test/viewport.js';
 
@@ -179,5 +180,100 @@ describe('Sheet', () => {
     setViewport('phone');
     render(<Sheet {...baseProps} placement="modal">Example body</Sheet>);
     expect(document.querySelector('.rds-sheet')).toHaveClass('rds-sheet--modal');
+  });
+
+  it('the dialog is named by the title', () => {
+    render(<Sheet {...baseProps}>Example body</Sheet>);
+    expect(screen.getByRole('dialog', { name: 'Example sheet' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the title', <p key="text">Example body</p>],
+    ['a field', <input key="field" aria-label="Example field" />],
+    // eslint-disable-next-line jsx-a11y/no-autofocus
+    ['a child with autoFocus', <input key="auto" aria-label="Example field" autoFocus />],
+  ])('mounted open, focus on %s: gives focus back to the opener', (_name, body) => {
+    render(<button type="button">Example opener</button>);
+    const opener = screen.getByRole('button', { name: 'Example opener' });
+    opener.focus();
+    const { unmount } = render(<Sheet {...baseProps}>{body}</Sheet>);
+    expect(opener).not.toHaveFocus();
+    unmount();
+    expect(opener).toHaveFocus();
+  });
+
+  it('opened and closed by its prop: gives focus back to the opener', () => {
+    render(<button type="button">Example opener</button>);
+    const opener = screen.getByRole('button', { name: 'Example opener' });
+    const { rerender } = render(<Sheet {...baseProps} open={false}>Example body</Sheet>);
+    opener.focus();
+    rerender(<Sheet {...baseProps}>Example body</Sheet>);
+    expect(screen.getByText('Example sheet')).toHaveFocus();
+    rerender(<Sheet {...baseProps} open={false}>Example body</Sheet>);
+    expect(opener).toHaveFocus();
+  });
+
+  it.each([['kept closed'], ['mounted open']])('one sheet opens as another closes (%s): focus ends on the first opener', (how) => {
+    render(<button type="button">Example opener</button>);
+    const opener = screen.getByRole('button', { name: 'Example opener' });
+    const pair = (step: 0 | 1 | 2 | 3) => (
+      <>
+        <Sheet {...baseProps} title="Example first" open={step === 1}>
+          <input aria-label="Example field" />
+        </Sheet>
+        {how === 'kept closed' || step === 2 ? <Sheet {...baseProps} title="Example second" open={step === 2} /> : null}
+      </>
+    );
+    const { rerender } = render(pair(0));
+    opener.focus();
+    rerender(pair(1));
+    expect(screen.getByRole('textbox', { name: 'Example field' })).toHaveFocus();
+    rerender(pair(2));
+    expect(screen.getByText('Example second')).toHaveFocus();
+    rerender(pair(3));
+    expect(opener).toHaveFocus();
+  });
+
+  it('one Escape closes the sheet when the Close button has focus', () => {
+    const onClose = vi.fn();
+    render(<Sheet {...baseProps} onClose={onClose}>Example body</Sheet>);
+    const close = screen.getByRole('button', { name: 'Close' });
+    act(() => close.focus());
+    expect(document.querySelector('.rds-sheet .cds--tooltip')).toHaveClass('cds--popover--open');
+    fireEvent.keyDown(close, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('Escape on the Close button closes the top sheet only', () => {
+    const closeLower = vi.fn();
+    function Pair() {
+      const [upper, setUpper] = useState(true);
+      return (
+        <>
+          <Sheet {...baseProps} title="Example lower" onClose={closeLower} />
+          {upper ? <Sheet {...baseProps} title="Example upper" onClose={() => setUpper(false)} labels={{ close: 'Example close' }} /> : null}
+        </>
+      );
+    }
+    render(<Pair />);
+    const close = screen.getByRole('button', { name: 'Example close' });
+    // Focus by mouse: the tooltip stays shut, so it does not hold the key back.
+    fireEvent.mouseDown(close);
+    act(() => close.focus());
+    // In a browser the upper sheet is gone before the key gets to the document, where the lower one listens.
+    const further = vi.fn();
+    document.addEventListener('keydown', further);
+    fireEvent.keyDown(close, { key: 'Escape' });
+    document.removeEventListener('keydown', further);
+    expect(further).not.toHaveBeenCalled();
+    expect(screen.queryByText('Example upper')).toBeNull();
+    expect(closeLower).not.toHaveBeenCalled();
+  });
+
+  it('other keys on the Close button do not close the sheet', () => {
+    const onClose = vi.fn();
+    render(<Sheet {...baseProps} onClose={onClose}>Example body</Sheet>);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close' }), { key: 'Tab' });
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
