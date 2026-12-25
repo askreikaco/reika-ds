@@ -17,4 +17,8 @@ describe('icon size', () => {
     expect(rule).toContain('inline-size: var(--rk-icon-alone)');
     expect(rule).toContain('block-size: var(--rk-icon-alone)');
   });
+
+  it('the plus in the floating Add button is 32px', () => {
+    expect(distCss()).toMatch(/\.rds-add--float \.rds-add__button svg \{\s*inline-size: var\(--rk-icon-float\);\s*block-size: var\(--rk-icon-float\)/);
+  });
 });

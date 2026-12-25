@@ -34,13 +34,14 @@ $_float: 3.5rem;
   }
 
   &--float &__button svg {
-    inline-size: var(--rk-icon-alone);
-    block-size: var(--rk-icon-alone);
+    inline-size: var(--rk-icon-float);
+    block-size: var(--rk-icon-float);
     margin: 0;
   }
 
-  // Out of the way while the list scrolls down. It stays in the tab order and comes back when it gets the focus.
-  &--hidden:not(:focus-within) {
+  // Out of the way while the list scrolls down. It stays in the tab order and
+  // comes back when a person reaches it with the keyboard; after a tap it has the focus too, but must still hide.
+  &--hidden:not(:has(:focus-visible)) {
     opacity: 0;
     pointer-events: none;
     transform: translateY(#{sp.$spacing-05});

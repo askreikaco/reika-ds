@@ -80,7 +80,7 @@ function tag(text, type) {
 }
 
 function badgeOf(item) {
-  return item.badge !== undefined && item.badge !== null ? tag(item.badge, 'red') : '';
+  return item.badge !== undefined && item.badge !== null && Number(item.badge) !== 0 ? tag(item.badge, 'red') : '';
 }
 
 function dotOf(item, L) {

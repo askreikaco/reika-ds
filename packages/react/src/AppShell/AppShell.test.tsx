@@ -76,6 +76,14 @@ describe('AppShell on phone', () => {
     expect(screen.getByText('Has updates')).toBeInTheDocument();
   });
 
+  it.each(['phone', 'desktop'] as const)('%s: a badge of 0 is not shown', (viewport) => {
+    setViewport(viewport);
+    const items = [home, tasks, chat];
+    const { container } = render(<AppShell appName="Example app" nav={{ groups: [{ id: 'all', label: 'All', items }], tabs: items }} currentId="home">Example content</AppShell>);
+    const badges = container.querySelectorAll(viewport === 'phone' ? '.rds-app-shell__tabbar .rds-app-shell__icon-badge' : '.rds-app-shell__side-badge');
+    expect([...badges].map((badge) => badge.textContent)).toEqual(['4']);
+  });
+
   it('taskMode hides the bottom tabs', () => {
     render(<AppShell appName="Example app" nav={nav} currentId="home" taskMode>Example content</AppShell>);
     expect(screen.queryByRole('navigation', { name: 'Main navigation' })).toBeNull();
