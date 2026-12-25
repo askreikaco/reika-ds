@@ -22,6 +22,10 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `List`: the list around `ListRow`, with its name, spacing and lines. Use it in place of a `ul` of your own.
 - `ListRow` `choices`: two equal answers in a row (Approve, Refuse), 44px, side by side on phone.
 - `TimeInput`: 24-hour time. Digits are enough ("1830" becomes 18:30); the value is always `HH:MM` or empty.
+- `DataGrid`: a table like a sheet, for many columns and rows. Header, first columns (`frozen`) and total row stay in
+  place; only visible rows are drawn. A cell with `edit` changes in place (Enter, F2, double click or just typing; Enter
+  saves and goes down, Tab to the side, Escape cancels); `onEdit` answers null or the problem. Give it sorted, filtered
+  `rows` and a stable `rowId` and `columns`. On phone each row is the `ListRow` from `phoneRow`.
 - `DataTable` `total`: a total row; on phone it closes the list. The caller works it out over all rows.
 - `ListRow` `links`: icon links at the right (write, call), beside the row's own link or button.
 - `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.

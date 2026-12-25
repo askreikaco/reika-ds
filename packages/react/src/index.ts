@@ -66,6 +66,14 @@ export { Toolbar } from './Toolbar/Toolbar.js';
 export type { ToolbarProps, ToolbarAdd, ToolbarOption, ToolbarLabels } from './Toolbar/Toolbar.js';
 export { Sheet } from './Sheet/Sheet.js';
 export type { SheetProps, SheetAction, SheetPrimaryAction, SheetConfirmValue, SheetLabels } from './Sheet/Sheet.js';
+export { DataGrid } from './DataGrid/DataGrid.js';
+export type {
+  DataGridProps,
+  DataGridColumn,
+  DataGridEdit,
+  DataGridLabels,
+  DataGridRowTone,
+} from './DataGrid/DataGrid.js';
 export { DataTable } from './DataTable/DataTable.js';
 export type {
   DataTableProps,

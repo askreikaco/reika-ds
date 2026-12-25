@@ -3,6 +3,7 @@ import { AppShellPage } from './pages/AppShellPage';
 import { CardPage } from './pages/CardPage';
 import { ChartCardPage } from './pages/ChartCardPage';
 import { ChoiceControlPage } from './pages/ChoiceControlPage';
+import { DataGridPage } from './pages/DataGridPage';
 import { DataTablePage } from './pages/DataTablePage';
 import { FieldPage } from './pages/FieldPage';
 import { FormsPage } from './pages/FormsPage';
@@ -51,6 +52,7 @@ export const routes: Route[] = [
   { slug: 'team-pattern', title: 'Team pattern', Page: TeamPatternPage },
   { slug: 'more-list', title: 'MoreList', Page: MoreListPage },
   { slug: 'sheet', title: 'Sheet', Page: SheetPage },
+  { slug: 'data-grid', title: 'DataGrid', Page: DataGridPage },
   { slug: 'data-table', title: 'DataTable', Page: DataTablePage },
   { slug: 'choice-control', title: 'ChoiceControl', Page: ChoiceControlPage },
   { slug: 'field', title: 'Field', Page: FieldPage },
