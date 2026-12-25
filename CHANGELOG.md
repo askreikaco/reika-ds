@@ -2,9 +2,18 @@
 
 ## Unreleased
 
+- Added (React, `ListPage`): `hideTitleOnPhone`, for apps that show the page name in the app bar.
+- Added (React, `Toolbar`): `search.shortcut: false` switches the `/` key off.
+- Changed (styles, `ListPage`): on desktop the text of list rows lines up with the search field and the Add button.
 - Added (React): one set of formats: `formatMoney`, `formatMoneyShort`, `formatDay`, `formatDayShort`, `formatDayTime`, `personName`. VND, Vietnam time.
 - Added (React and styles): `Amount`: full or short, optional plus sign, a dash or your text when the amount is not known.
 - Added (React, `StatusTag`): `MEANING_TONE`, one colour per meaning (draft, waiting, active, done, soon, late, failed, stopped).
+- Added (React and styles, `Toolbar`): `add` (the one Add button), `tabs` (one line of tabs under the row), `resultCount` ("Show 12" in the sheet). `/` moves to the search field.
+- Changed (React and styles, `Toolbar`): one row everywhere: Search, Filter, Add. Filters and sort open in one sheet on every size (on desktop they were inline), with Clear and "Show N". The button reads "Filter" (was "Filters"). On phone Filter and Add are icons, the row never wraps and stays at the top while the list scrolls. Columns and download sit in the count line. Active filter chips have an x.
+- Deprecated (React, `Toolbar`): `quick`, `onQuick` (use `tabs` or `filters`) and `actions` (use `add`).
+- Added (React and styles): `FilterTabs`, one line of tabs that filters the list below and scrolls sideways.
+- Added (React and styles, `ListRow`): `truncate` (two lines at most, the amount stays beside the text on a phone), `tags` (before `meta`) and `endMeta` (second line at the right).
+- Changed (styles, `ListPage`): less space between the parts on phone.
 - Fixed (React, `Sheet`): the dialog is named by its title, so a screen reader says which sheet opened.
 - Fixed (React, `Sheet`): a sheet that is mounted already open gives focus back to the element that opened it. It used to give it to its own title.
 - Fixed (React, `Sheet`): one Escape closes the sheet when the Close button has focus. The first one used to close only the tooltip.

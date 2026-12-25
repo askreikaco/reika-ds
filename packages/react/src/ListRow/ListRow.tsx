@@ -18,10 +18,16 @@ export interface ListRowProps {
   tile?: boolean;
   /** Secondary line under the title. */
   meta?: ReactNode;
+  /** Small tags at the start of the second line, before meta (for example a StatusTag). */
+  tags?: ReactNode;
   /** Right side, before end (for example a StatusTag or Badge). */
   badge?: ReactNode;
   /** Right side, last slot: amount or tag. */
   end?: ReactNode;
+  /** Second line at the right, under end (for example a date). */
+  endMeta?: ReactNode;
+  /** Two lines at most: the title and the second line end with an ellipsis, and end stays beside them on a phone. */
+  truncate?: boolean;
   chevron?: boolean;
   /** Overflow (⋯) menu on the right. */
   menu?: ListRowMenuItem[];
@@ -67,8 +73,11 @@ export function ListRow({
   leading,
   tile = false,
   meta,
+  tags,
   badge,
   end,
+  endMeta,
+  truncate = false,
   chevron = false,
   menu,
   menuLabel = 'Row actions',
@@ -99,6 +108,7 @@ export function ListRow({
     variant === 'dense' ? 'rds-list-row--dense' : '',
     variant === 'ghost' ? 'rds-list-row--ghost' : '',
     interactive ? 'rds-list-row--interactive' : '',
+    truncate ? 'rds-list-row--truncate' : '',
     tile ? 'rds-list-row--tile' : '',
     muted ? 'rds-list-row--muted' : '',
     disabled ? 'rds-list-row--disabled' : '',
@@ -139,12 +149,28 @@ export function ListRow({
         </span>
       ) : null}
       <span className="rds-list-row__main">
-        <span className="rds-list-row__title">{titleNode}</span>
-        {meta ? <span className="rds-list-row__meta">{meta}</span> : null}
+        <span className="rds-list-row__title" title={truncate ? title : undefined}>
+          {titleNode}
+        </span>
+        {tags ? (
+          <span className="rds-list-row__second">
+            <span className="rds-list-row__tags">{tags}</span>
+            {meta ? <span className="rds-list-row__meta">{meta}</span> : null}
+          </span>
+        ) : meta ? (
+          <span className="rds-list-row__meta">{meta}</span>
+        ) : null}
       </span>
       {danger ? <Warning size={ICON_SIZE} className="rds-list-row__error-icon" aria-hidden="true" /> : null}
       {badge ? <span className="rds-list-row__badge">{badge}</span> : null}
-      {end ? <span className="rds-list-row__end">{end}</span> : null}
+      {endMeta ? (
+        <span className="rds-list-row__side">
+          {end ? <span className="rds-list-row__end">{end}</span> : null}
+          <span className="rds-list-row__end-meta">{endMeta}</span>
+        </span>
+      ) : end ? (
+        <span className="rds-list-row__end">{end}</span>
+      ) : null}
       {action ? (
         <Button kind="ghost" size="sm" className="rds-list-row__action" onClick={action.onClick}>
           {action.label}

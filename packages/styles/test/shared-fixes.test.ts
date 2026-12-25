@@ -31,12 +31,16 @@ describe('Carbon parts that REIKA components correct', () => {
     expect(chip).not.toMatch(/font: |line-height/);
   });
 
-  it('quick chips stay on one row on phone only', () => {
+  it('chips stay on one row that scrolls sideways', () => {
+    expect(rule('.rds-toolbar__chips')).toContain('overflow-x: auto');
+    expect(distCss()).not.toMatch(/\.rds-toolbar__chips[^{]*\{[^}]*flex-wrap: wrap/);
+  });
+
+  it('phone: the search row stays under the app bar', () => {
     const css = distCss();
-    const at = css.indexOf('.rds-toolbar__chips--quick {');
+    const at = css.indexOf('position: sticky', css.indexOf('.rds-toolbar .rds-toolbar__main {'));
     expect(at).toBeGreaterThan(-1);
-    expect(css.slice(css.lastIndexOf('@media', at), css.indexOf('}', at))).toMatch(/^@media \(max-width: [\d.]+rem\) \{[^]*flex-wrap: nowrap/);
-    expect(css.indexOf('.rds-toolbar__chips--quick {', at + 1)).toBe(-1);
+    expect(css.slice(css.lastIndexOf('@media', at), at)).toMatch(/^@media \(max-width: [\d.]+rem\)/);
   });
 
   it('a field grid has two phone columns only when asked', () => {

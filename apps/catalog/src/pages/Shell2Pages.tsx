@@ -108,7 +108,7 @@ export function RecordHeaderPage() {
         </Cell>
       </Section>
       <Section title="Toolbar: search grows, filters, Filter count and Clear filters">
-        <Cell label="desktop: filters inline; phone: Filter button with count">
+        <Cell label="one sheet on every size, count on the button">
           <div className="catalog__wide">
             <ToolbarFilters />
           </div>
@@ -118,7 +118,7 @@ export function RecordHeaderPage() {
   );
 }
 
-// Toolbar with three fixed filters, the active count and removable chips (filters move to a Sheet on phone).
+// Toolbar with three fixed filters, the active count and removable chips (all in one sheet).
 export function ToolbarFilters() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
@@ -161,7 +161,8 @@ export function ToolbarFilters() {
       filterCount={active.length}
       activeFilters={active}
       onClearFilters={active.length ? clear : undefined}
-      actions={<Button size="md" kind="primary" onClick={noop}>Example add</Button>}
+      add={{ label: 'Example add', onClick: noop }}
+      resultCount={12}
       count="Example 12 results"
     />
   );

@@ -151,4 +151,16 @@ describe('ListRow selectable form fields (1.0.2)', () => {
     expect(input.value).toBe('42');
     expect(input.checked).toBe(true);
   });
+
+  it('truncate: tags and meta share the second line, amount and date sit at the right', () => {
+    const { container } = render(
+      <ul>
+        <ListRow truncate title="Example long title" tags={<span>Example tag</span>} meta="Example meta" end="12 M" endMeta="25 Dec" />
+      </ul>,
+    );
+    expect(container.querySelector('.rds-list-row')).toHaveClass('rds-list-row--truncate');
+    expect(container.querySelector('.rds-list-row__title')).toHaveAttribute('title', 'Example long title');
+    expect(container.querySelector('.rds-list-row__second')).toHaveTextContent('Example tagExample meta');
+    expect(container.querySelector('.rds-list-row__side')).toHaveTextContent('12 M25 Dec');
+  });
 });

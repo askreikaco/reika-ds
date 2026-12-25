@@ -14,24 +14,27 @@ const columnOptions = [
 
 export function ToolbarPage() {
   const [query, setQuery] = useState('');
-  const [quick, setQuick] = useState<string[]>(['open']);
+  const [status, setStatus] = useState('open');
   const [sort, setSort] = useState('name');
   const [columns, setColumns] = useState<string[]>(['owner', 'status']);
-  const chips = [
-    { id: 'open', label: 'Example open' },
-    { id: 'closed', label: 'Example closed' },
-  ];
+  const tabs = {
+    label: 'Example status',
+    value: status,
+    onChange: setStatus,
+    items: [{ id: 'all', label: 'All', count: 12 }, { id: 'open', label: 'Open', count: 9 }, { id: 'closed', label: 'Closed', count: 3 }],
+  };
   const filters = <p className="catalog__note">Example filter: all</p>;
 
   return (
     <>
       <Section title="Default, with filters">
-        <Cell label="search, chips, filters, sort, columns, count">
+        <Cell label="search, filter, add, tabs, count, columns">
           <div className="catalog__wide">
             <Toolbar
               search={{ value: query, onChange: setQuery, placeholder: 'Example search' }}
-              quick={chips.map((chip) => ({ ...chip, selected: quick.includes(chip.id) }))}
-              onQuick={(id) => setQuick((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))}
+              tabs={tabs}
+              add={{ label: 'Example add', onClick: () => {} }}
+              resultCount={12}
               filters={filters}
               sort={{ options: sortOptions, value: sort, onChange: setSort }}
               columns={{ options: columnOptions, value: columns, onChange: setColumns }}
@@ -53,9 +56,9 @@ export function ToolbarPage() {
         </Cell>
       </Section>
       <Section title="Download">
-        <Cell label="download icon, after the filter button">
+        <Cell label="download icon, in the count line">
           <div className="catalog__wide">
-            <Toolbar search={{ value: '', onChange: () => {} }} download={{ label: 'Example download', onDownload: () => {} }} actions={<span>Example add</span>} />
+            <Toolbar search={{ value: '', onChange: () => {} }} download={{ label: 'Example download', onDownload: () => {} }} add={{ onClick: () => {} }} />
           </div>
         </Cell>
       </Section>

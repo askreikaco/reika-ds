@@ -12,7 +12,10 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
   way to write amounts, dates and people. Lists use the short forms.
 - `HelperText`: Carbon helper-text-01 type for a hint under a field or heading (`id` for `aria-describedby`).
 - `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
-- `Toolbar`: on phone (below 42rem) the search takes a full row, the Filter button the next, actions the last.
+- `Toolbar`: the one row above every list: Search, Filter, Add. Filters and sort live in its sheet, the status in `tabs`.
+  On phone the row stays at the top while the list scrolls.
+- `FilterTabs`: one line of tabs that filters the list below (inside `Toolbar` through `tabs`). `Tabs` is for panels.
+- `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
 - `Kanban`: columns with header and count; phone scrolls sideways with snap. Per-card `Move to…` menu (keyboard), native
   drag and drop only when `onMove` is set.
@@ -26,7 +29,7 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 ## Promoted HR patterns
 
 - `BarChart`: `orientation="horizontal"` rows, `sort="desc"|"asc"`, `diverging` (bars left and right of the centre), `comparison` (one dashed line on the same scale, vertical). `StackedBarChart`: stacked columns, up to five parts.
-- `Toolbar` `download`: icon button after the filter button. `actions` holds Add.
+- `Toolbar` `download`: icon button in the count line. `add` is the Add button.
 - `Stat` for a value with a delta and a lifetime sparkline: `trend={{ dir, text }}` (text carries the value and %), `sparkline={<Sparkline values label />}`, and a link in `sub`. Wrap in `Card` for the card.
 - `MonthCountCalendar`: `counts` keyed `YYYY-MM-DD` with `a` and `b` per day; controlled or uncontrolled month and selection (today by default).
 - `InlineEditGroup` + `InlineEditSection`: `view` is read-only content, children are edit fields; Save and Cancel; one open section per group.
