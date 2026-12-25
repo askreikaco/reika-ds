@@ -24,6 +24,8 @@ const SEPARATOR = /[.,\s]/;
 const FOREIGN = /[.\s]/;
 const BROUGHT = ['insertFromPaste', 'insertFromDrop'];
 const LINES = /\s*[\r\n\t]+\s*/;
+// Browsers turn a line break in typed or dictated text into a space, so there a space can stand between two amounts.
+const GAPS = /\s+/;
 
 // The same digits with their commas and without a ₫, which the field shows itself; a zero in front stays, so that "1,000"
 // without its 1 can become "2,000".
@@ -121,6 +123,9 @@ export function NumberInput({
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<{ after: number; overComma: boolean } | null>(null);
   const brought = useRef<string | null>(null);
+  // Set while a keyboard composes: whose commas they were before.
+  const before = useRef<{ ownCommas: boolean } | null>(null);
+  const [composing, setComposing] = useState(false);
   const [edits, setEdits] = useState(0);
   const parse = (next: string): ParsedNumber =>
     money ? parseMoney(ownCommas.current ? next.split(',').join('') : next) : parseLocaleNumber(next, useLocale, decimals);
@@ -159,13 +164,27 @@ export function NumberInput({
   };
 
   // The browser joins lines, so two amounts would become one: show them apart, which is refused.
-  const refuseLines = (added: string): boolean => {
-    const lines = added.trim();
-    if (!LINES.test(lines)) return false;
+  const refuseMany = (added: string, between: RegExp): boolean => {
+    const amounts = added.trim();
+    if (!between.test(amounts)) return false;
     brought.current = null;
     ownCommas.current = false;
-    take(lines.split(LINES).join(' / '));
+    take(amounts.split(between).join(' / '));
     return true;
+  };
+
+  const startComposing = () => {
+    if (!money) return;
+    before.current = { ownCommas: ownCommas.current };
+    setComposing(true);
+  };
+
+  const endComposing = (field: HTMLInputElement, added: string) => {
+    if (!before.current) return;
+    ownCommas.current = before.current.ownCommas;
+    before.current = null;
+    setComposing(false);
+    if (!refuseMany(added, GAPS)) settle(field, added);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -174,14 +193,24 @@ export function NumberInput({
       take(raw);
       return;
     }
-    const { inputType = '', data: sent = null } = event.nativeEvent as InputEvent;
-    if (sent !== null && refuseLines(sent)) return;
-    // Some phone keyboards send the whole text again with every key: only what came after it is new.
-    const again = inputType === 'insertCompositionText' && sent !== null && text !== '';
-    const data = again && sent.startsWith(text) ? sent.slice(text.length) : again && text.startsWith(sent) ? '' : sent;
+    // A keyboard that is still composing loses its place when the text changes under it, and then writes the digits twice.
+    // Until it is done the text stays as it is and is read as it stands.
+    if (before.current) {
+      ownCommas.current = false;
+      take(raw);
+      return;
+    }
+    const { inputType = '', data = null } = event.nativeEvent as InputEvent;
+    if (data !== null && refuseMany(data, GAPS)) return;
     // What this edit put in. Not known: all of it.
     const added = inputType.startsWith('delete') ? '' : BROUGHT.includes(inputType) ? (brought.current ?? raw) : (data ?? raw);
     brought.current = null;
+    settle(event.target, added, inputType === 'deleteContentForward');
+  };
+
+  // After an edit: whose commas they are, then the text with its commas in their places.
+  const settle = (field: HTMLInputElement, added: string, overComma = false) => {
+    const raw = field.value;
     if (!SEPARATOR.test(raw)) ownCommas.current = true;
     else if (SEPARATOR.test(added)) ownCommas.current = false;
     // Typed commas in the right places are as good as its own.
@@ -190,8 +219,8 @@ export function NumberInput({
       take(raw);
       return;
     }
-    const place = event.target.selectionStart ?? raw.length;
-    caret.current = { after: raw.slice(0, place).split(',').join('').length, overComma: inputType === 'deleteContentForward' };
+    const place = field.selectionStart ?? raw.length;
+    caret.current = { after: raw.slice(0, place).split(',').join('').length, overComma };
     setEdits((count) => count + 1);
     take(grouped(raw));
   };
@@ -209,7 +238,7 @@ export function NumberInput({
   const bring = (event: ClipboardEvent | DragEvent, transfer: DataTransfer) => {
     if (!money) return;
     const lines = transfer.getData('text');
-    if (refuseLines(lines)) event.preventDefault();
+    if (refuseMany(lines, LINES)) event.preventDefault();
     else brought.current = lines.trim();
   };
 
@@ -222,7 +251,7 @@ export function NumberInput({
   };
 
   // "1," and "1,23" are on the way to "1,234": say nothing before the field is left. onInvalid has it already.
-  const unfinished = money && focused && UNFINISHED.test(text);
+  const unfinished = money && focused && (composing || UNFINISHED.test(text));
   const shownError = error ?? (unfinished ? undefined : (invalid ?? undefined));
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
@@ -252,6 +281,8 @@ export function NumberInput({
           aria-invalid={shownError ? true : undefined}
           aria-describedby={describedBy}
           onChange={handleChange}
+          onCompositionStart={startComposing}
+          onCompositionEnd={(event) => endComposing(event.currentTarget, event.data)}
           onPaste={(event) => bring(event, event.clipboardData)}
           onDrop={(event) => bring(event, event.dataTransfer)}
           onFocus={() => setFocused(true)}

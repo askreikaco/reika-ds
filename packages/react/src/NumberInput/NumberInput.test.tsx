@@ -128,7 +128,8 @@ describe('NumberInput', () => {
       if (how === 'type') type(text);
       else if (how === 'paste' || how === 'drop') paste(text, how);
       else edit(0, 5, text, how);
-      expect([how, input.value, onInvalid.mock.lastCall]).toEqual([how, text, [true]]);
+      const shown = how.startsWith('insert') ? text.replace(' ', ' / ') : text;
+      expect([how, input.value, onInvalid.mock.lastCall]).toEqual([how, shown, [true]]);
       cleanup();
     }
   });
@@ -166,9 +167,9 @@ describe('NumberInput', () => {
     expect(onInvalid).toHaveBeenLastCalledWith(true);
   });
 
-  it('vnd: lines sent as typed text are refused as well', () => {
+  it('vnd: two amounts sent as typed text at once are refused as well', () => {
     const { input, edit, onChange, onInvalid } = field(null);
-    edit(0, 0, '100\n500');
+    edit(0, 0, '100 500');
     expect(input).toHaveValue('100 / 500');
     expect(onChange).not.toHaveBeenCalled();
     expect(onInvalid).toHaveBeenLastCalledWith(true);
@@ -193,21 +194,51 @@ describe('NumberInput', () => {
     expect([input.value, last() ?? 950]).toEqual(['950', 950]);
   });
 
-  it('vnd: a phone keyboard that sends the whole text with every key', () => {
-    const { input, edit, last, onInvalid } = field(null);
-    const send = (text: string) => edit(0, input.value.length, text, 'insertCompositionText');
-    for (const key of '1500000') send(input.value + key);
-    expect([input.value, last()]).toEqual(['1,500,000', 1_500_000]);
-    send('1,500,00');
+  // A phone keyboard, dictation or a suggestion: it writes its text again and again in one place until it is done.
+  const compose = (input: HTMLInputElement, steps: string[], from = input.value.length, to = from) => {
+    const [head, tail] = [input.value.slice(0, from), input.value.slice(to)];
+    const tell = (type: string, data: string) => act(() => void input.dispatchEvent(new CompositionEvent(type, { bubbles: true, data })));
+    tell('compositionstart', '');
+    for (const data of steps) {
+      // The text under the keyboard is still its own: nobody changed it.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, head + data + tail);
+      input.setSelectionRange(from + data.length, from + data.length);
+      act(() => void input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertCompositionText', data, isComposing: true })));
+      expect(input.value).toBe(head + data + tail);
+    }
+    tell('compositionend', steps[steps.length - 1] ?? '');
+  };
+
+  it('vnd: a composing keyboard keeps its text until it is done, then the commas come', () => {
+    const { input, last, onInvalid } = field(null);
+    compose(input, ['1', '15', '150', '1500', '15000']);
+    expect([input.value, input.selectionStart, last()]).toEqual(['15,000', 6, 15_000]);
+    compose(input, ['0']);
     expect([input.value, last()]).toEqual(['150,000', 150_000]);
-    // Another text, or a typed dot, is read as it stands.
-    send('1,5');
-    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1,5', [true]]);
-    send('');
-    send('1');
-    send('1.');
-    send('1.5');
-    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1.5', [true]]);
+    compose(input, ['2'], 0, 3);
+    expect([input.value, last()]).toEqual(['2,000', 2_000]);
+    expect(onInvalid.mock.lastCall?.[0] ?? false).toBe(false);
+  });
+
+  it('vnd: while a keyboard composes, an amount that does not stand there as it is counts as not finished', () => {
+    const { input, onChange, onInvalid } = field(1_500);
+    act(() => void input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' })));
+    fireEvent.change(input, { target: { value: '1,5000' } });
+    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1,5000', [true]]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    ['the same amount behind it', 1_500, 5, 5, '1,500'],
+    ['a part of it', 1_500, 2, 5, '1,5'],
+    ['all of it', 1_500_000, 0, 9, '1,5'],
+    ['all of it, one sign too many', 1_500, 0, 5, '1,5000'],
+    ['two amounts', 9_500, 0, 5, '100 500'],
+  ])('vnd: dictated text with signs is read as it stands or refused: %s', (_what, value, from, to, text) => {
+    const { input, onInvalid } = field(value);
+    compose(input, [text], from, to);
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
   });
 
   it('vnd: an unclear amount is refused with words, once the field is left', () => {
