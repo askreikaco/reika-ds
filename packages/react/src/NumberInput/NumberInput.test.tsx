@@ -41,10 +41,36 @@ describe('NumberInput', () => {
   it('reformats on blur', () => {
     render(<NumberInput label="Example amount" value={1234567} onChange={() => {}} format="vnd" />);
     const input = screen.getByRole('textbox', { name: 'Example amount' });
-    expect(input).toHaveValue('1.234.567');
+    expect(input).toHaveValue('1,234,567');
     fireEvent.change(input, { target: { value: '7654321' } });
     fireEvent.blur(input);
-    expect(input).toHaveValue('7.654.321');
+    expect(input).toHaveValue('7,654,321');
+  });
+
+  it('vnd: an amount is edited as plain digits', () => {
+    const onChange = vi.fn();
+    render(<NumberInput label="Example amount" value={950000} onChange={onChange} format="vnd" />);
+    const input = screen.getByRole('textbox', { name: 'Example amount' });
+    fireEvent.focus(input);
+    expect(input).toHaveValue('950000');
+    fireEvent.change(input, { target: { value: '9500000' } });
+    expect(onChange).toHaveBeenLastCalledWith(9500000);
+    fireEvent.blur(input);
+    expect(input).toHaveValue('9,500,000');
+  });
+
+  it('vnd: an unclear amount is refused with words, once the field is left', () => {
+    const [onChange, onInvalid] = [vi.fn(), vi.fn()];
+    render(<NumberInput label="Example amount" value={null} onChange={onChange} onInvalid={onInvalid} format="vnd" />);
+    const input = screen.getByRole('textbox', { name: 'Example amount' });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '1.5' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
+    fireEvent.blur(input);
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a whole amount, like 1,500,000');
+    expect(input).toHaveValue('1.5');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('invalid text shows an error and does not report a number', () => {
@@ -52,7 +78,7 @@ describe('NumberInput', () => {
     render(<NumberInput label="Example amount" value={null} onChange={onChange} format="vnd" />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Example amount' }), { target: { value: 'abc' } });
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a whole amount, like 1,500,000');
   });
 
   it('min and max: an out-of-range number is reported with the range message', () => {

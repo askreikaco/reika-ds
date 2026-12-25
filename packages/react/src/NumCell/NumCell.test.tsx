@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { NumCell } from './NumCell.js';
 
 describe('NumCell', () => {
-  it('minimal props: a number formatted for vi-VN, no unit, trend or end alignment', () => {
+  it('minimal props: a number with commas, no unit, trend or end alignment', () => {
     const { container } = render(<NumCell value={1234.5} />);
-    expect(screen.getByText('1.234,5')).toBeInTheDocument();
+    expect(screen.getByText('1,234.5')).toBeInTheDocument();
     expect(container.querySelector('.rds-num-cell__value')).toHaveClass('rk-tabular');
     expect(container.querySelector('.rds-num-cell__unit')).toBeNull();
     expect(container.querySelector('.rds-num-cell__trend')).toBeNull();
@@ -28,7 +28,7 @@ describe('NumCell', () => {
         trend={{ dir: 'up', text: 'Example trend' }}
       />,
     );
-    expect(screen.getByText('12,00')).toBeInTheDocument();
+    expect(screen.getByText('12.00')).toBeInTheDocument();
     expect(screen.getByText('Example unit')).toBeInTheDocument();
     expect(container.querySelector('.rds-num-cell--end.rds-num-cell--large')).not.toBeNull();
     expect(container.querySelector('.rds-num-cell__trend--up')).toHaveTextContent('Up');
@@ -53,8 +53,8 @@ describe('NumCell', () => {
     expect(container.querySelector('.rds-num-cell__trend--down .cds--visually-hidden')).toHaveTextContent('Example lower');
   });
 
-  it('locale overrides the default vi-VN formatting', () => {
-    render(<NumCell value={1234.5} locale="en-US" />);
-    expect(screen.getByText('1,234.5')).toBeInTheDocument();
+  it('locale overrides the default formatting', () => {
+    render(<NumCell value={1234.5} locale="vi-VN" />);
+    expect(screen.getByText('1.234,5')).toBeInTheDocument();
   });
 });

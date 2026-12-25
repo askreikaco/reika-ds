@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { WarningFilled } from '@carbon/icons-react';
+import { NUMBER_LOCALE, parseMoney } from '../format/format.js';
 import { useInvalidSignal } from '../internal/useInvalidSignal.js';
 
 export type NumberFormat = 'integer' | 'decimal' | 'vnd';
@@ -15,6 +16,9 @@ const DEFAULT_LABELS: Required<NumberInputLabels> = {
   invalid: 'Enter a number',
   range: (min, max) => `Enter a number${min !== undefined ? ` from ${min}` : ''}${max !== undefined ? ` to ${max}` : ''}`,
 };
+
+const MONEY_INVALID = 'Enter a whole amount, like 1,500,000';
+const UNFINISHED = /^-?(?:[1-9]\d{0,2}(?:[.,]\d{3})*[.,]\d{0,2})?$/;
 
 // Group and decimal characters of a locale, read from Intl so every locale works the same way.
 export function localeSeparators(locale: string): { group: string; decimal: string } {
@@ -58,9 +62,9 @@ export interface NumberInputProps {
   onChange: (value: number | null) => void;
   /** Called with true when the field holds text that is no number, or a number outside min and max, and with false when that is over. Keep Save off meanwhile. */
   onInvalid?: (invalid: boolean) => void;
-  /** Locale for separators. Default vi-VN (VND amounts). */
+  /** Locale for separators. Default en-US. Not for vnd, which is read and written the same everywhere. */
   locale?: string;
-  /** integer: whole numbers. decimal: decimals allowed. vnd: whole numbers in vi-VN with a ₫ suffix. Default integer. */
+  /** integer: whole numbers. decimal: decimals allowed. vnd: whole numbers with a ₫ suffix, shown as 1,234,567; dots and plain digits are read too. Default integer. */
   format?: NumberFormat;
   min?: number;
   max?: number;
@@ -87,17 +91,20 @@ export function NumberInput({
   disabled = false,
   labels,
 }: NumberInputProps) {
-  const L = { ...DEFAULT_LABELS, ...labels };
+  const L = { ...DEFAULT_LABELS, ...(format === 'vnd' ? { invalid: MONEY_INVALID } : null), ...labels };
   const id = useId();
-  const useLocale = locale ?? (format === 'vnd' ? 'vi-VN' : 'en-US');
+  const money = format === 'vnd';
+  const useLocale = money ? NUMBER_LOCALE : (locale ?? NUMBER_LOCALE);
   const decimals = format === 'decimal';
   const formatText = (next: number | null) => (next === null ? '' : formatLocaleNumber(next, useLocale, decimals));
+  const parse = (next: string): ParsedNumber => (money ? parseMoney(next) : parseLocaleNumber(next, useLocale, decimals));
   const [text, setText] = useState(formatText(value));
+  const [focused, setFocused] = useState(false);
   const [invalid, setInvalid] = useState<string | null>(null);
 
   // Keep the text in step with a value changed from outside, unless the text already means that value.
   useEffect(() => {
-    const parsed = parseLocaleNumber(text, useLocale, decimals);
+    const parsed = parse(text);
     if (!parsed.valid || parsed.value !== value) {
       setText(formatText(value));
       setInvalid(null);
@@ -115,7 +122,7 @@ export function NumberInput({
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     setText(raw);
-    const parsed = parseLocaleNumber(raw, useLocale, decimals);
+    const parsed = parse(raw);
     if (!parsed.valid) {
       setInvalid(L.invalid);
       return;
@@ -125,12 +132,22 @@ export function NumberInput({
     onChange(parsed.value);
   };
 
+  // An amount is edited as plain digits: with commas in it, one digit more or less would make it unclear.
+  const handleFocus = () => {
+    setFocused(true);
+    const parsed = parse(text);
+    if (money && parsed.valid && parsed.value !== null) setText(String(parsed.value));
+  };
+
   const handleBlur = () => {
-    const parsed = parseLocaleNumber(text, useLocale, decimals);
+    setFocused(false);
+    const parsed = parse(text);
     if (parsed.valid) setText(formatText(parsed.value));
   };
 
-  const shownError = error ?? invalid ?? undefined;
+  // "1," and "1,23" are on the way to "1,234": say nothing before the field is left. onInvalid has it already.
+  const unfinished = money && focused && UNFINISHED.test(text);
+  const shownError = error ?? (unfinished ? undefined : (invalid ?? undefined));
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
   const describedBy = [shownError ? errorId : null, helper && !shownError ? helperId : null].filter(Boolean).join(' ') || undefined;
@@ -158,6 +175,7 @@ export function NumberInput({
           aria-invalid={shownError ? true : undefined}
           aria-describedby={describedBy}
           onChange={handleChange}
+          onFocus={handleFocus}
           onBlur={handleBlur}
         />
         {format === 'vnd' ? (

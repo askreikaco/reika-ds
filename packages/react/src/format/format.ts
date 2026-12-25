@@ -1,12 +1,14 @@
-// One way to write amounts, dates and people in every app. Money is a whole number of VND; days and times are Vietnam time.
-const LOCALE = 'vi-VN';
+// One way to write amounts, dates and people in every app. Money in VND is a whole number; days and times are Vietnam time.
+// Numbers have commas for thousands and a dot for decimals, in every language.
+export const NUMBER_LOCALE = 'en-US';
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const MILLION = 1_000_000;
 const NBSP = '\u00a0';
-const CURRENCY = `${NBSP}₫`;
+const BILLION = 1_000_000_000;
+const EXACT_BELOW = 10_000;
+const VND = 'VND';
 
-const full = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const millions = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const digits = [0, 1, 2].map((maximumFractionDigits) => new Intl.NumberFormat(NUMBER_LOCALE, { maximumFractionDigits }));
 const stampParts = new Intl.DateTimeFormat('en-GB', {
   timeZone: TIME_ZONE,
   day: '2-digit',
@@ -17,14 +19,42 @@ const stampParts = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-/** 10500000 -> "10.500.000 ₫". Never breaks over two lines. */
-export function formatMoney(value: number): string {
-  return `${full.format(value)}${CURRENCY}`;
+// Never minus zero.
+const sign = (value: number, size: string): string => (value < 0 && size !== '0' ? '-' : '');
+const exactSize = (value: number, currency: string): string => digits[currency === VND ? 0 : 2].format(Math.abs(value));
+
+/** 10500000 -> "10,500,000 ₫"; another currency keeps its code and its cents: "1,240.5 USD". Never breaks over two lines. */
+export function formatMoney(value: number, currency: string = VND): string {
+  const size = exactSize(value, currency);
+  return `${sign(value, size)}${size}${NBSP}${currency === VND ? '₫' : currency}`;
 }
 
-/** 10500000 -> "10,5M ₫". Below one million the full amount, so a small amount never reads as 0M. */
-export function formatMoneyShort(value: number): string {
-  return Math.abs(value) < MILLION ? formatMoney(value) : `${millions.format(value / MILLION)}M${CURRENCY}`;
+// Halves away from zero, on whole steps: 1,250,000 is 1.3M and -1,250,000 is -1.3M.
+const inUnit = (size: number, unit: number, places: number): number => Math.round(size / (unit / 10 ** places)) / 10 ** places;
+
+function shortSize(value: number, currency: string): string {
+  const size = Math.abs(value);
+  if (size < EXACT_BELOW) return exactSize(value, currency);
+  if (size < MILLION) return `${digits[2].format(inUnit(size, MILLION, 2))}M`;
+  // 999,960,000 would be 1,000M: it is 1B.
+  const millions = inUnit(size, MILLION, 1);
+  return millions < BILLION / MILLION ? `${digits[1].format(millions)}M` : `${digits[1].format(inUnit(size, BILLION, 1))}B`;
+}
+
+/** Only M and B: "44.5B", "872.8M", "0.95M". Below 10,000 the number itself: "5,000". No ₫; another currency keeps its code. */
+export function formatMoneyShort(value: number, currency: string = VND): string {
+  const size = shortSize(value, currency);
+  return `${sign(value, size)}${size}${currency === VND ? '' : `${NBSP}${currency}`}`;
+}
+
+const WHOLE = /^-?(?:\d+|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d{0,2}(?:\.\d{3})+)$/;
+
+/** Reads a typed or pasted VND amount: "872,812,345", "872.812.345" and "872812345" are the same. Text that is unclear, such as "1.5", is refused, never guessed. */
+export function parseMoney(text: string): { value: number | null; valid: boolean } {
+  const plain = text.replace(/[\s\u00a0\u202f]/g, '').replace(/₫$/, '');
+  if (plain === '') return { value: null, valid: text.trim() === '' };
+  const value = Number(plain.replace(/[.,]/g, '')) + 0;
+  return WHOLE.test(plain) && Number.isSafeInteger(value) ? { value, valid: true } : { value: null, valid: false };
 }
 
 /** A day or moment as the API sends it. Empty and broken values show as a dash. */

@@ -294,7 +294,7 @@ describe('small display parts', () => {
       <MoneyStat label="Example label" amount={1234000} source="Example source" asOf="2026-12-01 09:00 (UTC+7)" />,
     );
     expect(screen.getByText('Example label')).toBeInTheDocument();
-    expect(container.querySelector('.rds-stat__value')?.textContent).toMatch(/1\.234\.000/);
+    expect(container.querySelector('.rds-stat__value')?.textContent).toMatch(/1,234,000/);
     expect(container.querySelector('.rds-stat__asof time')).toHaveTextContent('2026-12-01 09:00 (UTC+7)');
   });
 

@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Subtract } from '@carbon/icons-react';
 import { Column, Grid, Tile } from '@carbon/react';
+import { formatMoney } from '../format/format.js';
 
 export type StatSize = 'sm' | 'md' | 'lg';
 export type StatTone = 'neutral' | 'success' | 'error';
@@ -61,7 +62,7 @@ export function Stat({ label, value, sub, size = 'md', tone = 'neutral', trend, 
 
 export interface MoneyStatProps {
   label: ReactNode;
-  /** Amount in dong (VND). Formatted vi-VN with the ₫ sign; no decimals. */
+  /** Amount in dong (VND). "1,240,000 ₫", no decimals. */
   amount: number;
   /** Helper line under the amount: where the figure comes from. */
   source?: ReactNode;
@@ -71,7 +72,6 @@ export interface MoneyStatProps {
   size?: StatSize;
 }
 
-const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 
 /** Money figure: label above the amount, a source line, and an "as of" caption. Never summed with other figures. */
 export function MoneyStat({ label, amount, source, asOf, tone = 'neutral', size = 'md' }: MoneyStatProps) {
@@ -79,7 +79,7 @@ export function MoneyStat({ label, amount, source, asOf, tone = 'neutral', size 
     <div className="rds-stat rds-stat--money">
       <span className="rds-stat__label">{label}</span>
       <span className="rds-stat__figure">
-        <span className={`rds-stat__value rds-stat__value--${size} rds-stat__value--${tone} rk-tabular`}>{VND.format(amount)}</span>
+        <span className={`rds-stat__value rds-stat__value--${size} rds-stat__value--${tone} rk-tabular`}>{formatMoney(amount)}</span>
       </span>
       {source ? <span className="rds-stat__sub">{source}</span> : null}
       {asOf ? (
