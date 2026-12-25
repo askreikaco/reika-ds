@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, OverflowMenu, OverflowMenuItem, Search, Select, SelectItem, Tag } from '@carbon/react';
-import { Add, Close, Column, Download, Filter } from '@carbon/icons-react';
+import { Close, Column, Download, Filter } from '@carbon/icons-react';
 import { Sheet } from '../Sheet/Sheet.js';
+import { AddButton, type AddOption } from '../AddButton/AddButton.js';
 import { FilterTabs, type FilterTabsProps } from '../Tabs/FilterTabs.js';
 import { useIsPhone } from '../internal/useIsPhone.js';
 
@@ -11,9 +12,12 @@ export interface ToolbarOption {
 }
 
 export interface ToolbarAdd {
-  /** Text on desktop, accessible name on phone. Default: labels.add ("Add"). */
+  /** Text on desktop, title of the list of choices, accessible name on phone. Default: labels.add ("Add"). */
   label?: string;
-  onClick: () => void;
+  /** One thing to add. */
+  onClick?: () => void;
+  /** Several things to add, already filtered by the person's rights: the button opens them as a list. Empty: no button. */
+  options?: AddOption[];
   disabled?: boolean;
 }
 
@@ -32,6 +36,8 @@ export interface ToolbarLabels {
   done?: string;
   /** Primary button of the filter sheet with resultCount. */
   show?: (count: number) => string;
+  /** The line under the tabs with search or filters on. */
+  results?: (count: number, total: number) => string;
   /** Clear button in the filter sheet. */
   clear?: string;
   clearFilters?: string;
@@ -51,6 +57,7 @@ const DEFAULT_LABELS: Required<ToolbarLabels> = {
   columns: 'Columns',
   done: 'Done',
   show: (count) => `Show ${count}`,
+  results: (count, total) => `${count} of ${total}`,
   clear: 'Clear',
   clearFilters: 'Clear filters',
   activeFilters: 'Active filters',
@@ -66,6 +73,8 @@ export interface ToolbarProps {
   filterCount?: number;
   /** Rows left with the filters that are set now: the sheet's button reads "Show 12". Without it: "Done". */
   resultCount?: number;
+  /** Rows in the whole list, from the server when the list loads in parts. With search or filters on: "12 of 143". */
+  total?: number;
   /** Active filters as small chips under the row. onRemove (optional) removes one. */
   activeFilters?: Array<{ id: string; label: string; onRemove?: () => void }>;
   /** Clears every filter: the Clear button in the sheet and next to the chips. */
@@ -80,7 +89,7 @@ export interface ToolbarProps {
   download?: { label: string; onDownload: () => void };
   /** Column visibility: each option toggles its id in value. */
   columns?: { options: ToolbarOption[]; value: string[]; onChange: (ids: string[]) => void };
-  /** Result count or summary, under the row. */
+  /** Your own summary under the row, in place of "12 of 143". */
   count?: ReactNode;
   density?: 'default' | 'compact';
   labels?: ToolbarLabels;
@@ -111,12 +120,14 @@ function useSearchShortcut(id: string, enabled: boolean) {
 }
 
 // The one row above every list: Search, Filter, Add, always in this order. Under it: tabs, active filters, count.
-// Phone: Filter and Add are icons, all three are 48px high in one row that stays at the top while the list scrolls.
+// Phone: Search and Filter (an icon) in one 48px row that stays at the top while the list scrolls; Add floats at the
+// bottom right.
 export function Toolbar({
   search,
   filters,
   filterCount,
   resultCount,
+  total,
   activeFilters,
   onClearFilters,
   sort,
@@ -145,14 +156,19 @@ export function Toolbar({
   const on = filterCount ?? chips.length;
   const filterName = on > 0 ? L.filtersOn(on) : L.filters;
   const hasSheet = Boolean(filters || sort);
+  const narrowed = on > 0 || Boolean(search?.value.trim());
+  const results = narrowed && resultCount !== undefined && total !== undefined ? L.results(resultCount, total) : undefined;
+  const summary = count ?? results;
   const addName = add?.label ?? L.add;
+  const addOptions = add?.options ?? (add?.onClick ? [{ id: 'add', label: addName, onClick: add.onClick }] : []);
+  const addButton = add ? <AddButton label={addName} options={addOptions} disabled={add.disabled} size={small} /> : null;
   const badge = on > 0 ? <span className="rds-toolbar__badge" aria-hidden="true">{on}</span> : null;
   const openFilters = () => setFiltersOpen(true);
   const closeFilters = () => setFiltersOpen(false);
 
   return (
     <div className={`rds-toolbar rds-toolbar--${density}`}>
-      {search || hasSheet || add || actions ? (
+      {search || hasSheet || (addOptions.length > 0 && !phone) || actions ? (
         <div className={actions ? 'rds-toolbar__main rds-toolbar__main--actions' : 'rds-toolbar__main'}>
           {search ? (
             <Search
@@ -190,29 +206,12 @@ export function Toolbar({
               {badge}
             </span>
           ) : null}
-          {add ? (
-            phone ? (
-              <Button
-                kind="primary"
-                size={size}
-                hasIconOnly
-                renderIcon={Add}
-                iconDescription={addName}
-                tooltipPosition="bottom"
-                tooltipAlignment="end"
-                disabled={add.disabled}
-                onClick={add.onClick}
-                className="rds-toolbar__add"
-              />
-            ) : (
-              <Button kind="primary" size={size} renderIcon={Add} disabled={add.disabled} onClick={add.onClick} className="rds-toolbar__add">
-                {addName}
-              </Button>
-            )
-          ) : null}
+          {phone ? null : addButton}
           {actions ? <div className="rds-toolbar__actions">{actions}</div> : null}
         </div>
       ) : null}
+
+      {phone ? addButton : null}
 
       {tabs ? <FilterTabs {...tabs} /> : null}
 
@@ -264,9 +263,9 @@ export function Toolbar({
         </div>
       ) : null}
 
-      {count !== undefined || columns || download ? (
+      {summary !== undefined || columns || download ? (
         <div className="rds-toolbar__row">
-          {count !== undefined ? <span className="rds-toolbar__count">{count}</span> : null}
+          {summary !== undefined ? <span className="rds-toolbar__count" role="status">{summary}</span> : null}
           <div className="rds-toolbar__controls">
             {columns ? (
               <OverflowMenu aria-label={L.columns} iconDescription={L.columns} renderIcon={Column} size={small} flipped>

@@ -5,4 +5,9 @@
   :root:has(.rds-app-shell__tabbar:not([hidden]), rds-bottom-nav) {
     --rk-bottom-nav-h: calc(var(--rk-row-h) + env(safe-area-inset-bottom, 0px));
   }
+
+  // Room for the floating Add button (56px and its 16px gap): the page ends below it and the toast sits above it.
+  :root:has(.rds-add--float) {
+    --rk-add-h: 4.5rem;
+  }
 }

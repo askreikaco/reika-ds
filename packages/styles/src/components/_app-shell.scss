@@ -33,7 +33,7 @@ $_touch: tk.$touch-target;
 
   &__app-icon {
     flex-shrink: 0;
-    margin-inline: sp.$spacing-03 0;
+    margin-inline: sp.$spacing-03;
     fill: currentColor;
   }
 
@@ -312,7 +312,7 @@ $_touch: tk.$touch-target;
   // Main content: offset by the side nav from md up (rail or expanded), padded below the header bar.
   &__main {
     min-inline-size: 0;
-    padding-block-start: tk.$topbar-h;
+    padding-block: tk.$topbar-h var(--rk-add-h, 0);
 
     @include bp.breakpoint-up(md) {
       margin-inline-start: tk.$sidenav-w;
@@ -327,7 +327,7 @@ $_touch: tk.$touch-target;
 
   // Phone: the bottom bar sits over the content, so the content keeps its last lines clear of it.
   &--tabs &__main {
-    padding-block-end: calc(#{tk.$row-h} + env(safe-area-inset-bottom));
+    padding-block-end: calc(#{tk.$row-h} + env(safe-area-inset-bottom) + var(--rk-add-h, 0px));
   }
 
   &__tabbar {

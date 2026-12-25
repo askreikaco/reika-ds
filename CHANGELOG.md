@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Fixed (React and web, `AppShell`): a menu badge of 0 is not shown, in the side menu and in the bottom bar.
+- Fixed (styles, `AppShell`): space between the app icon and the app name on desktop.
+- Added (tokens): `icon-float` (32px), the plus in the floating Add button.
+- Added (React and styles): `AddButton`, the one Add button of a page. Phone: it floats at the bottom right (56px), above the bottom bar, and hides while the list scrolls down, a dialog is open or a person types. Several things to add open as a list: a menu on desktop, a sheet on phone.
+- Changed (React and styles, `Toolbar`): on phone Add floats and the row is Search and Filter. `add.options` takes several things to add; an empty list shows no button.
+- Added (React, `Toolbar`): `total`. With `resultCount` it writes "12 of 143" under the tabs while search or filters are on.
+- Added (React and styles, `Menu`): `icon` per item and `align="end"`.
+- Changed (React): dates read "Fri 25 Dec" in lists, "25 Dec 2026" and "25 Dec 2026 09:05" elsewhere (were "25/12", "25/12/2026").
+- Changed (styles): `--rk-add-h` holds the room for the floating Add button; the toast sits above it and `AppShell` ends its content above it. Pages with their own phone layout add it to their bottom padding.
+
 ## 1.5.1
 
 - Changed (styles and web): the icon in every 48px icon-only button is 24px, in the app bar too (was 20px, in the `Toolbar` row 16px). The phone tab bar stays 20px. In the `Toolbar` row the icons beside "Filter" and "Add" are 20px.

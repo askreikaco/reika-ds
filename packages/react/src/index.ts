@@ -58,6 +58,8 @@ export { OfflineBanner } from './OfflineBanner/OfflineBanner.js';
 export type { OfflineBannerProps } from './OfflineBanner/OfflineBanner.js';
 export { UpdateToast } from './UpdateToast/UpdateToast.js';
 export type { UpdateToastProps } from './UpdateToast/UpdateToast.js';
+export { AddButton } from './AddButton/AddButton.js';
+export type { AddButtonProps, AddOption } from './AddButton/AddButton.js';
 export { Toolbar } from './Toolbar/Toolbar.js';
 export type { ToolbarProps, ToolbarAdd, ToolbarOption, ToolbarLabels } from './Toolbar/Toolbar.js';
 export { Sheet } from './Sheet/Sheet.js';

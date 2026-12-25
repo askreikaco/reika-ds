@@ -31,10 +31,6 @@
     flex: 0 0 auto;
   }
 
-  &__add {
-    flex: 0 0 auto;
-  }
-
   // Icons: larger when they stand alone (phone), and in the middle of the button beside the words (desktop).
   &__main .cds--btn--icon-only svg {
     inline-size: var(--rk-icon-alone);

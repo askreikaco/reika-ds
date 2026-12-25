@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ContentSwitcher, Switch } from '@carbon/react';
 import { Calendar, Chat, Document, Home, Settings, Task } from '@carbon/icons-react';
 import { AppShell, PageHeader, type AppShellNav, type AppShellSwitcher } from '@reika-ds/react';
@@ -39,7 +39,7 @@ const switcher: AppShellSwitcher = {
 
 // The demo shell: the same markup at any width. Rendered inside an iframe by the page below (?frame=1&demo=shell),
 // so the viewport media queries see the frame width.
-export function ShellDemo() {
+export function ShellDemo({ children }: { children?: ReactNode }) {
   return (
     <AppShell
       appName="Example app"
@@ -49,12 +49,14 @@ export function ShellDemo() {
       title="Example page"
       headerEnd={<span className="catalog__note">Header end</span>}
     >
+      {children ?? <>
       <PageHeader
         title="Example page"
         subtitle="The page title is in the header bar on phone and here on tablet and desktop."
         breadcrumb={[{ label: 'Example root', href: '#/app-shell' }, { label: 'Example page', href: '#/app-shell' }]}
       />
       <p className="catalog__note">Example content</p>
+      </>}
     </AppShell>
   );
 }

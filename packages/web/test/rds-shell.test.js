@@ -14,7 +14,7 @@ function setViewport(width) {
 
 const NAV = {
   groups: [
-    { id: 'work', label: 'Work', items: [{ id: 'tasks', label: 'Tasks', href: '#/tasks', badge: 4 }, { id: 'docs', label: 'Docs', href: '#/docs', dot: true }] },
+    { id: 'work', label: 'Work', items: [{ id: 'tasks', label: 'Tasks', href: '#/tasks', badge: 4 }, { id: 'docs', label: 'Docs', href: '#/docs', dot: true, badge: 0 }] },
     { id: 'admin', items: [{ id: 'settings', label: 'Settings', href: '#/settings' }] },
   ],
   tabs: [
@@ -84,6 +84,7 @@ describe('rds-app-frame markup', () => {
     expect(q(side, 'ul.cds--side-nav__items .rds-app-shell__group-title').textContent).toBe('Work');
     expect(q(side, 'li.cds--side-nav__divider')).not.toBeNull();
     expect(q(side, 'a.cds--side-nav__link .rds-app-shell__side-badge .cds--tag.cds--tag--red.cds--tag--sm').textContent).toBe('4');
+    expect(side.querySelectorAll('.rds-app-shell__side-badge')).toHaveLength(1);
     const main = q(el, ':scope > main.rds-app-shell__main');
     expect(q(main, '.page-body').textContent).toBe('Page body');
     expect(q(el, '.page-body')).not.toBeNull();

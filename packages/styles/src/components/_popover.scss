@@ -66,6 +66,17 @@
   background: var(--cds-layer-01);
   box-shadow: var(--rk-shadow-pop);
 
+  &--end {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    margin-inline-end: var(--rk-sp-03);
+    fill: currentcolor;
+  }
+
   &__item {
     display: flex;
     align-items: center;

@@ -95,13 +95,16 @@ function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
 }
 
+// Nothing to do is nothing to show: 0 is no badge.
+const hasBadge = ({ badge }: NavItem) => badge !== undefined && badge !== 0;
+
 // Icon with the dot and count anchored to its top-end corner. The wrapper is the anchor for both.
 function IconWrap({ item, dotLabel, size }: { item: NavItem; dotLabel: string; size: number }) {
   const Icon = item.icon;
   return (
     <span className="rds-app-shell__icon-wrap">
       {Icon ? <Icon size={size} aria-hidden="true" className="rds-app-shell__icon" /> : null}
-      {item.badge !== undefined ? (
+      {hasBadge(item) ? (
         <span className="rds-app-shell__icon-badge">
           <Tag size="sm" type="red">
             {String(item.badge)}
@@ -136,7 +139,7 @@ function SideItem({ item, current, linkAs, dotLabel }: { item: NavItem; current:
       className="rds-app-shell__side-link"
     >
       {item.label}
-      {item.badge !== undefined ? (
+      {hasBadge(item) ? (
         <span className="rds-app-shell__side-badge">
           <Tag size="sm" type="red">
             {String(item.badge)}

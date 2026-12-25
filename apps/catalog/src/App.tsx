@@ -3,7 +3,7 @@ import { ContentSwitcher, Switch, Theme } from '@carbon/react';
 import { routeFor, routes } from './routes';
 import { ShellDemo } from './pages/AppShellPage';
 
-// ?frame=1 renders only the page (or the shell demo for demo=shell), for iframes in the catalog.
+// ?frame=1 renders only the page (or the shell demo for demo=shell, or the page inside the shell for demo=page), for iframes in the catalog.
 function framedParams(): { framed: boolean; demo: string | null } {
   const params = new URLSearchParams(window.location.search);
   return { framed: params.get('frame') === '1', demo: params.get('demo') };
@@ -40,7 +40,7 @@ export function App() {
   const { framed, demo } = framedParams();
 
   if (framed) {
-    return <Theme theme={theme}><main className="catalog__framed">{demo === 'shell' ? <ShellDemo /> : <Page />}</main></Theme>;
+    return <Theme theme={theme}><main className="catalog__framed">{demo === 'shell' ? <ShellDemo /> : demo === 'page' ? <ShellDemo><Page /></ShellDemo> : <Page />}</main></Theme>;
   }
 
   return (

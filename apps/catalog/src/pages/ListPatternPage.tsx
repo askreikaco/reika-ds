@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ContainedList, Select, SelectItem } from '@carbon/react';
+import { Building, DocumentSigned, Money } from '@carbon/icons-react';
 import { Amount, formatDayShort, ListPage, ListRow, MEANING_TONE, StatusTag, type StatusTone } from '@reika-ds/react';
 
 // The pattern for every list: one row (Search, Filter, Add), one line of status tabs, compact rows. Invented data.
@@ -46,7 +47,13 @@ export function ListPatternPage() {
         fullBleedPhone
         toolbar={{
           search: { value: query, onChange: setQuery },
-          add: { label: 'Add contract', onClick: () => {} },
+          add: {
+            options: [
+              { id: 'contract', label: 'Contract', icon: DocumentSigned, onClick: () => {} },
+              { id: 'payment', label: 'Client payment', icon: Money, onClick: () => {} },
+              { id: 'cost', label: 'Supplier cost', icon: Building, onClick: () => {} },
+            ],
+          },
           tabs: {
             label: 'Status',
             value: status,
@@ -67,6 +74,7 @@ export function ListPatternPage() {
           activeFilters: owner ? [{ id: 'owner', label: owner, onRemove: () => setOwner('') }] : [],
           onClearFilters: () => setOwner(''),
           resultCount: shown.length,
+          total: deals.length,
           sort: { options: [{ id: 'date', label: 'Newest first' }, { id: 'name', label: 'Name' }], value: sort, onChange: setSort },
         }}
       >
