@@ -35,6 +35,19 @@
     flex: 0 0 auto;
   }
 
+  // Icons: larger when they stand alone (phone), and in the middle of the button beside the words (desktop).
+  &__main .cds--btn--icon-only svg {
+    inline-size: var(--rk-icon-alone);
+    block-size: var(--rk-icon-alone);
+  }
+
+  &__main .cds--btn:not(.cds--btn--icon-only) .cds--btn__icon {
+    inset-block: 0;
+    inline-size: var(--rk-icon-beside);
+    block-size: var(--rk-icon-beside);
+    margin-block: auto;
+  }
+
   &__actions {
     display: flex;
     flex: 0 0 auto;
