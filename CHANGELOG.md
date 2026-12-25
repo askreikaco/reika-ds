@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.9.0
+
 - Added (React and styles): `DataGrid`, a table like a sheet: many columns, fixed header, fixed first columns and total row, cells that change in place, only visible rows drawn. Rows of a list on phone.
 
 ## 1.8.0
