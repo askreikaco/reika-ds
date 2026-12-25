@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
 import { WarningFilled } from '@carbon/icons-react';
 import { NUMBER_LOCALE, parseMoney } from '../format/format.js';
 import { useInvalidSignal } from '../internal/useInvalidSignal.js';
@@ -19,6 +19,19 @@ const DEFAULT_LABELS: Required<NumberInputLabels> = {
 
 const MONEY_INVALID = 'Enter a whole amount, like 1,500,000';
 const UNFINISHED = /^-?(?:[1-9]\d{0,2}(?:[.,]\d{3})*[.,]\d{0,2})?$/;
+
+const SEPARATOR = /[.,\s]/;
+const LINES = /\s*[\r\n\t]+\s*/;
+
+// What one edit put in: the new text without its beginning and end that were there before.
+function insertedIn(before: string, after: string): string {
+  const most = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < most && before[start] === after[start]) start += 1;
+  let end = 0;
+  while (end < most - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end += 1;
+  return after.slice(start, after.length - end);
+}
 
 // Group and decimal characters of a locale, read from Intl so every locale works the same way.
 export function localeSeparators(locale: string): { group: string; decimal: string } {
@@ -97,7 +110,10 @@ export function NumberInput({
   const useLocale = money ? NUMBER_LOCALE : (locale ?? NUMBER_LOCALE);
   const decimals = format === 'decimal';
   const formatText = (next: number | null) => (next === null ? '' : formatLocaleNumber(next, useLocale, decimals));
-  const parse = (next: string): ParsedNumber => (money ? parseMoney(next) : parseLocaleNumber(next, useLocale, decimals));
+  // The commas in the text are the ones this field wrote. They stay where they are while a digit comes or goes: "950,0000" is then 9,500,000.
+  const ownCommas = useRef(true);
+  const parse = (next: string): ParsedNumber =>
+    money ? parseMoney(ownCommas.current ? next.split(',').join('') : next) : parseLocaleNumber(next, useLocale, decimals);
   const [text, setText] = useState(formatText(value));
   const [focused, setFocused] = useState(false);
   const [invalid, setInvalid] = useState<string | null>(null);
@@ -106,6 +122,7 @@ export function NumberInput({
   useEffect(() => {
     const parsed = parse(text);
     if (!parsed.valid || parsed.value !== value) {
+      ownCommas.current = true;
       setText(formatText(value));
       setInvalid(null);
     }
@@ -119,8 +136,9 @@ export function NumberInput({
     return null;
   };
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const raw = event.target.value;
+  const take = (raw: string, pasted: boolean) => {
+    if (!SEPARATOR.test(raw)) ownCommas.current = true;
+    else if (pasted || SEPARATOR.test(insertedIn(text, raw))) ownCommas.current = false;
     setText(raw);
     const parsed = parse(raw);
     if (!parsed.valid) {
@@ -132,17 +150,25 @@ export function NumberInput({
     onChange(parsed.value);
   };
 
-  // An amount is edited as plain digits: with commas in it, one digit more or less would make it unclear.
-  const handleFocus = () => {
-    setFocused(true);
-    const parsed = parse(text);
-    if (money && parsed.valid && parsed.value !== null) setText(String(parsed.value));
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { inputType } = event.nativeEvent as InputEvent;
+    take(event.target.value, inputType === 'insertFromPaste' || inputType === 'insertFromDrop');
+  };
+
+  // The browser joins pasted lines, so two amounts would become one: show them apart, which is refused.
+  const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData('text').trim();
+    if (!money || !LINES.test(pasted)) return;
+    event.preventDefault();
+    take(pasted.split(LINES).join(' / '), true);
   };
 
   const handleBlur = () => {
     setFocused(false);
     const parsed = parse(text);
-    if (parsed.valid) setText(formatText(parsed.value));
+    if (!parsed.valid) return;
+    ownCommas.current = true;
+    setText(formatText(parsed.value));
   };
 
   // "1," and "1,23" are on the way to "1,234": say nothing before the field is left. onInvalid has it already.
@@ -175,7 +201,8 @@ export function NumberInput({
           aria-invalid={shownError ? true : undefined}
           aria-describedby={describedBy}
           onChange={handleChange}
-          onFocus={handleFocus}
+          onPaste={handlePaste}
+          onFocus={() => setFocused(true)}
           onBlur={handleBlur}
         />
         {format === 'vnd' ? (

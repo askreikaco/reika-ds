@@ -47,16 +47,52 @@ describe('NumberInput', () => {
     expect(input).toHaveValue('7,654,321');
   });
 
-  it('vnd: an amount is edited as plain digits', () => {
-    const onChange = vi.fn();
-    render(<NumberInput label="Example amount" value={950000} onChange={onChange} format="vnd" />);
+  // Each text is what the field holds after one more edit.
+  const edits = (value: number | null, texts: string[]) => {
+    const [onChange, onInvalid] = [vi.fn(), vi.fn()];
+    render(<NumberInput label="Example amount" value={value} onChange={onChange} onInvalid={onInvalid} format="vnd" />);
     const input = screen.getByRole('textbox', { name: 'Example amount' });
     fireEvent.focus(input);
-    expect(input).toHaveValue('950000');
-    fireEvent.change(input, { target: { value: '9500000' } });
-    expect(onChange).toHaveBeenLastCalledWith(9500000);
+    for (const text of texts) fireEvent.change(input, { target: { value: text } });
+    return { input, onChange, onInvalid, last: () => onChange.mock.lastCall?.[0] };
+  };
+
+  it.each([
+    ['one digit more', ['950,0000'], 9_500_000],
+    ['one digit less', ['950,00'], 95_000],
+    ['a digit in the middle, then another', ['9510,000', '95120,000'], 95_120_000],
+    ['all replaced', ['500000'], 500_000],
+    ['all replaced by an amount with dots', ['5', '5.', '5.0', '5.00', '5.000'], 5_000],
+  ])('vnd: %s in an amount with commas', (_name, texts, expected) => {
+    const { input, last } = edits(950_000, texts);
+    expect(last()).toBe(expected);
     fireEvent.blur(input);
-    expect(input).toHaveValue('9,500,000');
+    expect(input).toHaveValue(expected.toLocaleString('en-US'));
+  });
+
+  it.each([['1,5'], ['1,50,000'], ['95.0,000'], ['950,0,00'], ['1 5'], ['872 8']])('vnd: refuses %s in place of an amount', (text) => {
+    const { onChange, onInvalid } = edits(950_000, [text]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
+  });
+
+  it('vnd: the focus changes nothing in the text, so what is selected stays selected', () => {
+    expect(edits(950_000, []).input).toHaveValue('950,000');
+  });
+
+  it('vnd: a pasted text is read as it is, also when it looks like an edit', () => {
+    const { input, onChange, onInvalid } = edits(9_500, []);
+    fireEvent.input(input, { target: { value: '9,5' }, inputType: 'insertFromPaste' });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
+  });
+
+  it('vnd: two pasted lines are two amounts, never one', () => {
+    const { input, onChange, onInvalid } = edits(null, []);
+    fireEvent.paste(input, { clipboardData: { getData: () => '1500000\n2500000\n' } });
+    expect(input).toHaveValue('1500000 / 2500000');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
   });
 
   it('vnd: an unclear amount is refused with words, once the field is left', () => {

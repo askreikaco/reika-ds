@@ -47,13 +47,14 @@ export function formatMoneyShort(value: number, currency: string = VND): string 
   return `${sign(value, size)}${size}${currency === VND ? '' : `${NBSP}${currency}`}`;
 }
 
-const WHOLE = /^-?(?:\d+|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d{0,2}(?:\.\d{3})+)$/;
+// Thousands all have the same sign between them: a comma, a dot or a space.
+const WHOLE = /^-?(?:\d+|[1-9]\d{0,2}(?:([., \u00a0\u202f])\d{3}(?:\1\d{3})*))$/;
 
 /** Reads a typed or pasted VND amount: "872,812,345", "872.812.345" and "872812345" are the same. Text that is unclear, such as "1.5", is refused, never guessed. */
 export function parseMoney(text: string): { value: number | null; valid: boolean } {
-  const plain = text.replace(/[\s\u00a0\u202f]/g, '').replace(/₫$/, '');
+  const plain = text.trim().replace(/\s?₫$/, '');
   if (plain === '') return { value: null, valid: text.trim() === '' };
-  const value = Number(plain.replace(/[.,]/g, '')) + 0;
+  const value = Number(plain.replace(/[.,\s]/g, '')) + 0;
   return WHOLE.test(plain) && Number.isSafeInteger(value) ? { value, valid: true } : { value: null, valid: false };
 }
 

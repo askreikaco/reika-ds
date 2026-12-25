@@ -7,7 +7,7 @@
 - Changed (React): full amounts have commas in every language: `formatMoney`, `Amount`, `MoneyStat` and the vnd `NumberInput` write "872,812,345 ₫". `NumCell` and the tables of the charts have commas too.
 - Changed (React): `formatMoneyShort` and `Amount short` use only M and B, without ₫: "44.5B", "872.8M", "0.95M"; below 10,000 the number itself.
 - Added (React): `formatMoney`, `formatMoneyShort` and `Amount` take another currency; `parseMoney` reads "872,812,345", "872.812.345" and "872812345" as the same amount and refuses unclear text.
-- Changed (React, `NumberInput` vnd): reads amounts with `parseMoney`, so "1.5" is refused instead of read as 15. While it has the focus it shows plain digits.
+- Changed (React, `NumberInput` vnd): reads amounts with `parseMoney`, so "1.5" is refused instead of read as 15. Several pasted lines are refused too.
 
 ## 1.10.0
 
