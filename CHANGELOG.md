@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.4.0
+
 - Added (React and styles, `Toolbar`): `add` (the one Add button), `tabs` (one line of tabs under the row), `resultCount` ("Show 12" in the sheet). `/` moves to the search field.
 - Changed (React and styles, `Toolbar`): one row everywhere: Search, Filter, Add. Filters and sort open in one sheet on every size (on desktop they were inline), with Clear and "Show N". The button reads "Filter" (was "Filters"). On phone Filter and Add are icons, the row never wraps and stays at the top while the list scrolls. Columns and download sit in the count line. Active filter chips have an x.
 - Deprecated (React, `Toolbar`): `quick`, `onQuick` (use `tabs` or `filters`) and `actions` (use `add`).
