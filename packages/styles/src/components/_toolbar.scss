@@ -78,6 +78,19 @@
     min-inline-size: 0;
   }
 
+  // Only tabs and download: one line. The tabs scroll, the icon stays at the end, one line under both.
+  &__under--tabline {
+    flex-direction: row;
+    align-items: center;
+    border-block-end: 1px solid var(--cds-border-subtle-01);
+
+    .rds-tabs {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      border-block-end: 0;
+    }
+  }
+
   // Chips stay on one line that scrolls sideways, so the list starts at the same height.
   &__chips {
     display: flex;

@@ -120,6 +120,7 @@ function useSearchShortcut(id: string, enabled: boolean) {
 }
 
 // The one row above every list: Search, Filter, Add, always in this order. Under it: the tabs, then one line with the active filters and the count.
+// With only tabs and download, the download icon sits at the end of the tabs line.
 // Phone: Search and Filter (an icon) in one 48px row that stays at the top while the list scrolls; Add floats at the
 // bottom right.
 export function Toolbar({
@@ -164,6 +165,23 @@ export function Toolbar({
   const addOptions = add?.options ?? (add?.onClick ? [{ id: 'add', label: addName, onClick: add.onClick }] : []);
   const addButton = add ? <AddButton label={addName} options={addOptions} disabled={add.disabled} size={small} /> : null;
   const badge = on > 0 ? <span className="rds-toolbar__badge" aria-hidden="true">{on}</span> : null;
+  // Download alone under the tabs would be a row of its own: it takes the end of the tabs line instead.
+  const downloadOnTabs =
+    Boolean(tabs && download) && !search && !hasSheet && !actions && addOptions.length === 0 &&
+    !columns && chips.length === 0 && summary === undefined && !quick?.length;
+  const downloadButton = download ? (
+    <Button
+      kind="ghost"
+      size={small}
+      hasIconOnly
+      renderIcon={Download}
+      iconDescription={download.label}
+      tooltipPosition="bottom"
+      tooltipAlignment="end"
+      onClick={download.onDownload}
+      className="rds-toolbar__download"
+    />
+  ) : null;
   const openFilters = () => setFiltersOpen(true);
   const closeFilters = () => setFiltersOpen(false);
 
@@ -215,7 +233,7 @@ export function Toolbar({
       {phone ? addButton : null}
 
       {tabs || (quick && quick.length > 0) || line ? (
-        <div className="rds-toolbar__under">
+        <div className={downloadOnTabs ? 'rds-toolbar__under rds-toolbar__under--tabline' : 'rds-toolbar__under'}>
           {tabs ? <FilterTabs {...tabs} /> : null}
 
           {quick && quick.length > 0 ? (
@@ -236,7 +254,9 @@ export function Toolbar({
             </div>
           ) : null}
 
-          {line ? (
+          {downloadOnTabs ? (
+            <div className="rds-toolbar__controls">{downloadButton}</div>
+          ) : line ? (
             <div className="rds-toolbar__row">
               {chips.length > 0 ? (
                 <div className="rds-toolbar__chips" role="group" aria-label={L.activeFilters}>
@@ -288,19 +308,7 @@ export function Toolbar({
                       })}
                     </OverflowMenu>
                   ) : null}
-                  {download ? (
-                    <Button
-                      kind="ghost"
-                      size={small}
-                      hasIconOnly
-                      renderIcon={Download}
-                      iconDescription={download.label}
-                      tooltipPosition="bottom"
-                      tooltipAlignment="end"
-                      onClick={download.onDownload}
-                      className="rds-toolbar__download"
-                    />
-                  ) : null}
+                  {downloadButton}
                 </div>
               ) : null}
             </div>

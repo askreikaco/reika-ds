@@ -265,6 +265,43 @@ describe('Toolbar', () => {
     expect(onDownload).toHaveBeenCalledTimes(1);
   });
 
+  const downloadTabs = { label: 'Example status', value: 'a', onChange: () => {}, items: [{ id: 'a', label: 'Example a' }] };
+
+  it.each(['phone', 'desktop'] as const)('download with tabs only (%s): one line, the button after the tabs, outside them', (kind) => {
+    setViewport(kind);
+    const onDownload = vi.fn();
+    const { container } = render(<Toolbar tabs={downloadTabs} download={{ label: 'Example download', onDownload }} />);
+    const button = screen.getByRole('button', { name: 'Example download' });
+    const group = screen.getByRole('group', { name: 'Example status' });
+    expect(container.querySelector('.rds-toolbar__row')).toBeNull();
+    expect(container.querySelector('.rds-toolbar__under--tabline')).toContainElement(button);
+    expect(group).not.toContainElement(button);
+    expect(group.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(button);
+    expect(onDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['search', { search: { value: '', onChange: () => {} } }],
+    ['filters', { filters: <p>Example filter</p> }],
+    ['add', { add: { onClick: () => {} } }],
+    ['count', { count: 'Example 3 results' }],
+    ['columns', { columns: { options: columnOptions, value: [], onChange: () => {} } }],
+    ['active filters', { activeFilters: [{ id: 'x', label: 'Example x' }] }],
+  ])('download with tabs and %s: the button stays in the line under the tabs', (_, props) => {
+    const { container } = render(<Toolbar tabs={downloadTabs} download={{ label: 'Example download', onDownload: () => {} }} {...props} />);
+    expect(container.querySelector('.rds-toolbar__row')).toContainElement(screen.getByRole('button', { name: 'Example download' }));
+    expect(container.querySelector('.rds-toolbar__under--tabline')).toBeNull();
+  });
+
+  it('download with tabs: the tabs are not mounted again when a count appears', () => {
+    const props = { tabs: downloadTabs, download: { label: 'Example download', onDownload: () => {} } };
+    const { rerender } = render(<Toolbar {...props} />);
+    const group = screen.getByRole('group', { name: 'Example status' });
+    rerender(<Toolbar {...props} count="Example 3 results" />);
+    expect(screen.getByRole('group', { name: 'Example status' })).toBe(group);
+  });
+
   it('search.shortcut false: "/" does nothing', () => {
     render(<Toolbar search={{ value: '', onChange: () => {}, shortcut: false }} />);
     fireEvent.keyDown(document.body, { key: '/' });

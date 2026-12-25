@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.9.1
+
+- Changed (React and styles, `Toolbar`): when the download icon would be alone under the tabs, it sits at the right end of the tabs line, on phone and desktop. No API change.
+
 ## 1.9.0
 
 - Added (React and styles): `DataGrid`, a table like a sheet: many columns, fixed header, fixed first columns and total row, cells that change in place, only visible rows drawn. Rows of a list on phone.
