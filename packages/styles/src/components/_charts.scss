@@ -31,6 +31,18 @@ $chart-fallback: interactive, support-success, support-warning, support-error, i
     color: var(--cds-text-secondary);
     font-variant-numeric: tabular-nums;
     @include type.type-style('label-01');
+
+    // Bars: every label under the middle of its own bar. (Lines start and end at the edges, as their points do.)
+    &--bars {
+      gap: 0;
+
+      li {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        text-align: center;
+      }
+    }
   }
 
   &__donut {

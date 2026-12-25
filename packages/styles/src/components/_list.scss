@@ -1,0 +1,38 @@
+// List: Carbon's contained list around ListRow. Carbon gives the row padding and the line above every row but the first.
+@use '@carbon/styles/scss/type' as type;
+
+.rds-list {
+  min-inline-size: 0;
+
+  // The name scrolls away with the rows: at the top of the page stands the Toolbar. The small text beside it stands in
+  // the same row (Carbon pins a button there).
+  .cds--contained-list__header,
+  .cds--contained-list__action {
+    position: static;
+  }
+
+  &__meta {
+    white-space: nowrap;
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
+  }
+
+  &--card > ul {
+    background: var(--cds-layer-01);
+  }
+
+  // No visible name: the header stays for screen readers only.
+  &--quiet .cds--contained-list__header {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    min-block-size: 0;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

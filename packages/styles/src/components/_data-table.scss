@@ -265,4 +265,26 @@
       @include type.type-style('body-compact-01');
     }
   }
+
+  // Total: a strong line above, the numbers in the text colour and semibold.
+  .rds-data-table &__total td {
+    border-block-start: 1px solid var(--cds-border-strong-01);
+    background: transparent;
+    color: var(--cds-text-primary);
+    font-weight: 600;
+  }
+
+  &__total-block {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    padding: sp.$spacing-04 sp.$spacing-05;
+    border-block-start: 1px solid var(--cds-border-strong-01);
+
+    dd,
+    p {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
 }

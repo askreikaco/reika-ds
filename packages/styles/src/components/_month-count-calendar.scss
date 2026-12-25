@@ -95,8 +95,10 @@
       background: var(--rk-cat-1, var(--rk-chart-1, var(--cds-interactive)));
     }
 
+    // Series b is an outline: its number keeps the text colour of the page, so it reads in light and dark.
     &--b {
-      background: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+      border: 1px solid var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+      background: var(--cds-background);
       color: var(--cds-text-primary);
     }
   }
@@ -128,7 +130,8 @@
     }
 
     &--b {
-      background: var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+      border: 1px solid var(--rk-cat-2, var(--rk-chart-2, var(--cds-support-warning)));
+      background: var(--cds-background);
     }
   }
 }

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Added (React and styles): `List`, the list around `ListRow`: name, spacing, lines between rows.
+- Added (React and styles, `ListRow`): `choices`, two equal answers in a row (Approve, Refuse).
+- Added (React and styles): `TimeInput`, a 24-hour time field.
+- Added (React and styles, `StatGrid`, `StatGroup`): `phoneColumns`, two figures per row on phone.
+- Added (React and styles, `DataTable`): `total`, a total row on desktop and at the end of the list on phone.
+- Fixed (styles, `InlineNotification`): as wide as the page on phone (was fixed at 288px).
+- Fixed (styles, `MonthCountCalendar`): the second count reads in dark; it is an outline now.
+- Fixed (React and styles, `BarChart`, `StackedBarChart`): each label stands under its own bar.
+- Fixed (styles, `ChartCard`): text of a chart without its own colour reads in dark.
+
 ## 1.6.0
 
 - Fixed (React and web, `AppShell`): a menu badge of 0 is not shown, in the side menu and in the bottom bar.

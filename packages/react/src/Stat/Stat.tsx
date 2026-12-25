@@ -96,16 +96,18 @@ export interface StatGroupProps {
   label: string;
   /** Up to three Stat or MoneyStat children. A fourth is not rendered. */
   children: ReactNode;
+  /** Figures per row on phone: 1 (default) or 2. */
+  phoneColumns?: 1 | 2;
   /** Note under the group. Default: the figures are not added together. */
   note?: ReactNode;
 }
 
 /** Three figures side by side that are never summed. The group shows no total. */
-export function StatGroup({ label, children, note = 'Figures are not added together.' }: StatGroupProps) {
+export function StatGroup({ label, children, phoneColumns = 1, note = 'Figures are not added together.' }: StatGroupProps) {
   const items = Children.toArray(children).slice(0, 3);
   return (
     <div className="rds-stat-group" role="group" aria-label={label}>
-      <div className="rds-stat-group__items">
+      <div className={`rds-stat-group__items${phoneColumns === 2 ? ' rds-stat-group__items--two' : ''}`}>
         {items.map((child, index) => (
           <div key={index} className="rds-stat-group__item">
             {child}
@@ -119,19 +121,21 @@ export function StatGroup({ label, children, note = 'Figures are not added toget
 
 export interface StatGridProps {
   cols?: 2 | 3 | 4;
+  /** Figures per row on phone: 1 (default) or 2, for short values such as "161M ₫" or "12 days". */
+  phoneColumns?: 1 | 2;
   children: ReactNode;
 }
 
-// Carbon 16-column grid for large screens (lg), 8 columns from md (two per row), 4 on phones (one per row).
+// Carbon 16-column grid for large screens (lg), 8 columns from md (two per row), 4 on phones (one or two per row).
 const LG_SPAN = { 2: 8, 3: 5, 4: 4 } as const;
 const MD_SPAN = 4;
-const SM_SPAN = 4;
+const SM_SPAN = { 1: 4, 2: 2 } as const;
 
-export function StatGrid({ cols = 3, children }: StatGridProps) {
+export function StatGrid({ cols = 3, phoneColumns = 1, children }: StatGridProps) {
   return (
     <Grid className="rds-stat-grid">
       {Children.toArray(children).map((child, index) => (
-        <Column key={index} sm={SM_SPAN} md={MD_SPAN} lg={LG_SPAN[cols]}>
+        <Column key={index} sm={SM_SPAN[phoneColumns]} md={MD_SPAN} lg={LG_SPAN[cols]}>
           {child}
         </Column>
       ))}

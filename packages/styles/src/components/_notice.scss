@@ -1,8 +1,20 @@
+@use '../tokens' as *;
+
 // InlineNotification full-width variant. Carbon caps the notification at 46rem; the wide variant lifts the cap.
 // Two classes so the rule wins over Carbon's own single-class rule.
 .rds-inline-notification.rds-inline-notification--wide {
   max-inline-size: none;
   inline-size: 100%;
+}
+
+// Phone: the notice is as wide as the page content. Carbon fixes it at 18rem there.
+@media (max-width: $breakpoint-md - 0.01rem) {
+  .rds-inline-notification.cds--inline-notification,
+  .rds-inline-notification.cds--actionable-notification {
+    min-inline-size: 0;
+    max-inline-size: none;
+    inline-size: 100%;
+  }
 }
 
 .rds-inline-notification__action {

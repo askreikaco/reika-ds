@@ -26,4 +26,9 @@
       block-size: $chart-height-lg-sm;
     }
   }
+
+  // Axis text drawn as SVG text without its own colour: black by default, which is lost in dark.
+  &__box svg text:not([fill]) {
+    fill: var(--cds-text-secondary);
+  }
 }

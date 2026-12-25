@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Stat, StatGrid, type StatSize, type StatTone } from './Stat.js';
+import { Stat, StatGrid, StatGroup, type StatSize, type StatTone } from './Stat.js';
 
 const TestSpark = () => <svg data-testid="spark" />;
 
@@ -108,6 +108,21 @@ describe('StatGrid', () => {
       </StatGrid>,
     );
     expect(four.container.querySelectorAll('[class*="lg:col-span-4"]')).toHaveLength(1);
+  });
+});
+
+describe('two figures per row on phone', () => {
+  it('StatGrid: half of the phone columns; one per row without it', () => {
+    const { container, unmount } = render(<StatGrid phoneColumns={2}><Stat label="A" value="1" /></StatGrid>);
+    expect(container.querySelectorAll('[class*="sm:col-span-2"]')).toHaveLength(1);
+    unmount();
+    const one = render(<StatGrid><Stat label="A" value="1" /></StatGrid>);
+    expect(one.container.querySelectorAll('[class*="sm:col-span-4"]')).toHaveLength(1);
+  });
+
+  it('StatGroup sets its two-column class', () => {
+    const { container } = render(<StatGroup label="Example" phoneColumns={2}><Stat label="A" value="1" /></StatGroup>);
+    expect(container.querySelector('.rds-stat-group__items--two')).not.toBeNull();
   });
 });
 
