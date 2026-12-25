@@ -33,6 +33,12 @@ describe('days', () => {
   });
 });
 
+describe('a day that is empty or broken', () => {
+  it.each([null, undefined, '', 'not a day', '2026-13-45', new Date('x')])('%s is a dash', (value) => {
+    expect([formatDay(value), formatDayShort(value, now), formatDayTime(value)]).toEqual(['—', '—', '—']);
+  });
+});
+
 describe('personName', () => {
   it.each([
     ['lan.tran@example.com', 'Lan Tran'],

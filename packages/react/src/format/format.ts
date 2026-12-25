@@ -27,36 +27,41 @@ export function formatMoneyShort(value: number): string {
   return Math.abs(value) < MILLION ? formatMoney(value) : `${millions.format(value / MILLION)}M${CURRENCY}`;
 }
 
-function stamp(value: string | Date): Record<string, string> {
-  return Object.fromEntries(stampParts.formatToParts(new Date(value)).map((part) => [part.type, part.value]));
+/** A day or moment as the API sends it. Empty and broken values show as a dash. */
+export type DateValue = string | Date | null | undefined;
+const NONE = '—';
+
+function stamp(value: DateValue): Record<string, string> | null {
+  const date = new Date(value || Number.NaN);
+  if (Number.isNaN(date.getTime())) return null;
+  return Object.fromEntries(stampParts.formatToParts(date).map((part) => [part.type, part.value]));
 }
 
 const DAY_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 // A calendar day (2026-12-25) stays that day in every time zone; a moment becomes its day in Vietnam.
-function dayOf(value: string | Date): { day: string; month: string; year: string } {
+function dayOf(value: DateValue): Record<string, string> | null {
+  const parts = stamp(value);
   const only = typeof value === 'string' ? DAY_ONLY.exec(value) : null;
-  if (only) return { year: only[1], month: only[2], day: only[3] };
-  const { day, month, year } = stamp(value);
-  return { day, month, year };
+  return parts && only ? { year: only[1], month: only[2], day: only[3] } : parts;
 }
 
 /** "2026-12-25" -> "25/12/2026". */
-export function formatDay(value: string | Date): string {
-  const { day, month, year } = dayOf(value);
-  return `${day}/${month}/${year}`;
+export function formatDay(value: DateValue): string {
+  const parts = dayOf(value);
+  return parts ? `${parts.day}/${parts.month}/${parts.year}` : NONE;
 }
 
 /** For list rows: "25/12" this year, "25/12/2025" in any other year. */
-export function formatDayShort(value: string | Date, now: Date = new Date()): string {
-  const { day, month, year } = dayOf(value);
-  return year === stamp(now).year ? `${day}/${month}` : `${day}/${month}/${year}`;
+export function formatDayShort(value: DateValue, now: Date = new Date()): string {
+  const parts = dayOf(value);
+  return parts && parts.year === stamp(now)?.year ? `${parts.day}/${parts.month}` : formatDay(value);
 }
 
 /** "2026-12-25T02:05:00Z" -> "25/12/2026 09:05", Vietnam time. */
-export function formatDayTime(value: string | Date): string {
-  const { day, month, year, hour, minute } = stamp(value);
-  return `${day}/${month}/${year} ${hour}:${minute}`;
+export function formatDayTime(value: DateValue): string {
+  const parts = stamp(value);
+  return parts ? `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}` : NONE;
 }
 
 /** A person without a stored name: "lan.tran@example.com" -> "Lan Tran". A plain name stays as it is. */
