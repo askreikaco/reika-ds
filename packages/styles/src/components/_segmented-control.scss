@@ -15,6 +15,8 @@
 
   &__option {
     flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
     min-block-size: tk.$touch-min;
     min-inline-size: tk.$touch-min;
     margin: 0;

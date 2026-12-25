@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Subtract } from '@carbon/icons-react';
+import { NUMBER_LOCALE } from '../format/format.js';
 
 export type NumTrendDir = 'up' | 'down' | 'flat';
 
@@ -20,7 +21,6 @@ export interface NumCellLabels {
 const DEFAULT_LABELS: Required<NumCellLabels> = { up: 'Up', down: 'Down', flat: 'No change' };
 const TREND_ICON = { up: ArrowUp, down: ArrowDown, flat: Subtract } as const;
 const ICON_SIZE = 16;
-const DEFAULT_LOCALE = 'vi-VN';
 
 export interface NumCellProps {
   value: number | string;
@@ -34,14 +34,14 @@ export interface NumCellProps {
   trend?: NumTrend;
   /** Number format options (Intl.NumberFormat). Applies to number values only. */
   format?: Intl.NumberFormatOptions;
-  /** Locale for number formatting. Default vi-VN. */
+  /** Locale for number formatting. Default en-US. */
   locale?: string;
   /** Built-in strings, English by default. */
   labels?: NumCellLabels;
 }
 
 // A number with tabular figures, an optional unit and an optional trend (arrow icon, text and a screen-reader word).
-export function NumCell({ value, unit, end = false, large = false, trend, format, locale = DEFAULT_LOCALE, labels }: NumCellProps) {
+export function NumCell({ value, unit, end = false, large = false, trend, format, locale = NUMBER_LOCALE, labels }: NumCellProps) {
   const strings = { ...DEFAULT_LABELS, ...labels };
   const text = typeof value === 'number' ? new Intl.NumberFormat(locale, format).format(value) : value;
   const classes = ['rds-num-cell', end ? 'rds-num-cell--end' : '', large ? 'rds-num-cell--large' : '']

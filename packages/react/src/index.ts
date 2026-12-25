@@ -246,5 +246,5 @@ export { PresetChips } from './PresetChips/PresetChips.js';
 export type { PresetChipsProps, PresetChip } from './PresetChips/PresetChips.js';
 export { Amount } from './Amount/Amount.js';
 export type { AmountProps } from './Amount/Amount.js';
-export { formatMoney, formatMoneyShort, formatDay, formatDayShort, formatDayTime, personName } from './format/format.js';
+export { formatMoney, formatMoneyShort, parseMoney, formatDay, formatDayShort, formatDayTime, personName } from './format/format.js';
 export type { DateValue } from './format/format.js';

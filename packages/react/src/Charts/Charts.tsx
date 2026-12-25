@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { NUMBER_LOCALE } from '../format/format.js';
 
 // Plain SVG charts (no chart library). Colours: var(--rk-chart-1..5) through CSS classes, never raw colour in code.
 // Every chart has an accessible table fallback (a details element with the same data), and a legend with swatches.
@@ -138,12 +139,12 @@ function HorizontalBars({ data, label, diverging, labels }: { data: ChartDatum[]
                   style={{ '--rds-bar-start': String(start), '--rds-bar-size': String(size) } as CSSProperties}
                 />
               </span>
-              <span className="rds-chart__num rds-hbar__value">{d.value.toLocaleString('vi-VN')}</span>
+              <span className="rds-chart__num rds-hbar__value">{d.value.toLocaleString(NUMBER_LOCALE)}</span>
             </li>
           );
         })}
       </ul>
-      <FallbackTable head={[labels.category, labels.value]} rows={data.map((d) => [d.label, d.value.toLocaleString('vi-VN')])} labels={labels} />
+      <FallbackTable head={[labels.category, labels.value]} rows={data.map((d) => [d.label, d.value.toLocaleString(NUMBER_LOCALE)])} labels={labels} />
     </figure>
   );
 }
@@ -183,7 +184,7 @@ export function BarChart({ data, label, labels, orientation = 'vertical', sort =
       ) : null}
       <FallbackTable
         head={comparison ? [L.category, L.value, comparison.name] : [L.category, L.value]}
-        rows={rows.map((d, i) => (comparison ? [d.label, d.value.toLocaleString('vi-VN'), (comparison.values[i] ?? 0).toLocaleString('vi-VN')] : [d.label, d.value.toLocaleString('vi-VN')]))}
+        rows={rows.map((d, i) => (comparison ? [d.label, d.value.toLocaleString(NUMBER_LOCALE), (comparison.values[i] ?? 0).toLocaleString(NUMBER_LOCALE)] : [d.label, d.value.toLocaleString(NUMBER_LOCALE)]))}
         labels={L}
       />
     </figure>
@@ -227,7 +228,7 @@ export function StackedBarChart({ categories, series, label, labels }: StackedBa
       <Legend items={series.map((s) => s.name)} />
       <FallbackTable
         head={[L.category, ...series.map((s) => s.name)]}
-        rows={categories.map((c, i) => [c, ...series.map((s) => (s.values[i] ?? 0).toLocaleString('vi-VN'))])}
+        rows={categories.map((c, i) => [c, ...series.map((s) => (s.values[i] ?? 0).toLocaleString(NUMBER_LOCALE))])}
         labels={L}
       />
     </figure>
@@ -271,7 +272,7 @@ export function LineChart({ series, xLabels, label, labels }: LineChartProps) {
       <Legend items={series.map((s) => s.name)} />
       <FallbackTable
         head={[L.category, ...series.map((s) => s.name)]}
-        rows={xLabels.map((x, j) => [x, ...series.map((s) => (s.values[j] ?? 0).toLocaleString('vi-VN'))])}
+        rows={xLabels.map((x, j) => [x, ...series.map((s) => (s.values[j] ?? 0).toLocaleString(NUMBER_LOCALE))])}
         labels={L}
       />
     </figure>
@@ -315,8 +316,8 @@ export function DonutChart({ data, label, center, labels }: DonutChartProps) {
         <svg viewBox="0 0 42 42" role="img" aria-label={label} className="rds-chart__svg">{slices}</svg>
         {center !== undefined ? <div className="rds-chart__center">{center}</div> : null}
       </div>
-      <Legend items={data.map((d) => `${d.label}: ${d.value.toLocaleString('vi-VN')}`)} />
-      <FallbackTable head={[L.category, L.value]} rows={data.map((d) => [d.label, d.value.toLocaleString('vi-VN')])} labels={L} />
+      <Legend items={data.map((d) => `${d.label}: ${d.value.toLocaleString(NUMBER_LOCALE)}`)} />
+      <FallbackTable head={[L.category, L.value]} rows={data.map((d) => [d.label, d.value.toLocaleString(NUMBER_LOCALE)])} labels={L} />
     </figure>
   );
 }

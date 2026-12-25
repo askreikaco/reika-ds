@@ -129,7 +129,7 @@ export function FormsPage() {
       </Section>
 
       <Section title="Numbers and dates">
-        <Cell label="VND, locale vi-VN">
+        <Cell label="VND">
           <NumberInput label="Example amount" value={amount} onChange={setAmount} format="vnd" helper="Example helper" />
         </Cell>
         <Cell label="VND, error">
