@@ -115,6 +115,8 @@
 .rds-btn--icon.rds-btn--sm { inline-size: var(--rk-tile-sm); }
 .rds-btn--icon.rds-btn--md { inline-size: var(--rk-touch-min); }
 .rds-btn--icon.rds-btn--lg { inline-size: var(--rk-touch-target); }
+.rds-btn--icon.rds-btn--lg .rds-btn__icon,
+.rds-btn--icon.rds-btn--lg .rds-btn__spinner { inline-size: var(--rk-icon-alone); block-size: var(--rk-icon-alone); }
 .rds-btn--brand.rds-btn--primary { background: var(--rk-brand-green); color: var(--rk-brand-white); }
 .rds-btn--idp { display: flex; inline-size: 100%; min-block-size: var(--rk-touch-target); padding-inline: var(--rk-sp-05); justify-content: flex-start; background: var(--cds-layer-01); border-color: var(--cds-border-subtle-01); color: var(--cds-text-primary); }
 .rds-btn__logo { display: inline-flex; flex-shrink: 0; inline-size: var(--rk-icon-md); block-size: var(--rk-icon-md); }

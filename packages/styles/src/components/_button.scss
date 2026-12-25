@@ -114,6 +114,10 @@
   &--icon.rds-btn--md { inline-size: var(--rk-touch-min); }
   &--icon.rds-btn--lg { inline-size: var(--rk-touch-target); }
 
+  // A 48px icon-only button holds a 24px icon, so it is easy to see.
+  &--icon.rds-btn--lg .rds-btn__icon,
+  &--icon.rds-btn--lg .rds-btn__spinner { inline-size: var(--rk-icon-alone); block-size: var(--rk-icon-alone); }
+
   // Brand: signed-out pages only (public and auth). Green fill, white text.
   &--brand.rds-btn--primary { background: var(--rk-brand-green); color: var(--rk-brand-white); }
   &--brand.rds-btn--primary:hover { background: var(--rk-brand-green-hover); }
@@ -139,6 +143,11 @@
   }
   &__logo > img,
   &__logo > svg { inline-size: 100%; block-size: 100%; }
+}
+
+.rds-icon-button.cds--btn--lg svg {
+  inline-size: var(--rk-icon-alone);
+  block-size: var(--rk-icon-alone);
 }
 
 // Touch pointers: the small size gets the 44px minimum too (md is 44px everywhere).

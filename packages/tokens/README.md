@@ -85,6 +85,8 @@ Values keep the units of their source: `rem` for lengths, `px` numbers for icon 
 | `--rk-font-mono`, `--rk-font-serif`, `--rk-font-email` | IBM Plex Mono; IBM Plex Serif, Georgia; IBM Plex Sans, Arial, Helvetica | Email font is not themed. |
 | `--rk-fs-10`, `--rk-fs-11`, `--rk-fs-24`, `--rk-fs-heading-page` | 10px, 11px, 24px, alias of fs-24 | 20px is already `--rk-fs-4`. |
 | `--rk-icon-lg` | 32px | Alias of `--rk-icon-xl`. |
+| `--rk-icon-alone` | 24px | Icon in a 48px button without words. |
+| `--rk-icon-beside` | 20px | Icon beside words in a button. Alias of `--rk-icon-md`. |
 | `--rk-w-xs` / `-sm` / `-md` / `-lg` | 140 / 180 / 200 / 300px | Fixed widths. `--rk-content-w` stays 40rem (640px). |
 | `--rk-email-w` | 600px | Email container. |
 | `--rk-radius` | 0 | Square default. |
