@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.10.0
+
+- Added (React, `DateInput` and `NumberInput`): `onInvalid`, called with true while the field holds text it cannot use, so that a form can keep Save off. A new value from outside also clears the message of `NumberInput`.
+
 ## 1.9.1
 
 - Changed (React and styles, `Toolbar`): when the download icon would be alone under the tabs, it sits at the right end of the tabs line, on phone and desktop. No API change.

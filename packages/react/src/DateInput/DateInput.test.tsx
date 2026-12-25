@@ -65,4 +65,27 @@ describe('DateInput', () => {
     render(<DateInput label="Example date" value="" onChange={() => {}} extras={<span>Example lunar toggle</span>} />);
     expect(screen.getByText('Example lunar toggle')).toBeInTheDocument();
   });
+
+  it('onInvalid says when the text cannot be read, already while typing, and when that is over', () => {
+    const onInvalid = vi.fn();
+    const { unmount } = render(<DateInput label="Example date" value="2026-02-01" onChange={() => {}} onInvalid={onInvalid} />);
+    const input = screen.getByRole('textbox', { name: 'Example date' });
+    expect(onInvalid).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: '31.12.2028' } });
+    expect(onInvalid.mock.calls).toEqual([[true]]);
+    fireEvent.change(input, { target: { value: '01/02/2026' } });
+    expect(onInvalid.mock.calls).toEqual([[true], [false]]);
+    fireEvent.change(input, { target: { value: '31/02/2026' } });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onInvalid.mock.calls).toEqual([[true], [false], [true], [false]]);
+    fireEvent.change(input, { target: { value: '1' } });
+    unmount();
+    expect(onInvalid).toHaveBeenLastCalledWith(false);
+  });
+
+  it('onInvalid stays quiet for a value from outside that is out of range', () => {
+    const onInvalid = vi.fn();
+    render(<DateInput label="Example date" value="2020-02-01" min="2026-01-01" onChange={() => {}} onInvalid={onInvalid} />);
+    expect(onInvalid).not.toHaveBeenCalled();
+  });
 });

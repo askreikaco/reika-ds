@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Calendar, WarningFilled } from '@carbon/icons-react';
+import { useInvalidSignal } from '../internal/useInvalidSignal.js';
 
 export interface DateInputLabels {
   /** Shown when the text is not dd/mm/yyyy. */
@@ -38,6 +39,8 @@ export interface DateInputProps {
   value: string;
   /** Called with yyyy-mm-dd when the date is valid, or '' when it is cleared. */
   onChange: (iso: string) => void;
+  /** Called with true when the field holds text that it cannot use (onChange does not get it), and with false when that is over. Keep Save off meanwhile. */
+  onInvalid?: (invalid: boolean) => void;
   min?: string;
   max?: string;
   helper?: string;
@@ -84,7 +87,7 @@ export function parseDisplayDate(
 
 // Date text field: dd/mm/yyyy entry checked on blur, a native date picker beside it, a slot for extra controls, and
 // an automatic value that the user can override. The value passed to onChange is always yyyy-mm-dd.
-export function DateInput({ label, value, onChange, min, max, helper, error, required = false, disabled = false, extras, auto, labels }: DateInputProps) {
+export function DateInput({ label, value, onChange, onInvalid, min, max, helper, error, required = false, disabled = false, extras, auto, labels }: DateInputProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const id = useId();
   const [manual, setManual] = useState(!auto);
@@ -97,6 +100,9 @@ export function DateInput({ label, value, onChange, min, max, helper, error, req
   useEffect(() => {
     if (parseDisplayDate(text, min, max).iso !== effective) setText(isoToDisplay(effective));
   }, [effective]);
+
+  // While typing too, before the message shows on blur. A value from outside is never the fault of the person.
+  useInvalidSignal(text !== isoToDisplay(effective) && !['empty', null].includes(parseDisplayDate(text, min, max).error), onInvalid);
 
   const messageFor = (reason: ReturnType<typeof parseDisplayDate>['error']): string | null => {
     switch (reason) {
