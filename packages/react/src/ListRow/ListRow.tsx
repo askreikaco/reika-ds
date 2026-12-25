@@ -1,4 +1,4 @@
-import { useId, type ElementType, type ReactNode } from 'react';
+import { useId, type ComponentType, type ElementType, type ReactNode } from 'react';
 import { Button, Checkbox, ContainedListItem, OverflowMenu, OverflowMenuItem } from '@carbon/react';
 import { ChevronDown, ChevronRight, Warning } from '@carbon/icons-react';
 
@@ -15,6 +15,14 @@ export interface ListRowChoice {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+}
+
+/** A small icon link of a row, for example write or call. */
+export interface ListRowLink {
+  icon: ComponentType<{ size?: number | string }>;
+  /** Accessible name, shown on hover. Say what it opens and for whom. */
+  label: string;
+  href: string;
 }
 
 export interface ListRowProps {
@@ -45,6 +53,8 @@ export interface ListRowProps {
   /** Two equal choices for the row (Approve, Refuse): both outlined, 44px, at the right on desktop, side by side under
    *  the text on phone. Their accessible names carry the row title. The row itself is then not a link or a button. */
   choices?: [ListRowChoice, ListRowChoice];
+  /** Icon links at the right, 44px each. They stay outside the row's own link or button, so both can be pressed. */
+  links?: ListRowLink[];
   /** Makes the whole row a link. */
   href?: string;
   /** Makes only the title a link (the row is not a link). */
@@ -93,6 +103,7 @@ export function ListRow({
   menuLabel = 'Row actions',
   action,
   choices,
+  links,
   href,
   titleHref,
   linkAs = 'a',
@@ -121,6 +132,7 @@ export function ListRow({
     interactive ? 'rds-list-row--interactive' : '',
     truncate ? 'rds-list-row--truncate' : '',
     choices ? 'rds-list-row--choices' : '',
+    links && links.length > 0 ? 'rds-list-row--links' : '',
     tile ? 'rds-list-row--tile' : '',
     muted ? 'rds-list-row--muted' : '',
     disabled ? 'rds-list-row--disabled' : '',
@@ -216,6 +228,24 @@ export function ListRow({
     </span>
   );
 
+  const linkButtons =
+    links && links.length > 0 ? (
+      <span className="rds-list-row__links">
+        {links.map((link) => (
+          <Button
+            key={link.href}
+            kind="ghost"
+            size="md"
+            hasIconOnly
+            renderIcon={link.icon}
+            iconDescription={link.label}
+            tooltipPosition="left"
+            href={link.href}
+            className="rds-list-row__link"
+          />
+        ))}
+      </span>
+    ) : undefined;
 
   if (details !== undefined) {
     return (
@@ -231,7 +261,7 @@ export function ListRow({
   if (href && !disabled && !selectable && !choices) {
     const LinkAs = linkAs;
     return (
-      <ContainedListItem className={classes}>
+      <ContainedListItem className={classes} action={linkButtons}>
         <LinkAs className="rds-list-row__hit" href={href}>
           {body}
         </LinkAs>
@@ -240,13 +270,13 @@ export function ListRow({
   }
   if (onClick && !selectable && !choices) {
     return (
-      <ContainedListItem className={classes} onClick={onClick} disabled={disabled}>
+      <ContainedListItem className={classes} onClick={onClick} disabled={disabled} action={linkButtons}>
         {body}
       </ContainedListItem>
     );
   }
   return (
-    <ContainedListItem className={classes} aria-disabled={disabled ? 'true' : undefined}>
+    <ContainedListItem className={classes} aria-disabled={disabled ? 'true' : undefined} action={linkButtons}>
       {body}
     </ContainedListItem>
   );

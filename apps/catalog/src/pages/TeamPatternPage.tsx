@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Email, Phone } from '@carbon/icons-react';
 import {
   Avatar,
   BarChart,
@@ -59,6 +60,24 @@ export function TeamPatternPage() {
           <List label="Team">
             <ListRow title="Person Three" leading={<Avatar name="Person Three" />} meta="Design" badge={<StatusTag tone="good">In</StatusTag>} truncate />
             <ListRow title="Person Four" leading={<Avatar name="Person Four" />} meta="Finance" badge={<StatusTag tone="neutral">Off</StatusTag>} truncate />
+          </List>
+        </div>
+      </Section>
+      <Section title="List with icon links">
+        <div style={{ inlineSize: '100%' }}>
+          <List label="Contacts">
+            {['Person One', 'Person Two with a rather long name'].map((who) => (
+              <ListRow
+                key={who}
+                title={who}
+                meta="Example Company"
+                onClick={() => setAnswer(`Opened: ${who}`)}
+                links={[
+                  { icon: Email, label: `Write to ${who}`, href: 'mailto:person@example.com' },
+                  { icon: Phone, label: `Call ${who}`, href: 'tel:0900000001' },
+                ]}
+              />
+            ))}
           </List>
         </div>
       </Section>

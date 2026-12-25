@@ -75,9 +75,9 @@ export interface ToolbarProps {
   resultCount?: number;
   /** Rows in the whole list, from the server when the list loads in parts. With search or filters on: "12 of 143". */
   total?: number;
-  /** Active filters as small chips under the row. onRemove (optional) removes one. */
+  /** Active filters as small chips under the row, in one line with the count. onRemove (optional) removes one. */
   activeFilters?: Array<{ id: string; label: string; onRemove?: () => void }>;
-  /** Clears every filter: the Clear button in the sheet and next to the chips. */
+  /** Clears every filter: the Clear button in the sheet, and next to the chips when two or more are on. */
   onClearFilters?: () => void;
   /** Sort choice. Sits in the filter sheet. */
   sort?: { options: ToolbarOption[]; value: string; onChange: (id: string) => void };
@@ -119,7 +119,7 @@ function useSearchShortcut(id: string, enabled: boolean) {
   }, [id, enabled]);
 }
 
-// The one row above every list: Search, Filter, Add, always in this order. Under it: tabs, active filters, count.
+// The one row above every list: Search, Filter, Add, always in this order. Under it: the tabs, then one line with the active filters and the count.
 // Phone: Search and Filter (an icon) in one 48px row that stays at the top while the list scrolls; Add floats at the
 // bottom right.
 export function Toolbar({
@@ -159,6 +159,7 @@ export function Toolbar({
   const narrowed = on > 0 || Boolean(search?.value.trim());
   const results = narrowed && resultCount !== undefined && total !== undefined ? L.results(resultCount, total) : undefined;
   const summary = count ?? results;
+  const line = chips.length > 0 || summary !== undefined || Boolean(columns) || Boolean(download);
   const addName = add?.label ?? L.add;
   const addOptions = add?.options ?? (add?.onClick ? [{ id: 'add', label: addName, onClick: add.onClick }] : []);
   const addButton = add ? <AddButton label={addName} options={addOptions} disabled={add.disabled} size={small} /> : null;
@@ -213,92 +214,97 @@ export function Toolbar({
 
       {phone ? addButton : null}
 
-      {tabs ? <FilterTabs {...tabs} /> : null}
+      {tabs || (quick && quick.length > 0) || line ? (
+        <div className="rds-toolbar__under">
+          {tabs ? <FilterTabs {...tabs} /> : null}
 
-      {quick && quick.length > 0 ? (
-        <div className="rds-toolbar__chips" role="group" aria-label={L.quickFilters}>
-          {quick.map((chip) => (
-            <Tag
-              key={chip.id}
-              as="button"
-              type={chip.selected ? 'blue' : 'gray'}
-              size="md"
-              aria-pressed={chip.selected}
-              onClick={() => onQuick?.(chip.id)}
-              className="rds-toolbar__chip"
-            >
-              {chip.label}
-            </Tag>
-          ))}
-        </div>
-      ) : null}
-
-      {chips.length > 0 ? (
-        <div className="rds-toolbar__chips" role="group" aria-label={L.activeFilters}>
-          {chips.map((chip) =>
-            chip.onRemove ? (
-              <Tag
-                key={chip.id}
-                as="button"
-                type="blue"
-                size="md"
-                aria-label={L.removeFilter(chip.label)}
-                onClick={chip.onRemove}
-                className="rds-toolbar__chip rds-toolbar__active"
-              >
-                {chip.label}
-                <Close size={16} aria-hidden="true" className="rds-toolbar__x" />
-              </Tag>
-            ) : (
-              <Tag key={chip.id} type="blue" size="md" className="rds-toolbar__chip rds-toolbar__active">
-                {chip.label}
-              </Tag>
-            ),
-          )}
-          {onClearFilters ? (
-            <Button kind="ghost" size="sm" onClick={onClearFilters} className="rds-toolbar__clear">
-              {L.clearFilters}
-            </Button>
+          {quick && quick.length > 0 ? (
+            <div className="rds-toolbar__chips" role="group" aria-label={L.quickFilters}>
+              {quick.map((chip) => (
+                <Tag
+                  key={chip.id}
+                  as="button"
+                  type={chip.selected ? 'blue' : 'gray'}
+                  size="md"
+                  aria-pressed={chip.selected}
+                  onClick={() => onQuick?.(chip.id)}
+                  className="rds-toolbar__chip"
+                >
+                  {chip.label}
+                </Tag>
+              ))}
+            </div>
           ) : null}
-        </div>
-      ) : null}
 
-      {summary !== undefined || columns || download ? (
-        <div className="rds-toolbar__row">
-          {summary !== undefined ? <span className="rds-toolbar__count" role="status">{summary}</span> : null}
-          <div className="rds-toolbar__controls">
-            {columns ? (
-              <OverflowMenu aria-label={L.columns} iconDescription={L.columns} renderIcon={Column} size={small} flipped>
-                {columns.options.map((option) => {
-                  const shown = columns.value.includes(option.id);
-                  return (
-                    <OverflowMenuItem
-                      key={option.id}
-                      itemText={option.label}
-                      role="menuitemcheckbox"
-                      aria-checked={shown}
-                      onClick={() =>
-                        columns.onChange(shown ? columns.value.filter((id) => id !== option.id) : [...columns.value, option.id])
-                      }
+          {line ? (
+            <div className="rds-toolbar__row">
+              {chips.length > 0 ? (
+                <div className="rds-toolbar__chips" role="group" aria-label={L.activeFilters}>
+                  {chips.map((chip) =>
+                    chip.onRemove ? (
+                      <Tag
+                        key={chip.id}
+                        as="button"
+                        type="blue"
+                        size="md"
+                        aria-label={L.removeFilter(chip.label)}
+                        onClick={chip.onRemove}
+                        className="rds-toolbar__chip rds-toolbar__active"
+                      >
+                        {chip.label}
+                        <Close size={16} aria-hidden="true" className="rds-toolbar__x" />
+                      </Tag>
+                    ) : (
+                      <Tag key={chip.id} type="blue" size="md" className="rds-toolbar__chip rds-toolbar__active">
+                        {chip.label}
+                      </Tag>
+                    ),
+                  )}
+                  {onClearFilters && chips.length > 1 ? (
+                    <Button kind="ghost" size="sm" onClick={onClearFilters} className="rds-toolbar__clear">
+                      {L.clearFilters}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+              {summary !== undefined ? <span className="rds-toolbar__count" role="status">{summary}</span> : null}
+              {columns || download ? (
+                <div className="rds-toolbar__controls">
+                  {columns ? (
+                    <OverflowMenu aria-label={L.columns} iconDescription={L.columns} renderIcon={Column} size={small} flipped>
+                      {columns.options.map((option) => {
+                        const shown = columns.value.includes(option.id);
+                        return (
+                          <OverflowMenuItem
+                            key={option.id}
+                            itemText={option.label}
+                            role="menuitemcheckbox"
+                            aria-checked={shown}
+                            onClick={() =>
+                              columns.onChange(shown ? columns.value.filter((id) => id !== option.id) : [...columns.value, option.id])
+                            }
+                          />
+                        );
+                      })}
+                    </OverflowMenu>
+                  ) : null}
+                  {download ? (
+                    <Button
+                      kind="ghost"
+                      size={small}
+                      hasIconOnly
+                      renderIcon={Download}
+                      iconDescription={download.label}
+                      tooltipPosition="bottom"
+                      tooltipAlignment="end"
+                      onClick={download.onDownload}
+                      className="rds-toolbar__download"
                     />
-                  );
-                })}
-              </OverflowMenu>
-            ) : null}
-            {download ? (
-              <Button
-                kind="ghost"
-                size={small}
-                hasIconOnly
-                renderIcon={Download}
-                iconDescription={download.label}
-                tooltipPosition="bottom"
-                tooltipAlignment="end"
-                onClick={download.onDownload}
-                className="rds-toolbar__download"
-              />
-            ) : null}
-          </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
