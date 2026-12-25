@@ -18,6 +18,8 @@ export interface ListPageProps {
   emptyTitle?: string;
   /** Usually a DataTable. Rendered when state is ready. */
   children?: ReactNode;
+  /** Phone: the title shows in the app bar already, so here it stays for screen readers only. Default: as in PageHeader. */
+  hideTitleOnPhone?: boolean;
   /** Phone only: the list body cancels the page gutter so rows run edge to edge. */
   fullBleedPhone?: boolean;
 }
@@ -33,6 +35,7 @@ export function ListPage({
   onRetry,
   emptyTitle = 'Nothing here yet',
   children,
+  hideTitleOnPhone,
   fullBleedPhone = false,
 }: ListPageProps) {
   const bodyClass = ['rds-list-page__body', fullBleedPhone ? 'rds-list-page__body--full-bleed-phone' : '']
@@ -47,7 +50,7 @@ export function ListPage({
 
   return (
     <section className="rds-list-page">
-      <PageHeader title={title} meta={count !== undefined ? countLabel(count) : undefined} actions={actions} />
+      <PageHeader title={title} meta={count !== undefined ? countLabel(count) : undefined} actions={actions} hideTitleOnPhone={hideTitleOnPhone} />
       {toolbar ? <Toolbar {...toolbar} /> : null}
       <div className={bodyClass}>{body}</div>
     </section>

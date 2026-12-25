@@ -58,7 +58,8 @@ const DEFAULT_LABELS: Required<ToolbarLabels> = {
 };
 
 export interface ToolbarProps {
-  search?: { value: string; onChange: (value: string) => void; placeholder?: string };
+  /** shortcut false: "/" does not move to the search field (a person can switch single keys off, WCAG 2.1.4). */
+  search?: { value: string; onChange: (value: string) => void; placeholder?: string; shortcut?: boolean };
   /** Filter controls. Always in one Sheet behind the Filter button. */
   filters?: ReactNode;
   /** Number of filters that are on, shown on the Filter button. Default: the length of activeFilters. */
@@ -135,7 +136,8 @@ export function Toolbar({
   const searchId = useId();
   const sortId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  useSearchShortcut(searchId, Boolean(search));
+  const shortcut = Boolean(search) && search?.shortcut !== false;
+  useSearchShortcut(searchId, shortcut);
 
   const small = density === 'compact' ? 'sm' : 'md';
   const size = phone ? 'lg' : small;
@@ -159,7 +161,7 @@ export function Toolbar({
               labelText={L.searchLabel}
               placeholder={search.placeholder ?? L.searchLabel}
               closeButtonLabelText={L.clearSearch}
-              aria-keyshortcuts="/"
+              aria-keyshortcuts={shortcut ? '/' : undefined}
               value={search.value}
               onChange={(event) => search.onChange(event.target.value)}
               onClear={() => search.onChange('')}

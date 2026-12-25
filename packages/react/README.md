@@ -7,6 +7,9 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 
 - `StatusTag`: tones `good`, `bad`, `warn`, `info`, `neutral`, `cool`, `caution`. `caution` is a low-emphasis warning
   tint (`--cds-support-warning`) with primary text, the Carbon tag pattern.
+- `MEANING_TONE`: the tone for what a status means. Use it in place of picking a colour per page.
+- `Amount` and `formatMoney`, `formatMoneyShort`, `formatDay`, `formatDayShort`, `formatDayTime`, `personName`: the only
+  way to write amounts, dates and people. Lists use the short forms.
 - `HelperText`: Carbon helper-text-01 type for a hint under a field or heading (`id` for `aria-describedby`).
 - `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
 - `Toolbar`: the one row above every list: Search, Filter, Add. Filters and sort live in its sheet, the status in `tabs`.

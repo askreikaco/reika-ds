@@ -25,6 +25,7 @@ import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages
 import { DisplayKitPage } from './pages/DisplayKitPage';
 import { ButtonsPage } from './pages/ButtonsPage';
 import { PersonHeaderPage } from './pages/PersonHeaderPage';
+import { FormatPage } from './pages/FormatPage';
 import { ListPatternPage } from './pages/ListPatternPage';
 import { ListPagePage } from './pages/ListPagePage';
 import { DetailPagePage } from './pages/DetailPagePage';
@@ -56,6 +57,7 @@ export const routes: Route[] = [
   { slug: 'settings-group', title: 'SettingsGroup', Page: SettingsGroupPage },
   { slug: 'tip', title: 'Tip', Page: TipPage },
   { slug: 'progress', title: 'Progress', Page: ProgressPage },
+  { slug: 'format', title: 'Amounts, dates, status', Page: FormatPage },
   { slug: 'num-cell', title: 'NumCell', Page: NumCellPage },
   { slug: 'thumb', title: 'Thumb', Page: ThumbPage },
   { slug: 'chart-card', title: 'ChartCard', Page: ChartCardPage },

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added (React, `ListPage`): `hideTitleOnPhone`, for apps that show the page name in the app bar.
+- Added (React, `Toolbar`): `search.shortcut: false` switches the `/` key off.
+- Changed (styles, `ListPage`): on desktop the text of list rows lines up with the search field and the Add button.
+- Added (React): one set of formats: `formatMoney`, `formatMoneyShort`, `formatDay`, `formatDayShort`, `formatDayTime`, `personName`. VND, Vietnam time.
+- Added (React and styles): `Amount`: full or short, optional plus sign, a dash or your text when the amount is not known.
+- Added (React, `StatusTag`): `MEANING_TONE`, one colour per meaning (draft, waiting, active, done, soon, late, failed, stopped).
+
 ## 1.4.0
 
 - Added (React and styles, `Toolbar`): `add` (the one Add button), `tabs` (one line of tabs under the row), `resultCount` ("Show 12" in the sheet). `/` moves to the search field.

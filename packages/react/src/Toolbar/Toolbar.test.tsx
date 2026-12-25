@@ -218,6 +218,12 @@ describe('Toolbar', () => {
     expect(onDownload).toHaveBeenCalledTimes(1);
   });
 
+  it('search.shortcut false: "/" does nothing', () => {
+    render(<Toolbar search={{ value: '', onChange: () => {}, shortcut: false }} />);
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(screen.getByRole('searchbox')).not.toHaveFocus();
+  });
+
   it('no download prop: no download button is rendered', () => {
     render(<Toolbar search={{ value: '', onChange: () => {} }} />);
     expect(screen.queryByRole('button', { name: 'Example download' })).toBeNull();

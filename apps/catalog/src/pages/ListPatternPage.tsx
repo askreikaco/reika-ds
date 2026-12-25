@@ -1,31 +1,32 @@
 import { useState } from 'react';
 import { ContainedList, Select, SelectItem } from '@carbon/react';
-import { ListPage, ListRow, StatusTag, type StatusTone } from '@reika-ds/react';
+import { Amount, formatDayShort, ListPage, ListRow, MEANING_TONE, StatusTag, type StatusTone } from '@reika-ds/react';
 
 // The pattern for every list: one row (Search, Filter, Add), one line of status tabs, compact rows. Invented data.
 type Status = 'draft' | 'sent' | 'signed' | 'late' | 'ended';
 const STATUS: Record<Status, { label: string; tone: StatusTone }> = {
-  draft: { label: 'Draft', tone: 'neutral' },
-  sent: { label: 'Sent', tone: 'info' },
-  signed: { label: 'Signed', tone: 'good' },
-  late: { label: 'Late', tone: 'bad' },
-  ended: { label: 'Ended', tone: 'neutral' },
+  draft: { label: 'Draft', tone: MEANING_TONE.draft },
+  sent: { label: 'Sent', tone: MEANING_TONE.waiting },
+  signed: { label: 'Signed', tone: MEANING_TONE.done },
+  late: { label: 'Late', tone: MEANING_TONE.late },
+  ended: { label: 'Ended', tone: MEANING_TONE.stopped },
 };
+const TODAY = new Date('2026-12-25T02:00:00Z');
 const OWNERS = ['Person One', 'Person Two'];
 
-const deals: Array<{ id: string; title: string; client: string; owner: string; status: Status; amount: string; date: string }> = [
-  { id: '1', title: 'Website for Example Bakery', client: 'Example Bakery Co', owner: OWNERS[0], status: 'signed', amount: '120 M', date: '24 Dec' },
-  { id: '2', title: 'Spring campaign with a rather long name for a phone', client: 'Example Travel and Tours', owner: OWNERS[1], status: 'late', amount: '1.2 B', date: '22 Dec' },
-  { id: '3', title: 'Logo refresh', client: 'Example Dental', owner: OWNERS[0], status: 'sent', amount: '35 M', date: '21 Dec' },
-  { id: '4', title: 'Monthly care 2027', client: 'Example Hotel', owner: OWNERS[1], status: 'draft', amount: '96 M', date: '20 Dec' },
-  { id: '5', title: 'Product photos', client: 'Example Shoes', owner: OWNERS[0], status: 'signed', amount: '18 M', date: '18 Dec' },
-  { id: '6', title: 'Booking page', client: 'Example Spa', owner: OWNERS[0], status: 'sent', amount: '54 M', date: '15 Dec' },
-  { id: '7', title: 'Search ads, first quarter', client: 'Example Furniture', owner: OWNERS[1], status: 'signed', amount: '210 M', date: '12 Dec' },
-  { id: '8', title: 'Shop move', client: 'Example Garden', owner: OWNERS[0], status: 'draft', amount: '75 M', date: '10 Dec' },
-  { id: '9', title: 'Training day', client: 'Example School', owner: OWNERS[1], status: 'ended', amount: '12 M', date: '3 Dec' },
-  { id: '10', title: 'Brand book', client: 'Example Coffee', owner: OWNERS[0], status: 'signed', amount: '64 M', date: '1 Dec' },
-  { id: '11', title: 'Video series', client: 'Example Gym', owner: OWNERS[1], status: 'sent', amount: '88 M', date: '28 Nov' },
-  { id: '12', title: 'Email setup', client: 'Example Clinic', owner: OWNERS[0], status: 'ended', amount: '9 M', date: '20 Nov' },
+const deals: Array<{ id: string; title: string; client: string; owner: string; status: Status; amount: number; date: string }> = [
+  { id: '1', title: 'Website for Example Bakery', client: 'Example Bakery Co', owner: OWNERS[0], status: 'signed', amount: 120_000_000, date: '2026-12-24' },
+  { id: '2', title: 'Spring campaign with a rather long name for a phone', client: 'Example Travel and Tours', owner: OWNERS[1], status: 'late', amount: 1_200_000_000, date: '2026-12-22' },
+  { id: '3', title: 'Logo refresh', client: 'Example Dental', owner: OWNERS[0], status: 'sent', amount: 35_000_000, date: '2026-12-21' },
+  { id: '4', title: 'Monthly care 2027', client: 'Example Hotel', owner: OWNERS[1], status: 'draft', amount: 96_000_000, date: '2026-12-20' },
+  { id: '5', title: 'Product photos', client: 'Example Shoes', owner: OWNERS[0], status: 'signed', amount: 18_000_000, date: '2026-12-18' },
+  { id: '6', title: 'Booking page', client: 'Example Spa', owner: OWNERS[0], status: 'sent', amount: 54_000_000, date: '2026-12-15' },
+  { id: '7', title: 'Search ads, first quarter', client: 'Example Furniture', owner: OWNERS[1], status: 'signed', amount: 210_000_000, date: '2026-12-12' },
+  { id: '8', title: 'Shop move', client: 'Example Garden', owner: OWNERS[0], status: 'draft', amount: 75_000_000, date: '2026-12-10' },
+  { id: '9', title: 'Training day', client: 'Example School', owner: OWNERS[1], status: 'ended', amount: 12_000_000, date: '2026-12-03' },
+  { id: '10', title: 'Brand book', client: 'Example Coffee', owner: OWNERS[0], status: 'signed', amount: 64_000_000, date: '2026-12-01' },
+  { id: '11', title: 'Video series', client: 'Example Gym', owner: OWNERS[1], status: 'sent', amount: 88_000_000, date: '2026-11-28' },
+  { id: '12', title: 'Email setup', client: 'Example Clinic', owner: OWNERS[0], status: 'ended', amount: 9_000_000, date: '2026-11-20' },
 ];
 
 export function ListPatternPage() {
@@ -78,8 +79,8 @@ export function ListPatternPage() {
               title={deal.title}
               tags={<StatusTag tone={STATUS[deal.status].tone}>{STATUS[deal.status].label}</StatusTag>}
               meta={`${deal.client}, ${deal.owner}`}
-              end={deal.amount}
-              endMeta={deal.date}
+              end={<Amount value={deal.amount} short />}
+              endMeta={formatDayShort(deal.date, TODAY)}
             />
           ))}
         </ContainedList>
