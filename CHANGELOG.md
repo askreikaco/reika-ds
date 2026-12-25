@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.7.0
+
 - Added (React and styles): `List`, the list around `ListRow`: name, spacing, lines between rows.
 - Added (React and styles, `ListRow`): `choices`, two equal answers in a row (Approve, Refuse).
 - Added (React and styles): `TimeInput`, a 24-hour time field.
