@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Changed (React and styles, `Toolbar`): the active filters and the count share one line, and "Clear filters" shows from two filters up. Less space around it on phone, so the first row of a list starts higher.
+- Added (React and styles, `ListRow`): `links`, small icon links (write, call) beside the row's own link or button.
+
 ## 1.7.0
 
 - Added (React and styles): `List`, the list around `ListRow`: name, spacing, lines between rows.

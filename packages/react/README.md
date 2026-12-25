@@ -23,6 +23,7 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `ListRow` `choices`: two equal answers in a row (Approve, Refuse), 44px, side by side on phone.
 - `TimeInput`: 24-hour time. Digits are enough ("1830" becomes 18:30); the value is always `HH:MM` or empty.
 - `DataTable` `total`: a total row; on phone it closes the list. The caller works it out over all rows.
+- `ListRow` `links`: icon links at the right (write, call), beside the row's own link or button.
 - `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
 - `Kanban`: columns with header and count; phone scrolls sideways with snap. Per-card `Move to…` menu (keyboard), native

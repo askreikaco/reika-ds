@@ -126,6 +126,26 @@ describe('ListRow', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
+  it('links stand beside the row: the row is pressed for itself, each link is its own', () => {
+    const open = vi.fn();
+    const Icon = () => <svg aria-hidden="true" />;
+    const links = [
+      { icon: Icon, label: 'Write to a@example.com', href: 'mailto:a@example.com' },
+      { icon: Icon, label: 'Call 0900 000 001', href: 'tel:0900000001' },
+    ];
+    const { rerender } = render(inList(<ListRow title="Person 1" onClick={open} links={links} />));
+    const row = screen.getByRole('button', { name: 'Person 1' });
+    fireEvent.click(row);
+    expect(open).toHaveBeenCalledTimes(1);
+    const call = screen.getByRole('link', { name: 'Call 0900 000 001' });
+    expect(call).toHaveAttribute('href', 'tel:0900000001');
+    expect(row).not.toContainElement(call);
+    rerender(inList(<ListRow title="Person 1" href="#example" links={links} />));
+    expect(screen.getByRole('link', { name: 'Person 1' })).not.toContainElement(screen.getByRole('link', { name: 'Call 0900 000 001' }));
+    rerender(inList(<ListRow title="Person 1" onClick={open} links={[]} />));
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('linkAs renders the given element with href and children', () => {
     render(inList(<ListRow title="Example row" href="#example" linkAs={TestLink} />));
     const link = screen.getByTestId('test-link');

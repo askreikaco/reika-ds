@@ -11,7 +11,7 @@ export type { StatProps, StatGridProps, StatSize, StatTone, StatTrend, StatTrend
 export { List } from './List/List.js';
 export type { ListProps } from './List/List.js';
 export { ListRow, ListRowGroupHeader } from './ListRow/ListRow.js';
-export type { ListRowProps, ListRowChoice, ListRowMenuItem, ListRowGroupProps } from './ListRow/ListRow.js';
+export type { ListRowProps, ListRowChoice, ListRowLink, ListRowMenuItem, ListRowGroupProps } from './ListRow/ListRow.js';
 export { PageHeader } from './PageHeader/PageHeader.js';
 export type { PageHeaderProps, PageHeaderBack, PageHeaderCrumb } from './PageHeader/PageHeader.js';
 export { AppShell } from './AppShell/AppShell.js';

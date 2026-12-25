@@ -328,3 +328,34 @@
     }
   }
 }
+
+// Icon links (write, call): beside the row's own link or button, in the middle of its height.
+.rds-list-row--links.cds--contained-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+
+  > .cds--contained-list-item__content {
+    padding-inline-end: sp.$spacing-03;
+  }
+
+  > .cds--contained-list-item__action {
+    position: static;
+    align-self: center;
+  }
+}
+
+.rds-list-row {
+  &__links {
+    display: inline-flex;
+  }
+
+  &__link.cds--btn {
+    align-items: center;
+    justify-content: center;
+    min-inline-size: $touch-min;
+    min-block-size: $touch-min;
+    padding: 0;
+    color: var(--cds-icon-primary);
+  }
+}

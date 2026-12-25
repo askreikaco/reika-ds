@@ -70,11 +70,20 @@
     @include type.type-style('label-01');
   }
 
+  // Everything under the row: the tabs, then one line with the active filters and the count.
+  &__under {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-01;
+    min-inline-size: 0;
+  }
+
   // Chips stay on one line that scrolls sideways, so the list starts at the same height.
   &__chips {
     display: flex;
     align-items: center;
     gap: sp.$spacing-02;
+    min-inline-size: 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -124,12 +133,12 @@
   &__row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: sp.$spacing-03;
+    gap: sp.$spacing-05;
     min-inline-size: 0;
   }
 
   &__count {
+    flex-shrink: 0;
     color: var(--cds-text-secondary);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
@@ -158,8 +167,9 @@
   @include bp.breakpoint-down(md) {
     display: contents;
 
-    > * {
-      margin-block-end: sp.$spacing-03;
+    // The page adds its own gap above and below, so this part gives some of it back: the first row starts higher.
+    .rds-toolbar__under {
+      margin-block: calc(-1 * #{sp.$spacing-03});
     }
 
     .rds-toolbar__main {
@@ -199,5 +209,5 @@
 
 // ListPage spaces its parts itself.
 .rds-list-page > .rds-toolbar > * {
-  margin-block-end: 0;
+  margin-block: 0;
 }

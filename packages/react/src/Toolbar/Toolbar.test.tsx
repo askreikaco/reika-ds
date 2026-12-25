@@ -240,6 +240,17 @@ describe('Toolbar', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
+  it('one active filter: its chip and the count share one line, and there is no Clear filters beside it', () => {
+    setViewport('phone');
+    const { container } = render(
+      <Toolbar filters={<p>Example filter</p>} activeFilters={[{ id: 'a', label: 'Example', onRemove: vi.fn() }]} onClearFilters={vi.fn()} resultCount={12} total={143} />,
+    );
+    const row = container.querySelector('.rds-toolbar__row') as HTMLElement;
+    expect(within(row).getByRole('button', { name: 'Example, remove filter' })).toBeInTheDocument();
+    expect(within(row).getByRole('status')).toHaveTextContent('12 of 143');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+  });
+
   it('no chips row and no Clear button without active filters', () => {
     setViewport('desktop');
     render(<Toolbar filters={<p>Example filter</p>} />);
