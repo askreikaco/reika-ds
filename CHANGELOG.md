@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.1
+
 - Changed (styles and web): the icon in every 48px icon-only button is 24px, in the app bar too (was 20px, in the `Toolbar` row 16px). The phone tab bar stays 20px. In the `Toolbar` row the icons beside "Filter" and "Add" are 20px.
 - Added (tokens): `icon-alone` (24px) and `icon-beside` (20px).
 
