@@ -15,7 +15,8 @@ const DEFAULT_LABELS: Required<TimeInputLabels> = {
 
 export interface TimeInputProps {
   label: string;
-  /** HH:MM in 24 hours, or '' when empty. */
+  /** HH:MM in 24 hours, or '' when empty. While the text is wrong the value is already '': a "Clear" button of the page
+   *  then gives the field a new key to empty the text too. */
   value: string;
   /** Called with HH:MM when the time is valid, or '' when it is cleared. */
   onChange: (time: string) => void;

@@ -9,6 +9,8 @@
     justify-content: center;
     min-inline-size: 0;
     inline-size: 100%;
+    // SVG text without a colour is black, which is lost in dark. Inherited, so every colour that a chart sets itself wins.
+    fill: var(--cds-text-secondary);
 
     &--sm {
       block-size: $chart-height-sm;
@@ -25,10 +27,5 @@
     &--lg-sm {
       block-size: $chart-height-lg-sm;
     }
-  }
-
-  // Axis text drawn as SVG text without its own colour: black by default, which is lost in dark.
-  &__box svg text:not([fill]) {
-    fill: var(--cds-text-secondary);
   }
 }
