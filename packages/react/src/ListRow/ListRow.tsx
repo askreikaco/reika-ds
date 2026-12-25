@@ -10,6 +10,13 @@ export interface ListRowMenuItem {
   danger?: boolean;
 }
 
+/** One of the two choices of a row, for example Approve and Refuse. */
+export interface ListRowChoice {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
 export interface ListRowProps {
   title: string;
   /** Left slot: thumbnail, icon, Avatar or initials. */
@@ -35,6 +42,9 @@ export interface ListRowProps {
   menuLabel?: string;
   /** Text button on the right (for example "Pay"). Use instead of chevron or menu. */
   action?: { label: string; onClick: () => void };
+  /** Two equal choices for the row (Approve, Refuse): both outlined, 44px, at the right on desktop, side by side under
+   *  the text on phone. Their accessible names carry the row title. The row itself is then not a link or a button. */
+  choices?: [ListRowChoice, ListRowChoice];
   /** Makes the whole row a link. */
   href?: string;
   /** Makes only the title a link (the row is not a link). */
@@ -82,6 +92,7 @@ export function ListRow({
   menu,
   menuLabel = 'Row actions',
   action,
+  choices,
   href,
   titleHref,
   linkAs = 'a',
@@ -101,7 +112,7 @@ export function ListRow({
 }: ListRowProps) {
   const checkId = useId();
   const danger = error || variant === 'danger';
-  const interactive = Boolean(href || onClick) && !disabled && !selectable;
+  const interactive = Boolean(href || onClick) && !disabled && !selectable && !choices;
   const classes = [
     'rds-list-row',
     `rds-list-row--${density === 'compact' || variant === 'dense' ? 'compact' : 'default'}`,
@@ -109,6 +120,7 @@ export function ListRow({
     variant === 'ghost' ? 'rds-list-row--ghost' : '',
     interactive ? 'rds-list-row--interactive' : '',
     truncate ? 'rds-list-row--truncate' : '',
+    choices ? 'rds-list-row--choices' : '',
     tile ? 'rds-list-row--tile' : '',
     muted ? 'rds-list-row--muted' : '',
     disabled ? 'rds-list-row--disabled' : '',
@@ -176,6 +188,23 @@ export function ListRow({
           {action.label}
         </Button>
       ) : null}
+      {choices ? (
+        <span className="rds-list-row__choices">
+          {choices.map((choice) => (
+            <Button
+              key={choice.label}
+              kind="tertiary"
+              size="md"
+              className="rds-list-row__choice"
+              aria-label={`${choice.label}: ${title}`}
+              disabled={disabled || choice.disabled}
+              onClick={choice.onClick}
+            >
+              {choice.label}
+            </Button>
+          ))}
+        </span>
+      ) : null}
       {menu && menu.length > 0 ? (
         <OverflowMenu size="md" flipped iconDescription={menuLabel} aria-label={menuLabel} className="rds-list-row__menu">
           {menu.map((item) => (
@@ -199,7 +228,7 @@ export function ListRow({
     );
   }
 
-  if (href && !disabled && !selectable) {
+  if (href && !disabled && !selectable && !choices) {
     const LinkAs = linkAs;
     return (
       <ContainedListItem className={classes}>
@@ -209,7 +238,7 @@ export function ListRow({
       </ContainedListItem>
     );
   }
-  if (onClick && !selectable) {
+  if (onClick && !selectable && !choices) {
     return (
       <ContainedListItem className={classes} onClick={onClick} disabled={disabled}>
         {body}

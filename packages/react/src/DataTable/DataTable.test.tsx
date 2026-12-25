@@ -164,3 +164,32 @@ describe('DataTable cell objects and truncate', () => {
     expect(noteCell?.querySelector('.rds-data-table__ellipsis')).toBeNull();
   });
 });
+
+describe('DataTable total', () => {
+  const total = { name: 'Total', amount: '1,559' };
+
+  it('desktop: a foot row, the number right-aligned under its column', () => {
+    setViewport('desktop');
+    const { container } = render(<DataTable columns={columns} rows={rows} total={total} selectable rowMenu={() => []} />);
+    const foot = container.querySelector('tfoot tr');
+    expect(foot?.querySelectorAll('td')).toHaveLength(4);
+    expect(within(foot as HTMLElement).getByText('1,559')).toHaveClass('rds-data-table__numeric');
+    expect(container.querySelector('.rds-data-table__total-block')).toBeNull();
+  });
+
+  it('phone: the total closes the list with the column name beside the number', () => {
+    setViewport('phone');
+    const { container } = render(<DataTable columns={columns} rows={rows} total={total} phoneList={(row) => ({ title: String(row.name) })} />);
+    const block = container.querySelector('.rds-data-table__total-block') as HTMLElement;
+    expect(within(block).getByText('Total')).toBeInTheDocument();
+    expect(within(block).getByText('Example amount')).toBeInTheDocument();
+    expect(within(block).getByText('1,559')).toBeInTheDocument();
+    setViewport('desktop');
+  });
+
+  it('no total, no foot row', () => {
+    setViewport('desktop');
+    const { container } = render(<DataTable columns={columns} rows={rows} />);
+    expect(container.querySelector('tfoot')).toBeNull();
+  });
+});

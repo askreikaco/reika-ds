@@ -9,6 +9,8 @@
     justify-content: center;
     min-inline-size: 0;
     inline-size: 100%;
+    // SVG text without a colour is black, which is lost in dark. Inherited, so every colour that a chart sets itself wins.
+    fill: var(--cds-text-secondary);
 
     &--sm {
       block-size: $chart-height-sm;

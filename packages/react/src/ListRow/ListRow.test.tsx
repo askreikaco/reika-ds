@@ -105,6 +105,27 @@ describe('ListRow', () => {
     expect(screen.getByRole('link', { name: 'Example link row' })).toBeInTheDocument();
   });
 
+  it('choices are two buttons named with the row, and the row itself is no link', () => {
+    const approve = vi.fn();
+    const refuse = vi.fn();
+    render(
+      inList(
+        <ListRow
+          title="Person 1"
+          href="#example"
+          choices={[
+            { label: 'Approve', onClick: approve },
+            { label: 'Refuse', onClick: refuse, disabled: true },
+          ]}
+        />,
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Approve: Person 1' }));
+    expect(approve).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Refuse: Person 1' })).toBeDisabled();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('linkAs renders the given element with href and children', () => {
     render(inList(<ListRow title="Example row" href="#example" linkAs={TestLink} />));
     const link = screen.getByTestId('test-link');

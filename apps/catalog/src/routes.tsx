@@ -27,6 +27,7 @@ import { ButtonsPage } from './pages/ButtonsPage';
 import { PersonHeaderPage } from './pages/PersonHeaderPage';
 import { FormatPage } from './pages/FormatPage';
 import { ListPatternPage } from './pages/ListPatternPage';
+import { TeamPatternPage } from './pages/TeamPatternPage';
 import { ListPagePage } from './pages/ListPagePage';
 import { DetailPagePage } from './pages/DetailPagePage';
 import { PromotedPatternsPage } from './pages/PromotedPatternsPage';
@@ -47,6 +48,7 @@ export const routes: Route[] = [
   { slug: 'app-shell', title: 'AppShell', Page: AppShellPage },
   { slug: 'toolbar', title: 'Toolbar', Page: ToolbarPage },
   { slug: 'list-pattern', title: 'List pattern (start here)', Page: ListPatternPage },
+  { slug: 'team-pattern', title: 'Team pattern', Page: TeamPatternPage },
   { slug: 'more-list', title: 'MoreList', Page: MoreListPage },
   { slug: 'sheet', title: 'Sheet', Page: SheetPage },
   { slug: 'data-table', title: 'DataTable', Page: DataTablePage },

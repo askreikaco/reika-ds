@@ -11,7 +11,7 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `Amount` and `formatMoney`, `formatMoneyShort`, `formatDay`, `formatDayShort`, `formatDayTime`, `personName`: the only
   way to write amounts, dates and people. Lists use the short forms.
 - `HelperText`: Carbon helper-text-01 type for a hint under a field or heading (`id` for `aria-describedby`).
-- `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
+- `StatGrid`: stats in a Carbon grid, one per row on phone (two with `phoneColumns={2}`), flush with the container edge (no outer inset).
 - `Toolbar`: the one row above every list: Search, Filter, Add. Filters and sort live in its sheet, the status in `tabs`.
   On phone the row stays at the top while the list scrolls, and Add floats at the bottom right. `add.options` takes
   several things to add. `resultCount` with `total` writes "12 of 143" while search or filters are on.
@@ -19,6 +19,10 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
   (menu on desktop, sheet on phone), none is no button. Pass only what this person may add. An app shell of your own
   needs `--rk-add-h` in its bottom padding on phone, so the last row stays clear of the button.
 - `FilterTabs`: one line of tabs that filters the list below (inside `Toolbar` through `tabs`). `Tabs` is for panels.
+- `List`: the list around `ListRow`, with its name, spacing and lines. Use it in place of a `ul` of your own.
+- `ListRow` `choices`: two equal answers in a row (Approve, Refuse), 44px, side by side on phone.
+- `TimeInput`: 24-hour time. Digits are enough ("1830" becomes 18:30); the value is always `HH:MM` or empty.
+- `DataTable` `total`: a total row; on phone it closes the list. The caller works it out over all rows.
 - `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
 - `Kanban`: columns with header and count; phone scrolls sideways with snap. Per-card `Move to…` menu (keyboard), native

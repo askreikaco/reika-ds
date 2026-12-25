@@ -173,7 +173,7 @@ export function BarChart({ data, label, labels, orientation = 'vertical', sort =
         })}
         {comparison ? <polyline className="rds-chart__stroke2 rds-chart__line rds-chart__dash" points={compare} /> : null}
       </svg>
-      <ul className="rds-chart__axis" aria-hidden="true">
+      <ul className="rds-chart__axis rds-chart__axis--bars" aria-hidden="true">
         {rows.map((d) => (
           <li key={d.label}>{d.label}</li>
         ))}
@@ -219,7 +219,7 @@ export function StackedBarChart({ categories, series, label, labels }: StackedBa
           });
         })}
       </svg>
-      <ul className="rds-chart__axis" aria-hidden="true">
+      <ul className="rds-chart__axis rds-chart__axis--bars" aria-hidden="true">
         {categories.map((c) => (
           <li key={c}>{c}</li>
         ))}

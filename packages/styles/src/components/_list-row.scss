@@ -294,3 +294,37 @@
 .rds-list-row__group-toggle[aria-expanded='true'] .rds-list-row__group-caret {
   transform: rotate(180deg);
 }
+
+// Two equal choices (Approve, Refuse): beside the text from md, side by side under it on phone.
+.rds-list-row {
+  &__choices {
+    display: flex;
+    flex: 0 0 auto;
+    gap: sp.$spacing-03;
+    margin-inline-start: auto;
+  }
+
+  &__choice.cds--btn {
+    min-block-size: $touch-min;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  @media (max-width: $breakpoint-md - 0.01rem) {
+    &--choices &__body {
+      flex-wrap: wrap;
+    }
+
+    &--choices &__choices {
+      flex: 1 1 100%;
+    }
+
+    &__choice.cds--btn {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      max-inline-size: none;
+      justify-content: center;
+      padding-inline: sp.$spacing-05;
+    }
+  }
+}

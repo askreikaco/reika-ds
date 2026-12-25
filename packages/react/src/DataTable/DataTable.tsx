@@ -166,6 +166,9 @@ export interface DataTableProps {
   columnVisibility?: { hidden: string[]; onChange: (hidden: string[]) => void };
   /** Header row stays on screen while the body scrolls (md and up). */
   stickyHeader?: boolean;
+  /** Total row at the end, by column key: { name: 'Total', amount: '12.500.000 ₫' }. On phone it closes the list or the
+   *  cards as label: value pairs. The caller works the totals out, over all rows and not only the ones on the page. */
+  total?: Record<string, ReactNode | DataTableCellObject>;
   /** Table caption (screen readers; shown as a visible caption too). */
   caption?: string;
   pagination?: DataTablePagination;
@@ -208,6 +211,7 @@ export function DataTable({
   columnVisibility,
   stickyHeader = false,
   caption,
+  total,
   pagination,
   loading = false,
   error,
@@ -338,6 +342,26 @@ export function DataTable({
     return href ? <a className="rds-data-table__rowlink" href={href}>{content}</a> : content;
   };
 
+  // Phone total: the first column with a value is the heading, the rest are label: value pairs.
+  const totalColumns = total ? columns.filter((column) => total[column.key] !== undefined && total[column.key] !== null) : [];
+  const totalHead = totalColumns[0] && !totalColumns[0].numeric ? totalColumns[0] : undefined;
+  const phoneTotal =
+    total && totalColumns.length > 0 ? (
+      <div className="rds-data-table__total-block">
+        {totalHead ? <p className="rds-data-table__card-title">{cellContent(total[totalHead.key]).content}</p> : null}
+        <dl className="rds-data-table__card-fields">
+          {totalColumns
+            .filter((column) => column !== totalHead)
+            .map((column) => (
+              <div key={column.key} className="rds-data-table__card-field">
+                <dt>{column.header}</dt>
+                <dd className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>{cellContent(total[column.key]).content}</dd>
+              </div>
+            ))}
+        </dl>
+      </div>
+    ) : null;
+
   const cardMode = phoneCards && !phoneList && phone;
   const listMode = Boolean(phoneList && phone);
 
@@ -359,6 +383,7 @@ export function DataTable({
           return <ListRow key={row.id} {...props} leading={check ?? props.leading} />;
         })}
       </ContainedList>
+      {phoneTotal}
     </>
   ) : cardMode ? (
     <>
@@ -397,6 +422,7 @@ export function DataTable({
           );
         })}
       </ul>
+      {phoneTotal}
     </>
   ) : (
     <TableContainer className="rds-data-table__scroll">
@@ -484,6 +510,19 @@ export function DataTable({
             </TableRow>
           ))}
         </TableBody>
+        {total ? (
+          <tfoot className="rds-data-table__total">
+            <TableRow>
+              {selectable ? <TableCell /> : null}
+              {columns.map((column) => (
+                <TableCell key={column.key} className={cx(column.numeric && 'rk-tabular rds-data-table__numeric')}>
+                  {cellContent(total[column.key]).content}
+                </TableCell>
+              ))}
+              {hasActions ? <TableCell /> : null}
+            </TableRow>
+          </tfoot>
+        ) : null}
       </Table>
     </TableContainer>
   );
