@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.9.1
+
 - Changed (React and styles, `Toolbar`): when the download icon would be alone under the tabs, it sits at the right end of the tabs line, on phone and desktop. No API change.
 
 ## 1.9.0
