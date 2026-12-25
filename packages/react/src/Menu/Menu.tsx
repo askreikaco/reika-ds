@@ -6,6 +6,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type ElementType,
   type MutableRefObject,
   type ReactElement,
   type Ref,
@@ -20,6 +21,8 @@ function cx(...parts: Array<string | false | null | undefined>): string {
 export interface MenuItem {
   id: string;
   label: string;
+  /** Icon before the words, from @carbon/icons-react. */
+  icon?: ElementType;
   onSelect?: () => void;
   /** Destructive: danger text. */
   tone?: 'danger';
@@ -37,12 +40,14 @@ export interface MenuProps {
   items: MenuItem[];
   /** Accessible name of the menu. */
   label: string;
+  /** end: the menu lines up with the end edge of the trigger (a button at the right of a row). */
+  align?: 'start' | 'end';
 }
 
 // Pop-up menu of actions. Opening focuses the first item. Arrow keys move (wrapping), Home and End go to the ends,
 // Enter or Space chooses (native button), Escape or Tab closes and Escape returns focus to the trigger. A pointer
 // down outside closes it. Choosing an item calls onSelect and returns focus to the trigger.
-export function Menu({ trigger, items, label }: MenuProps) {
+export function Menu({ trigger, items, label, align = 'start' }: MenuProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -101,9 +106,9 @@ export function Menu({ trigger, items, label }: MenuProps) {
     <span className="rds-menu-wrap">
       {triggerEl}
       {open ? (
-        <div ref={panelRef} className="rds-menu" aria-label={label} id={id} onKeyDown={onPanelKey}>
+        <div ref={panelRef} className={cx('rds-menu', align === 'end' && 'rds-menu--end')} aria-label={label} id={id} onKeyDown={onPanelKey}>
           <div role="menu" aria-label={label}>
-            {items.map((item) => (
+            {items.map(({ icon: Icon, ...item }) => (
               <div key={item.id}>
                 {item.divider ? <div className="rds-menu__sep" role="separator" /> : null}
                 <button
@@ -123,6 +128,7 @@ export function Menu({ trigger, items, label }: MenuProps) {
                   }}
                 >
                   {item.type ? <Checkmark aria-hidden="true" className="rds-menu__check" /> : null}
+                  {Icon ? <Icon size={16} aria-hidden="true" className="rds-menu__icon" /> : null}
                   {item.label}
                 </button>
               </div>

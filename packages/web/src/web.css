@@ -1062,7 +1062,7 @@ rds-app-frame:not(:defined) > [slot='footer'] { display: block; flex: none; padd
 .rds-thumb-grid__img { display: block; inline-size: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
 /* ---- toast (mirrors packages/styles/src/components/_toast.scss) ---- */
 /* Above the phone bottom tab bar: --rk-bottom-nav-h is set on the page while a bar is shown (below 42rem). */
-.rds-toast-region { position: fixed; inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + var(--rk-sp-05)); inset-inline: var(--rk-sp-05); z-index: var(--rk-z-toast); display: grid; gap: var(--rk-sp-03); justify-items: end; pointer-events: none; }
+.rds-toast-region { position: fixed; inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + var(--rk-add-h, 0px) + var(--rk-sp-05)); inset-inline: var(--rk-sp-05); z-index: var(--rk-z-toast); display: grid; gap: var(--rk-sp-03); justify-items: end; pointer-events: none; }
 .rds-toast { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--rk-sp-03); inline-size: min(100%, var(--rk-content-w)); box-sizing: border-box; padding-inline: 0 0; padding-inline-start: var(--rk-sp-05); border-radius: var(--rk-radius-card); background: var(--cds-background-inverse); color: var(--cds-text-inverse); box-shadow: var(--rk-shadow-pop); border-inline-start: calc(2 * var(--rk-focus-ring-outer)) solid var(--cds-border-subtle-01); }
 .rds-toast--success { border-inline-start-color: var(--cds-support-success); }
 .rds-toast--warning { border-inline-start-color: var(--cds-support-warning); }

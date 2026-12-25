@@ -105,8 +105,7 @@ describe('Toolbar', () => {
     expect(sheet).not.toHaveClass('is-visible');
   });
 
-  it.each(['desktop', 'phone'] as const)('%s: one row, always Search, Filter, Add in this order', (viewport) => {
-    setViewport(viewport);
+  it('desktop: one row, always Search, Filter, Add in this order', () => {
     const onAdd = vi.fn();
     const { container } = render(
       <Toolbar search={{ value: '', onChange: () => {} }} filters={<p>Example filter</p>} add={{ label: 'Add example', onClick: onAdd }} />,
@@ -118,11 +117,48 @@ describe('Toolbar', () => {
     expect(search.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(filter.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(add).toHaveClass('cds--btn--primary');
-    // Phone: icons at 48px. Desktop: text.
-    expect(add.classList.contains('cds--btn--icon-only')).toBe(viewport === 'phone');
-    expect(add.classList.contains('cds--btn--lg')).toBe(viewport === 'phone');
+    expect(add).not.toHaveClass('cds--btn--icon-only');
     fireEvent.click(add);
     expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('phone: Search and Filter in the row; the one Add button floats outside it', () => {
+    setViewport('phone');
+    const onAdd = vi.fn();
+    const { container } = render(
+      <Toolbar search={{ value: '', onChange: () => {} }} filters={<p>Example filter</p>} add={{ label: 'Add example', onClick: onAdd }} />,
+    );
+    const main = container.querySelector('.rds-toolbar__main') as HTMLElement;
+    expect(within(main).getByRole('button', { name: 'Filter' })).toHaveClass('cds--btn--icon-only', 'cds--btn--lg');
+    expect(within(main).queryByRole('button', { name: 'Add example' })).toBeNull();
+    const add = screen.getByRole('button', { name: 'Add example' });
+    expect(add.closest('.rds-add--float')).not.toBeNull();
+    fireEvent.click(add);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('add.options: several things open as a list, none is no button', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Toolbar add={{ options: [{ id: 'a', label: 'Example lead', onClick }, { id: 'b', label: 'Example company', onClick: () => {} }] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Example lead' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender(<Toolbar add={{ options: [] }} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('"12 of 143" with search or filters on, and only then', () => {
+    const search = (value: string) => ({ value, onChange: () => {} });
+    const { rerender } = render(<Toolbar search={search('')} resultCount={143} total={143} />);
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<Toolbar search={search('abc')} resultCount={12} total={143} />);
+    expect(screen.getByRole('status')).toHaveTextContent('12 of 143');
+    rerender(<Toolbar search={search('')} activeFilters={[{ id: 'a', label: 'Example' }]} resultCount={0} total={143} />);
+    expect(screen.getByRole('status')).toHaveTextContent('0 of 143');
+    rerender(<Toolbar search={search('abc')} resultCount={12} total={143} labels={{ results: (n, all) => `${n} trên ${all}` }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('12 trên 143');
+    rerender(<Toolbar search={search('abc')} resultCount={12} />);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('no add: no Add button, search and Filter keep their place', () => {

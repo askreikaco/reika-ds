@@ -19,17 +19,17 @@ describe('money', () => {
 });
 
 describe('days', () => {
-  it('a calendar day stays that day', () => expect(formatDay('2026-01-02')).toBe('02/01/2026'));
+  it('a calendar day stays that day', () => expect(formatDay('2026-01-02')).toBe('2 Jan 2026'));
   it('a moment late in the UTC day is the next day in Vietnam', () => {
-    expect(formatDay('2026-12-24T18:00:00Z')).toBe('25/12/2026');
-    expect(formatDayTime('2026-12-24T18:05:00Z')).toBe('25/12/2026 01:05');
+    expect(formatDay('2026-12-24T18:00:00Z')).toBe('25 Dec 2026');
+    expect(formatDayTime('2026-12-24T18:05:00Z')).toBe('25 Dec 2026 01:05');
   });
   it('short: the year only when it is another year', () => {
-    expect(formatDayShort('2026-03-01', now)).toBe('01/03');
-    expect(formatDayShort('2025-03-01', now)).toBe('01/03/2025');
+    expect(formatDayShort('2026-03-01', now)).toBe('Sun 1 Mar');
+    expect(formatDayShort('2025-03-01', now)).toBe('1 Mar 2025');
   });
   it('short: the year changes at midnight in Vietnam', () => {
-    expect(formatDayShort('2027-01-01', new Date('2026-12-31T17:00:00Z'))).toBe('01/01');
+    expect(formatDayShort('2027-01-01', new Date('2026-12-31T17:00:00Z'))).toBe('Fri 1 Jan');
   });
 });
 

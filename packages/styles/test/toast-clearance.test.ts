@@ -7,8 +7,8 @@ const scss = readFileSync(new URL('../src/components/_toast.scss', import.meta.u
 const bar = readFileSync(new URL('../src/_bottom-bar.scss', import.meta.url), 'utf8');
 
 describe('toast region clears the phone bottom bar', () => {
-  it('the region bottom is the bar height (--rk-bottom-nav-h) plus 1rem, with the safe area as the fallback', () => {
-    expect(scss).toMatch(/\.rds-toast-region \{[^}]*inset-block-end: calc\(var\(--rk-bottom-nav-h, env\(safe-area-inset-bottom, 0px\)\) \+ 1rem\)/);
+  it('the region bottom is the bar height (--rk-bottom-nav-h) plus the floating Add button and 1rem, with the safe area as the fallback', () => {
+    expect(scss).toMatch(/\.rds-toast-region \{[^}]*inset-block-end: calc\(var\(--rk-bottom-nav-h, env\(safe-area-inset-bottom, 0px\)\) \+ var\(--rk-add-h, 0px\) \+ 1rem\)/);
   });
 
   it('below 42rem, a page with a bottom bar sets --rk-bottom-nav-h to the row height plus the safe area (full bundle)', () => {

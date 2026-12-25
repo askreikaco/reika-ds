@@ -1,0 +1,56 @@
+// AddButton: the one Add button of a page. Desktop: a normal button in the row. Phone: it floats above the bottom bar.
+@use 'sass:map';
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/breakpoint' as bp;
+@use '../tokens' as tk;
+
+$_float: 3.5rem;
+
+.rds-add {
+  display: inline-flex;
+  flex: 0 0 auto;
+
+  &--float {
+    position: fixed;
+    z-index: map.get(tk.$z-layers, 'sticky');
+    inset-block-end: calc(var(--rk-bottom-nav-h, env(safe-area-inset-bottom, 0px)) + #{sp.$spacing-05});
+    inset-inline-end: calc(env(safe-area-inset-right, 0px) + #{sp.$spacing-05});
+    margin: 0;
+    transition: opacity 110ms, transform 110ms;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &--float &__button {
+    align-items: center;
+    justify-content: center;
+    inline-size: $_float;
+    block-size: $_float;
+    padding: 0;
+    border-radius: var(--rk-radius-pill);
+    box-shadow: var(--rk-shadow-pop);
+  }
+
+  &--float &__button svg {
+    inline-size: var(--rk-icon-alone);
+    block-size: var(--rk-icon-alone);
+    margin: 0;
+  }
+
+  // Out of the way while the list scrolls down. It stays in the tab order and comes back when it gets the focus.
+  &--hidden:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(#{sp.$spacing-05});
+  }
+
+  // Not over a form or a keyboard: gone while a dialog is open or a person types.
+  &--float:is(.cds--body--with-modal-open *),
+  &--float:is(body:has(input:not([type='checkbox']):not([type='radio']):focus) *),
+  &--float:is(body:has(textarea:focus) *) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

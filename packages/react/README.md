@@ -13,7 +13,11 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `HelperText`: Carbon helper-text-01 type for a hint under a field or heading (`id` for `aria-describedby`).
 - `StatGrid`: stats in a Carbon grid, one per row on phone, flush with the container edge (no outer inset).
 - `Toolbar`: the one row above every list: Search, Filter, Add. Filters and sort live in its sheet, the status in `tabs`.
-  On phone the row stays at the top while the list scrolls.
+  On phone the row stays at the top while the list scrolls, and Add floats at the bottom right. `add.options` takes
+  several things to add. `resultCount` with `total` writes "12 of 143" while search or filters are on.
+- `AddButton`: the same Add button for a page without a `Toolbar`. One option opens directly, several open as a list
+  (menu on desktop, sheet on phone), none is no button. Pass only what this person may add. An app shell of your own
+  needs `--rk-add-h` in its bottom padding on phone, so the last row stays clear of the button.
 - `FilterTabs`: one line of tabs that filters the list below (inside `Toolbar` through `tabs`). `Tabs` is for panels.
 - `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).

@@ -30,6 +30,8 @@ export function formatMoneyShort(value: number): string {
 /** A day or moment as the API sends it. Empty and broken values show as a dash. */
 export type DateValue = string | Date | null | undefined;
 const NONE = '—';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function stamp(value: DateValue): Record<string, string> | null {
   const date = new Date(value || Number.NaN);
@@ -46,22 +48,26 @@ function dayOf(value: DateValue): Record<string, string> | null {
   return parts && only ? { year: only[1], month: only[2], day: only[3] } : parts;
 }
 
-/** "2026-12-25" -> "25/12/2026". */
+const dayMonth = (parts: Record<string, string>) => `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]}`;
+
+/** "2026-12-25" -> "25 Dec 2026". */
 export function formatDay(value: DateValue): string {
   const parts = dayOf(value);
-  return parts ? `${parts.day}/${parts.month}/${parts.year}` : NONE;
+  return parts ? `${dayMonth(parts)} ${parts.year}` : NONE;
 }
 
-/** For list rows: "25/12" this year, "25/12/2025" in any other year. */
+/** For list rows: "Fri 25 Dec" this year, "25 Dec 2025" in any other year. */
 export function formatDayShort(value: DateValue, now: Date = new Date()): string {
   const parts = dayOf(value);
-  return parts && parts.year === stamp(now)?.year ? `${parts.day}/${parts.month}` : formatDay(value);
+  if (!parts || parts.year !== stamp(now)?.year) return formatDay(value);
+  const weekday = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day))).getUTCDay();
+  return `${WEEKDAYS[weekday]} ${dayMonth(parts)}`;
 }
 
-/** "2026-12-25T02:05:00Z" -> "25/12/2026 09:05", Vietnam time. */
+/** "2026-12-25T02:05:00Z" -> "25 Dec 2026 09:05", Vietnam time. */
 export function formatDayTime(value: DateValue): string {
   const parts = stamp(value);
-  return parts ? `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}` : NONE;
+  return parts ? `${dayMonth(parts)} ${parts.year} ${parts.hour}:${parts.minute}` : NONE;
 }
 
 /** A person without a stored name: "lan.tran@example.com" -> "Lan Tran". A plain name stays as it is. */
