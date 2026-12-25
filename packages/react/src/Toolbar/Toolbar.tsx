@@ -1,7 +1,8 @@
-import { useId, useState, type ReactNode } from 'react';
-import { Button, Dropdown, OverflowMenu, OverflowMenuItem, Search, Tag } from '@carbon/react';
-import { Column, Download, Filter } from '@carbon/icons-react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Button, OverflowMenu, OverflowMenuItem, Search, Select, SelectItem, Tag } from '@carbon/react';
+import { Add, Close, Column, Download, Filter } from '@carbon/icons-react';
 import { Sheet } from '../Sheet/Sheet.js';
+import { FilterTabs, type FilterTabsProps } from '../Tabs/FilterTabs.js';
 import { useIsPhone } from '../internal/useIsPhone.js';
 
 export interface ToolbarOption {
@@ -9,99 +10,148 @@ export interface ToolbarOption {
   label: string;
 }
 
+export interface ToolbarAdd {
+  /** Text on desktop, accessible name on phone. Default: labels.add ("Add"). */
+  label?: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
 export interface ToolbarLabels {
   searchLabel?: string;
   clearSearch?: string;
   quickFilters?: string;
+  /** Filter button and sheet title. */
   filters?: string;
+  /** Accessible name of the Filter button when filters are on. */
+  filtersOn?: (count: number) => string;
+  add?: string;
   sort?: string;
   columns?: string;
+  /** Primary button of the filter sheet without resultCount. */
   done?: string;
+  /** Primary button of the filter sheet with resultCount. */
+  show?: (count: number) => string;
+  /** Clear button in the filter sheet. */
+  clear?: string;
   clearFilters?: string;
   activeFilters?: string;
+  /** Accessible name of the x on an active filter chip. */
+  removeFilter?: (label: string) => string;
 }
 
 const DEFAULT_LABELS: Required<ToolbarLabels> = {
   searchLabel: 'Search',
   clearSearch: 'Clear search',
   quickFilters: 'Quick filters',
-  filters: 'Filters',
+  filters: 'Filter',
+  filtersOn: (count) => `Filter, ${count} on`,
+  add: 'Add',
   sort: 'Sort',
   columns: 'Columns',
   done: 'Done',
+  show: (count) => `Show ${count}`,
+  clear: 'Clear',
   clearFilters: 'Clear filters',
   activeFilters: 'Active filters',
+  removeFilter: (label) => `${label}, remove filter`,
 };
 
 export interface ToolbarProps {
   search?: { value: string; onChange: (value: string) => void; placeholder?: string };
-  /** Quick filter chips: toggle buttons, one per filter. */
-  quick?: Array<{ id: string; label: string; selected: boolean }>;
-  onQuick?: (id: string) => void;
-  /** Filter controls. Inline on md and up; in a Sheet on phone. */
+  /** Filter controls. Always in one Sheet behind the Filter button. */
   filters?: ReactNode;
-  /** Number of active filters: a count badge on the phone Filter button. */
+  /** Number of filters that are on, shown on the Filter button. Default: the length of activeFilters. */
   filterCount?: number;
-  /** Active filters as removable chips, shown under the search row. onRemove (optional) removes one. */
+  /** Rows left with the filters that are set now: the sheet's button reads "Show 12". Without it: "Done". */
+  resultCount?: number;
+  /** Active filters as small chips under the row. onRemove (optional) removes one. */
   activeFilters?: Array<{ id: string; label: string; onRemove?: () => void }>;
-  /** Clear filters button, shown with the chips. */
+  /** Clears every filter: the Clear button in the sheet and next to the chips. */
   onClearFilters?: () => void;
-  /** Icon button that downloads the visible rows (for example CSV). In the search row, after the filter button. */
-  download?: { label: string; onDownload: () => void };
+  /** Sort choice. Sits in the filter sheet. */
   sort?: { options: ToolbarOption[]; value: string; onChange: (id: string) => void };
+  /** The one Add button of the page. Leave it out when the person may not add: the rest keeps its place. */
+  add?: ToolbarAdd;
+  /** One line of tabs under the row, usually the status. */
+  tabs?: FilterTabsProps;
+  /** Icon button that downloads the visible rows (for example CSV). */
+  download?: { label: string; onDownload: () => void };
   /** Column visibility: each option toggles its id in value. */
   columns?: { options: ToolbarOption[]; value: string[]; onChange: (ids: string[]) => void };
-  /** Buttons at the end of the search row (e.g. primary Add). On a phone they share the next row with the Filter button and may wrap. */
-  actions?: ReactNode;
-  /** Result count or summary, shown at the start of the second row. */
+  /** Result count or summary, under the row. */
   count?: ReactNode;
   density?: 'default' | 'compact';
   labels?: ToolbarLabels;
+  /** @deprecated Use tabs for one choice and filters for the rest. */
+  quick?: Array<{ id: string; label: string; selected: boolean }>;
+  /** @deprecated See quick. */
+  onQuick?: (id: string) => void;
+  /** @deprecated Use add. On a phone these buttons wrap to a second row. */
+  actions?: ReactNode;
 }
 
-// One toolbar above a list or table: search, quick chips, filters, sort, columns, count.
-// Phone: the filters move into a bottom Sheet opened by a Filters button.
+const TYPING = 'input, textarea, select, [contenteditable="true"]';
+
+// "/" moves to the search field, unless the person is typing or a dialog is open.
+function useSearchShortcut(id: string, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest(TYPING)) return;
+      if (document.querySelector('.cds--modal.is-visible')) return;
+      event.preventDefault();
+      document.getElementById(id)?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [id, enabled]);
+}
+
+// The one row above every list: Search, Filter, Add, always in this order. Under it: tabs, active filters, count.
+// Phone: Filter and Add are icons, all three are 48px high in one row that stays at the top while the list scrolls.
 export function Toolbar({
   search,
-  quick,
-  onQuick,
   filters,
   filterCount,
+  resultCount,
   activeFilters,
   onClearFilters,
   sort,
-  columns,
+  add,
+  tabs,
   download,
-  actions,
+  columns,
   count,
   density = 'default',
   labels,
+  quick,
+  onQuick,
+  actions,
 }: ToolbarProps) {
   const L = { ...DEFAULT_LABELS, ...labels };
   const phone = useIsPhone();
   const searchId = useId();
   const sortId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const size = density === 'compact' ? 'sm' : 'md';
+  useSearchShortcut(searchId, Boolean(search));
 
-  // Phone: the Filter button sits in the main row. Desktop: inline filters stay in the controls.
-  const phoneFilterButton =
-    filters && phone ? (
-      <Button kind="tertiary" size={size} renderIcon={Filter} onClick={() => setFiltersOpen(true)} className="rds-toolbar__filter-button">
-        {L.filters}
-        {filterCount && filterCount > 0 ? <span className="rds-toolbar__badge">{filterCount}</span> : null}
-      </Button>
-    ) : null;
-  const filterControl = filters && !phone ? <div className="rds-toolbar__filters">{filters}</div> : null;
-  const downloadButton = download ? (
-    <Button kind="ghost" size={size} hasIconOnly renderIcon={Download} iconDescription={download.label} tooltipPosition="bottom" onClick={download.onDownload} className="rds-toolbar__download" />
-  ) : null;
-  const showMain = Boolean(search || actions || phoneFilterButton || downloadButton);
+  const small = density === 'compact' ? 'sm' : 'md';
+  const size = phone ? 'lg' : small;
+  const chips = activeFilters ?? [];
+  const on = filterCount ?? chips.length;
+  const filterName = on > 0 ? L.filtersOn(on) : L.filters;
+  const hasSheet = Boolean(filters || sort);
+  const addName = add?.label ?? L.add;
+  const badge = on > 0 ? <span className="rds-toolbar__badge" aria-hidden="true">{on}</span> : null;
+  const openFilters = () => setFiltersOpen(true);
+  const closeFilters = () => setFiltersOpen(false);
 
   return (
     <div className={`rds-toolbar rds-toolbar--${density}`}>
-      {showMain ? (
-        <div className="rds-toolbar__main">
+      {search || hasSheet || add || actions ? (
+        <div className={actions ? 'rds-toolbar__main rds-toolbar__main--actions' : 'rds-toolbar__main'}>
           {search ? (
             <Search
               id={searchId}
@@ -109,26 +159,69 @@ export function Toolbar({
               labelText={L.searchLabel}
               placeholder={search.placeholder ?? L.searchLabel}
               closeButtonLabelText={L.clearSearch}
+              aria-keyshortcuts="/"
               value={search.value}
               onChange={(event) => search.onChange(event.target.value)}
               onClear={() => search.onChange('')}
               className="rds-toolbar__search"
             />
           ) : null}
-          {phoneFilterButton}
-          {downloadButton}
+          {hasSheet ? (
+            <span className="rds-toolbar__filter">
+              {phone ? (
+                <Button
+                  kind="tertiary"
+                  size={size}
+                  hasIconOnly
+                  renderIcon={Filter}
+                  iconDescription={filterName}
+                  tooltipPosition="bottom"
+                  tooltipAlignment="end"
+                  onClick={openFilters}
+                  className="rds-toolbar__filter-button"
+                />
+              ) : (
+                <Button kind="tertiary" size={size} renderIcon={Filter} aria-label={filterName} onClick={openFilters} className="rds-toolbar__filter-button">
+                  {L.filters}
+                </Button>
+              )}
+              {badge}
+            </span>
+          ) : null}
+          {add ? (
+            phone ? (
+              <Button
+                kind="primary"
+                size={size}
+                hasIconOnly
+                renderIcon={Add}
+                iconDescription={addName}
+                tooltipPosition="bottom"
+                tooltipAlignment="end"
+                disabled={add.disabled}
+                onClick={add.onClick}
+                className="rds-toolbar__add"
+              />
+            ) : (
+              <Button kind="primary" size={size} renderIcon={Add} disabled={add.disabled} onClick={add.onClick} className="rds-toolbar__add">
+                {addName}
+              </Button>
+            )
+          ) : null}
           {actions ? <div className="rds-toolbar__actions">{actions}</div> : null}
         </div>
       ) : null}
 
+      {tabs ? <FilterTabs {...tabs} /> : null}
+
       {quick && quick.length > 0 ? (
-        <div className="rds-toolbar__chips rds-toolbar__chips--quick" role="group" aria-label={L.quickFilters}>
+        <div className="rds-toolbar__chips" role="group" aria-label={L.quickFilters}>
           {quick.map((chip) => (
             <Tag
               key={chip.id}
               as="button"
               type={chip.selected ? 'blue' : 'gray'}
-              size={size}
+              size="md"
               aria-pressed={chip.selected}
               onClick={() => onQuick?.(chip.id)}
               className="rds-toolbar__chip"
@@ -139,79 +232,93 @@ export function Toolbar({
         </div>
       ) : null}
 
-      {activeFilters && activeFilters.length > 0 ? (
+      {chips.length > 0 ? (
         <div className="rds-toolbar__chips" role="group" aria-label={L.activeFilters}>
-          {activeFilters.map((chip) => (
-            <Tag
-              key={chip.id}
-              as={chip.onRemove ? 'button' : undefined}
-              type="blue"
-              size={size}
-              onClick={chip.onRemove}
-              className="rds-toolbar__chip rds-toolbar__active"
-            >
-              {chip.label}
-            </Tag>
-          ))}
+          {chips.map((chip) =>
+            chip.onRemove ? (
+              <Tag
+                key={chip.id}
+                as="button"
+                type="blue"
+                size="md"
+                aria-label={L.removeFilter(chip.label)}
+                onClick={chip.onRemove}
+                className="rds-toolbar__chip rds-toolbar__active"
+              >
+                {chip.label}
+                <Close size={16} aria-hidden="true" className="rds-toolbar__x" />
+              </Tag>
+            ) : (
+              <Tag key={chip.id} type="blue" size="md" className="rds-toolbar__chip rds-toolbar__active">
+                {chip.label}
+              </Tag>
+            ),
+          )}
           {onClearFilters ? (
-            <Button kind="ghost" size={size} onClick={onClearFilters} className="rds-toolbar__clear">
+            <Button kind="ghost" size="sm" onClick={onClearFilters} className="rds-toolbar__clear">
               {L.clearFilters}
             </Button>
           ) : null}
         </div>
       ) : null}
 
-      <div className="rds-toolbar__row">
-        {count !== undefined ? <span className="rds-toolbar__count">{count}</span> : null}
-        <div className="rds-toolbar__controls">
-          {filterControl}
-          {sort ? (
-            <div className="rds-toolbar__sort">
-              <Dropdown
-                id={sortId}
-                size={size}
-                titleText={L.sort}
-                hideLabel
-                label={L.sort}
-                items={sort.options}
-                itemToString={(item) => item?.label ?? ''}
-                selectedItem={sort.options.find((option) => option.id === sort.value) ?? null}
-                onChange={({ selectedItem }) => {
-                  if (selectedItem) sort.onChange(selectedItem.id);
-                }}
+      {count !== undefined || columns || download ? (
+        <div className="rds-toolbar__row">
+          {count !== undefined ? <span className="rds-toolbar__count">{count}</span> : null}
+          <div className="rds-toolbar__controls">
+            {columns ? (
+              <OverflowMenu aria-label={L.columns} iconDescription={L.columns} renderIcon={Column} size={small} flipped>
+                {columns.options.map((option) => {
+                  const shown = columns.value.includes(option.id);
+                  return (
+                    <OverflowMenuItem
+                      key={option.id}
+                      itemText={option.label}
+                      role="menuitemcheckbox"
+                      aria-checked={shown}
+                      onClick={() =>
+                        columns.onChange(shown ? columns.value.filter((id) => id !== option.id) : [...columns.value, option.id])
+                      }
+                    />
+                  );
+                })}
+              </OverflowMenu>
+            ) : null}
+            {download ? (
+              <Button
+                kind="ghost"
+                size={small}
+                hasIconOnly
+                renderIcon={Download}
+                iconDescription={download.label}
+                tooltipPosition="bottom"
+                tooltipAlignment="end"
+                onClick={download.onDownload}
+                className="rds-toolbar__download"
               />
-            </div>
-          ) : null}
-          {columns ? (
-            <OverflowMenu aria-label={L.columns} iconDescription={L.columns} renderIcon={Column} size={size} flipped>
-              {columns.options.map((option) => {
-                const shown = columns.value.includes(option.id);
-                return (
-                  <OverflowMenuItem
-                    key={option.id}
-                    itemText={option.label}
-                    role="menuitemcheckbox"
-                    aria-checked={shown}
-                    onClick={() =>
-                      columns.onChange(shown ? columns.value.filter((id) => id !== option.id) : [...columns.value, option.id])
-                    }
-                  />
-                );
-              })}
-            </OverflowMenu>
-          ) : null}
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      {filters && phone ? (
+      {hasSheet ? (
         <Sheet
           open={filtersOpen}
-          onClose={() => setFiltersOpen(false)}
+          onClose={closeFilters}
           title={L.filters}
-          placement="bottom"
-          primary={{ label: L.done, onClick: () => setFiltersOpen(false) }}
+          primary={{ label: resultCount === undefined ? L.done : L.show(resultCount), onClick: closeFilters }}
+          secondary={onClearFilters ? { label: L.clear, onClick: onClearFilters } : undefined}
         >
-          {filters}
+          <div className="rds-toolbar__sheet">
+            {filters}
+            {sort ? (
+              <Select id={sortId} labelText={L.sort} value={sort.value} onChange={(event) => sort.onChange(event.target.value)}>
+                {sort.options.map((option) => (
+                  <SelectItem key={option.id} value={option.id} text={option.label} />
+                ))}
+              </Select>
+            ) : null}
+          </div>
         </Sheet>
       ) : null}
     </div>

@@ -25,6 +25,7 @@ import { MenuPage, PublicFramePage, RecordHeaderPage, StatesPage } from './pages
 import { DisplayKitPage } from './pages/DisplayKitPage';
 import { ButtonsPage } from './pages/ButtonsPage';
 import { PersonHeaderPage } from './pages/PersonHeaderPage';
+import { ListPatternPage } from './pages/ListPatternPage';
 import { ListPagePage } from './pages/ListPagePage';
 import { DetailPagePage } from './pages/DetailPagePage';
 import { PromotedPatternsPage } from './pages/PromotedPatternsPage';
@@ -44,6 +45,7 @@ export const routes: Route[] = [
   { slug: 'page-header', title: 'PageHeader', Page: PageHeaderPage },
   { slug: 'app-shell', title: 'AppShell', Page: AppShellPage },
   { slug: 'toolbar', title: 'Toolbar', Page: ToolbarPage },
+  { slug: 'list-pattern', title: 'List pattern (start here)', Page: ListPatternPage },
   { slug: 'more-list', title: 'MoreList', Page: MoreListPage },
   { slug: 'sheet', title: 'Sheet', Page: SheetPage },
   { slug: 'data-table', title: 'DataTable', Page: DataTablePage },
