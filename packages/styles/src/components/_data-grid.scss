@@ -1,0 +1,271 @@
+// DataGrid: a table like a sheet. One scroll region for both directions; header, first columns and total row stay in
+// place. Every row has the same height (--rds-grid-row, the same value as ROW_REM in DataGrid.tsx).
+@use '@carbon/styles/scss/spacing' as sp;
+@use '@carbon/styles/scss/type' as type;
+@use '../tokens' as *;
+
+.rds-data-grid {
+  --rds-grid-row: 2.25rem;
+
+  // Own layers inside the table: it never covers a menu or a dialog.
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-block-size: max(20rem, calc(100dvh - var(--rds-grid-top, 15rem) - #{sp.$spacing-05}));
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+  @include type.type-style('body-compact-01');
+
+  &__sheet {
+    min-inline-size: 100%;
+  }
+
+  &__head,
+  &__total,
+  &__row {
+    display: flex;
+    inline-size: 100%;
+    block-size: var(--rds-grid-row);
+  }
+
+  &__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background: var(--cds-layer-accent-01);
+  }
+
+  &__total {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 3;
+    border-block-start: 1px solid var(--cds-border-strong-01);
+    background: var(--cds-layer-01);
+    font-weight: 600;
+  }
+
+  &__body {
+    position: relative;
+  }
+
+  &__row {
+    position: absolute;
+    inset-inline-start: 0;
+    background: var(--cds-layer-01);
+
+    &:hover {
+      background: var(--cds-layer-hover-01);
+    }
+
+    // An open field, with its problem below it, stands above the next rows.
+    &:has(.rds-data-grid__cell--open) {
+      z-index: 2;
+    }
+  }
+
+  &__cell {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: sp.$spacing-03;
+    border-block-end: 1px solid var(--cds-border-subtle-01);
+    border-inline-end: 1px solid var(--cds-border-subtle-01);
+    background: inherit;
+
+    // The last column takes the space that is left.
+    &:last-child {
+      flex: 1 0 auto;
+      border-inline-end: 0;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: -$focus-ring-outer;
+    }
+
+    &--numeric {
+      justify-content: flex-end;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+
+    &--frozen {
+      position: sticky;
+      z-index: 1;
+    }
+
+    &--edge {
+      border-inline-end-color: var(--cds-border-strong-01);
+    }
+
+    &--head {
+      padding: 0;
+      color: var(--cds-text-primary);
+      @include type.type-style('heading-compact-01');
+    }
+
+    &--head > .rds-data-grid__text {
+      padding-inline: sp.$spacing-03;
+    }
+
+    &--open {
+      position: relative;
+      padding: 0;
+    }
+
+    &--open.rds-data-grid__cell--frozen {
+      position: sticky;
+    }
+  }
+
+  &__text {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    a {
+      color: var(--cds-link-primary);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__sort {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: inherit;
+    gap: sp.$spacing-02;
+    min-inline-size: 0;
+    block-size: 100%;
+    padding: 0 sp.$spacing-03;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cds-layer-accent-hover-01);
+    }
+
+    &:focus-visible {
+      outline: $focus-ring-outer solid var(--cds-focus);
+      outline-offset: -$focus-ring-outer;
+    }
+
+    svg {
+      flex: none;
+    }
+  }
+
+  &__field {
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: sp.$spacing-03;
+    border: 0;
+    border-radius: 0;
+    background: var(--cds-field-01);
+    color: var(--cds-text-primary);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    outline: $focus-ring-outer solid var(--cds-focus);
+    outline-offset: -$focus-ring-outer;
+
+    &[aria-invalid='true'] {
+      outline-color: var(--cds-support-error);
+    }
+
+    &[aria-busy='true'] {
+      color: var(--cds-text-secondary);
+    }
+  }
+
+  &__problem {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: 20rem;
+    margin: 0;
+    padding: sp.$spacing-03;
+    background: var(--cds-layer-01);
+    box-shadow: $shadow-pop;
+    color: var(--cds-text-error);
+    text-align: start;
+    white-space: normal;
+    @include type.type-style('helper-text-01');
+
+    &--above {
+      inset-block: auto 100%;
+    }
+
+    &--end {
+      inset-inline: auto 0;
+    }
+  }
+
+  // A mark at the start of the row. The words for it stand in a cell.
+  &__row--waiting > .rds-data-grid__cell:first-child {
+    box-shadow: inset sp.$spacing-01 0 0 var(--cds-support-warning);
+  }
+
+  &__row--problem > .rds-data-grid__cell:first-child {
+    box-shadow: inset sp.$spacing-01 0 0 var(--cds-support-error);
+  }
+
+  &__row--muted {
+    color: var(--cds-text-secondary);
+  }
+
+  &__empty {
+    position: sticky;
+    inset-inline-start: 0;
+    padding: sp.$spacing-05;
+  }
+}
+
+// Phone: rows of a list in place of the table, the totals below them.
+.rds-data-grid-list {
+  min-inline-size: 0;
+
+  &__total {
+    display: flex;
+    flex-direction: column;
+    gap: sp.$spacing-03;
+    margin: 0;
+    padding: sp.$spacing-04 sp.$spacing-05;
+    border-block-start: 1px solid var(--cds-border-strong-01);
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: sp.$spacing-05;
+    }
+
+    dt {
+      color: var(--cds-text-secondary);
+      @include type.type-style('body-compact-01');
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      @include type.type-style('heading-compact-01');
+    }
+  }
+}

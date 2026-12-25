@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added (React and styles): `DataGrid`, a table like a sheet: many columns, fixed header, fixed first columns and total row, cells that change in place, only visible rows drawn. Rows of a list on phone.
+
 ## 1.8.0
 
 - Changed (React and styles, `Toolbar`): the active filters and the count share one line, and "Clear filters" shows from two filters up. Less space around it on phone, so the first row of a list starts higher.
