@@ -25,7 +25,7 @@ const FOREIGN = /[.\s]/;
 const BROUGHT = ['insertFromPaste', 'insertFromDrop'];
 const LINES = /\s*[\r\n\t]+\s*/;
 // Browsers turn a line break in typed or dictated text into a space, so there a space can stand between two amounts.
-const GAPS = /\s+/;
+const GAPS = /\s+(?!₫$)/;
 
 // The same digits with their commas and without a ₫, which the field shows itself; a zero in front stays, so that "1,000"
 // without its 1 can become "2,000".
@@ -123,8 +123,8 @@ export function NumberInput({
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<{ after: number; overComma: boolean } | null>(null);
   const brought = useRef<string | null>(null);
-  // Set while a keyboard composes: whose commas they were before.
-  const before = useRef<{ ownCommas: boolean } | null>(null);
+  // Set while a keyboard composes: whose commas they were before, and whether it has put in a sign of its own.
+  const before = useRef<{ ownCommas: boolean; signs: boolean } | null>(null);
   const [composing, setComposing] = useState(false);
   const [edits, setEdits] = useState(0);
   const parse = (next: string): ParsedNumber =>
@@ -133,10 +133,16 @@ export function NumberInput({
   const [focused, setFocused] = useState(false);
   const [invalid, setInvalid] = useState<string | null>(null);
 
+  const stopComposing = () => {
+    before.current = null;
+    setComposing(false);
+  };
+
   // Keep the text in step with a value changed from outside, unless the text already means that value.
   useEffect(() => {
     const parsed = parse(text);
     if (!parsed.valid || parsed.value !== value) {
+      stopComposing();
       ownCommas.current = true;
       setText(formatText(value));
       setInvalid(null);
@@ -175,16 +181,16 @@ export function NumberInput({
 
   const startComposing = () => {
     if (!money) return;
-    before.current = { ownCommas: ownCommas.current };
+    before.current = { ownCommas: ownCommas.current, signs: false };
     setComposing(true);
   };
 
   const endComposing = (field: HTMLInputElement, added: string) => {
     if (!before.current) return;
+    const { signs } = before.current;
     ownCommas.current = before.current.ownCommas;
-    before.current = null;
-    setComposing(false);
-    if (!refuseMany(added, GAPS)) settle(field, added);
+    stopComposing();
+    if (!refuseMany(added, GAPS)) settle(field, signs ? field.value : added);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -193,15 +199,16 @@ export function NumberInput({
       take(raw);
       return;
     }
+    const { inputType = '', data = null } = event.nativeEvent as InputEvent;
     // A keyboard that is still composing loses its place when the text changes under it, and then writes the digits twice.
     // Until it is done the text stays as it is and is read as it stands.
     if (before.current) {
+      before.current.signs ||= SEPARATOR.test(data ?? raw);
       ownCommas.current = false;
       take(raw);
       return;
     }
-    const { inputType = '', data = null } = event.nativeEvent as InputEvent;
-    if (data !== null && refuseMany(data, GAPS)) return;
+    if (data !== null && !BROUGHT.includes(inputType) && refuseMany(data, GAPS)) return;
     // What this edit put in. Not known: all of it.
     const added = inputType.startsWith('delete') ? '' : BROUGHT.includes(inputType) ? (brought.current ?? raw) : (data ?? raw);
     brought.current = null;
@@ -244,6 +251,7 @@ export function NumberInput({
 
   const handleBlur = () => {
     setFocused(false);
+    if (before.current) stopComposing();
     const parsed = parse(text);
     if (!parsed.valid) return;
     ownCommas.current = true;

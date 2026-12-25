@@ -58,7 +58,7 @@ describe('NumberInput', () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
       set?.call(input, next);
       input.setSelectionRange(from + data.length, from + data.length);
-      act(() => void input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType, data: data === '' || inputType.startsWith('insertFrom') ? null : data })));
+      act(() => void input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType, data: data === '' ? null : data })));
     };
     const type = (keys: string) => [...keys].forEach((key) => edit(input.selectionStart ?? 0, input.selectionEnd ?? 0, key));
     const back = (times = 1) => Array.from({ length: times }).forEach(() => edit((input.selectionStart ?? 0) - (input.selectionStart === input.selectionEnd ? 1 : 0), input.selectionEnd ?? 0, ''));
@@ -194,8 +194,45 @@ describe('NumberInput', () => {
     expect([input.value, last() ?? 950]).toEqual(['950', 950]);
   });
 
+  it.each(['paste', 'drop'] as const)('vnd: an amount copied from a screen, a sheet or a bank can be brought in: %s', (how) => {
+    for (const text of ['872,812,345 ₫', '872,812,345\u00a0₫', '872.812.345 ₫', '872 812 345', '872,812,345₫', '872812345']) {
+      const { input, at, paste, last, onInvalid } = field(9_500);
+      at(0, 5);
+      paste(text, how);
+      expect([text, last(), onInvalid.mock.lastCall?.[0] ?? false]).toEqual([text, 872_812_345, false]);
+      fireEvent.blur(input);
+      expect(input).toHaveValue('872,812,345');
+      cleanup();
+    }
+  });
+
+  it('vnd: an amount with its sign put in at once is read', () => {
+    const { edit, last } = field(null);
+    edit(0, 0, '1,500,000 ₫');
+    expect(last()).toBe(1_500_000);
+  });
+
+  it('vnd: a sign that a keyboard brought is not forgotten when its last word is empty', () => {
+    const { input, onInvalid } = field(1_500_000);
+    compose(input, ['1,5'], 0, 9, '');
+    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1,5', [true]]);
+  });
+
+  it('vnd: an amount from outside ends what a keyboard was composing', () => {
+    const [onChange, onInvalid] = [vi.fn(), vi.fn()];
+    const at = (value: number) => <NumberInput label="Example amount" value={value} onChange={onChange} onInvalid={onInvalid} format="vnd" />;
+    const { rerender } = render(at(1_500));
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Example amount' });
+    fireEvent.focus(input);
+    fireEvent.compositionStart(input);
+    rerender(at(7_000_000));
+    fireEvent.change(input, { target: { value: '70000000' } });
+    expect(input).toHaveValue('70,000,000');
+    expect(onChange).toHaveBeenLastCalledWith(70_000_000);
+  });
+
   // A phone keyboard, dictation or a suggestion: it writes its text again and again in one place until it is done.
-  const compose = (input: HTMLInputElement, steps: string[], from = input.value.length, to = from) => {
+  const compose = (input: HTMLInputElement, steps: string[], from = input.value.length, to = from, end = steps[steps.length - 1] ?? '') => {
     const [head, tail] = [input.value.slice(0, from), input.value.slice(to)];
     const tell = (type: string, data: string) => act(() => void input.dispatchEvent(new CompositionEvent(type, { bubbles: true, data })));
     tell('compositionstart', '');
@@ -206,7 +243,7 @@ describe('NumberInput', () => {
       act(() => void input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertCompositionText', data, isComposing: true })));
       expect(input.value).toBe(head + data + tail);
     }
-    tell('compositionend', steps[steps.length - 1] ?? '');
+    tell('compositionend', end);
   };
 
   it('vnd: a composing keyboard keeps its text until it is done, then the commas come', () => {
