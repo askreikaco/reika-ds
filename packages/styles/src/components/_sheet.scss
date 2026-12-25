@@ -93,6 +93,11 @@
   background: var(--cds-layer-01);
 }
 
+// Without buttons the body is the last part, so it keeps the same space above the edge of the phone.
+.rds-sheet.rds-sheet--bottom .rds-sheet__body:last-child {
+  padding-block-end: calc(#{sp.$spacing-05} + var(--rds-sheet-bottom));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rds-sheet.rds-sheet--bottom .rds-sheet__container {
     transition: none;

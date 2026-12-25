@@ -172,6 +172,11 @@
       margin-block: calc(-1 * #{sp.$spacing-03});
     }
 
+    // A count alone is as high as what it gives back, so it never slides under the search field.
+    .rds-toolbar__row {
+      min-block-size: sp.$spacing-07;
+    }
+
     .rds-toolbar__main {
       position: sticky;
       z-index: map.get(tk.$z-layers, 'sticky');
