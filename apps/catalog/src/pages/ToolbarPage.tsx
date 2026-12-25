@@ -56,6 +56,11 @@ export function ToolbarPage() {
         </Cell>
       </Section>
       <Section title="Download">
+        <Cell label="tabs and download only: one line">
+          <div className="catalog__wide">
+            <Toolbar tabs={tabs} download={{ label: 'Example download', onDownload: () => {} }} />
+          </div>
+        </Cell>
         <Cell label="download icon, in the count line">
           <div className="catalog__wide">
             <Toolbar search={{ value: '', onChange: () => {} }} download={{ label: 'Example download', onDownload: () => {} }} add={{ onClick: () => {} }} />
