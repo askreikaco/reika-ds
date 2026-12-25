@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { WarningFilled } from '@carbon/icons-react';
+import { useInvalidSignal } from '../internal/useInvalidSignal.js';
 
 export type NumberFormat = 'integer' | 'decimal' | 'vnd';
 
@@ -55,6 +56,8 @@ export interface NumberInputProps {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
+  /** Called with true when the field holds text that is no number, or a number outside min and max, and with false when that is over. Keep Save off meanwhile. */
+  onInvalid?: (invalid: boolean) => void;
   /** Locale for separators. Default vi-VN (VND amounts). */
   locale?: string;
   /** integer: whole numbers. decimal: decimals allowed. vnd: whole numbers in vi-VN with a ₫ suffix. Default integer. */
@@ -73,6 +76,7 @@ export function NumberInput({
   label,
   value,
   onChange,
+  onInvalid,
   locale,
   format = 'integer',
   min,
@@ -94,8 +98,13 @@ export function NumberInput({
   // Keep the text in step with a value changed from outside, unless the text already means that value.
   useEffect(() => {
     const parsed = parseLocaleNumber(text, useLocale, decimals);
-    if (!parsed.valid || parsed.value !== value) setText(formatText(value));
+    if (!parsed.valid || parsed.value !== value) {
+      setText(formatText(value));
+      setInvalid(null);
+    }
   }, [value, useLocale, decimals]);
+
+  useInvalidSignal(invalid !== null, onInvalid);
 
   const rangeError = (next: number | null): string | null => {
     if (next === null) return null;

@@ -61,4 +61,22 @@ describe('NumberInput', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Example amount' }), { target: { value: '11' } });
     expect(screen.getByRole('alert')).toHaveTextContent('from 1 to 10');
   });
+
+  it('onInvalid says when the text is no number or out of range, and when that is over', () => {
+    const onInvalid = vi.fn();
+    const field = (value: number | null) => <NumberInput label="Example amount" value={value} onChange={() => {}} onInvalid={onInvalid} max={10} />;
+    const { rerender } = render(field(null));
+    const input = screen.getByRole('textbox', { name: 'Example amount' });
+    fireEvent.change(input, { target: { value: '5tr' } });
+    expect(onInvalid.mock.calls).toEqual([[true]]);
+    fireEvent.change(input, { target: { value: '5' } });
+    expect(onInvalid.mock.calls).toEqual([[true], [false]]);
+    fireEvent.change(input, { target: { value: '11' } });
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
+    // A new value from outside replaces the text and its message.
+    rerender(field(7));
+    expect(input).toHaveValue('7');
+    expect(onInvalid).toHaveBeenLastCalledWith(false);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
