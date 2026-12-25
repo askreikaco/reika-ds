@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NumberInput, formatLocaleNumber, parseLocaleNumber } from './NumberInput.js';
 
 describe('parseLocaleNumber', () => {
@@ -47,50 +47,121 @@ describe('NumberInput', () => {
     expect(input).toHaveValue('7,654,321');
   });
 
-  // Each text is what the field holds after one more edit.
-  const edits = (value: number | null, texts: string[]) => {
+  // One edit as the browser tells it: what is in the field after it, with the caret, how it came there and what was put in.
+  const field = (value: number | null) => {
     const [onChange, onInvalid] = [vi.fn(), vi.fn()];
     render(<NumberInput label="Example amount" value={value} onChange={onChange} onInvalid={onInvalid} format="vnd" />);
-    const input = screen.getByRole('textbox', { name: 'Example amount' });
-    fireEvent.focus(input);
-    for (const text of texts) fireEvent.change(input, { target: { value: text } });
-    return { input, onChange, onInvalid, last: () => onChange.mock.lastCall?.[0] };
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Example amount' });
+    act(() => input.focus());
+    const edit = (from: number, to: number, data: string, inputType = data === '' ? 'deleteContentBackward' : 'insertText') => {
+      const next = input.value.slice(0, from) + data + input.value.slice(to);
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      set?.call(input, next);
+      input.setSelectionRange(from + data.length, from + data.length);
+      act(() => void input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType, data: data === '' || inputType.startsWith('insertFrom') ? null : data })));
+    };
+    const type = (keys: string) => [...keys].forEach((key) => edit(input.selectionStart ?? 0, input.selectionEnd ?? 0, key));
+    const back = (times = 1) => Array.from({ length: times }).forEach(() => edit((input.selectionStart ?? 0) - (input.selectionStart === input.selectionEnd ? 1 : 0), input.selectionEnd ?? 0, ''));
+    const at = (from: number, to = from) => input.setSelectionRange(from, to);
+    const paste = (text: string, how: 'paste' | 'drop' = 'paste') => {
+      const transfer = { getData: () => text };
+      const goesOn = how === 'paste' ? fireEvent.paste(input, { clipboardData: transfer }) : fireEvent.drop(input, { dataTransfer: transfer });
+      if (goesOn) edit(input.selectionStart ?? 0, input.selectionEnd ?? 0, text.trim(), how === 'paste' ? 'insertFromPaste' : 'insertFromDrop');
+    };
+    return { input, onChange, onInvalid, type, back, at, paste, edit, last: () => onChange.mock.lastCall?.[0] };
   };
 
-  it.each([
-    ['one digit more', ['950,0000'], 9_500_000],
-    ['one digit less', ['950,00'], 95_000],
-    ['a digit in the middle, then another', ['9510,000', '95120,000'], 95_120_000],
-    ['all replaced', ['500000'], 500_000],
-    ['all replaced by an amount with dots', ['5', '5.', '5.0', '5.00', '5.000'], 5_000],
-  ])('vnd: %s in an amount with commas', (_name, texts, expected) => {
-    const { input, last } = edits(950_000, texts);
-    expect(last()).toBe(expected);
-    fireEvent.blur(input);
-    expect(input).toHaveValue(expected.toLocaleString('en-US'));
+  it('vnd: the commas follow every key, and so does the caret', () => {
+    const { input, type, back, at, edit, last } = field(null);
+    type('1500000');
+    expect([input.value, last()]).toEqual(['1,500,000', 1_500_000]);
+    back(5);
+    expect([input.value, last()]).toEqual(['15', 15]);
+    type('0000');
+    at(1);
+    type('2');
+    expect([input.value, input.selectionStart, last()]).toEqual(['1,250,000', 3, 1_250_000]);
+    // Backspace and Delete at a comma go past it.
+    at(2);
+    back();
+    expect([input.value, input.selectionStart]).toEqual(['1,250,000', 1]);
+    edit(1, 2, '', 'deleteContentForward');
+    expect([input.value, input.selectionStart]).toEqual(['1,250,000', 2]);
   });
 
-  it.each([['1,5'], ['1,50,000'], ['95.0,000'], ['950,0,00'], ['1 5'], ['872 8']])('vnd: refuses %s in place of an amount', (text) => {
-    const { onChange, onInvalid } = edits(950_000, [text]);
-    expect(onChange).not.toHaveBeenCalled();
-    expect(onInvalid).toHaveBeenLastCalledWith(true);
+  it('vnd: what is left of an amount is never read as another one than it shows', () => {
+    const { input, type, back, at, last } = field(1_500_000);
+    at(9);
+    back(6);
+    type('5');
+    expect([input.value, last()]).toEqual(['15', 15]);
+    at(0, 2);
+    type('1000');
+    at(1);
+    back();
+    type('2');
+    expect([input.value, last()]).toEqual(['2,000', 2_000]);
   });
 
   it('vnd: the focus changes nothing in the text, so what is selected stays selected', () => {
-    expect(edits(950_000, []).input).toHaveValue('950,000');
+    const { input, at, type, last } = field(950_000);
+    expect(input).toHaveValue('950,000');
+    at(0, 7);
+    type('500000');
+    expect([input.value, last()]).toEqual(['500,000', 500_000]);
   });
 
-  it('vnd: a pasted text is read as it is, also when it looks like an edit', () => {
-    const { input, onChange, onInvalid } = edits(9_500, []);
-    fireEvent.input(input, { target: { value: '9,5' }, inputType: 'insertFromPaste' });
+  it.each(['1,500,000', '1.500.000', '1 500 000'])('vnd: typed key by key, %s is 1,500,000', (keys) => {
+    const { input, type, at, last, onInvalid } = field(950_000);
+    at(0, 7);
+    type(keys);
+    expect(last()).toBe(1_500_000);
+    expect(onInvalid).toHaveBeenLastCalledWith(false);
+    fireEvent.blur(input);
+    expect(input).toHaveValue('1,500,000');
+  });
+
+  it.each(['1,5', '1.5', '872.8', '1 5', '1,23,456'])('vnd: refuses %s, typed, pasted, dropped or put in at once', (text) => {
+    for (const how of ['type', 'paste', 'drop', 'insertText', 'insertReplacementText']) {
+      const { input, type, at, paste, edit, onInvalid } = field(9_500);
+      at(0, 5);
+      if (how === 'type') type(text);
+      else if (how === 'paste' || how === 'drop') paste(text, how);
+      else edit(0, 5, text, how);
+      expect([how, input.value, onInvalid.mock.lastCall]).toEqual([how, text, [true]]);
+      cleanup();
+    }
+  });
+
+  it('vnd: a part of the amount that looks like an amount is refused when it comes at once', () => {
+    const { input, paste, at, onChange, onInvalid } = field(9_500);
+    at(0, 5);
+    paste('9,5');
+    expect(input).toHaveValue('9,5');
     expect(onChange).not.toHaveBeenCalled();
     expect(onInvalid).toHaveBeenLastCalledWith(true);
   });
 
-  it('vnd: two pasted lines are two amounts, never one', () => {
-    const { input, onChange, onInvalid } = edits(null, []);
-    fireEvent.paste(input, { clipboardData: { getData: () => '1500000\n2500000\n' } });
-    expect(input).toHaveValue('1500000 / 2500000');
+  it('vnd: after typed commas one more digit is one more digit', () => {
+    const { input, type, last } = field(null);
+    type('1,5000');
+    expect([input.value, last()]).toEqual(['15,000', 15_000]);
+  });
+
+  it('vnd: digits can be pasted into an amount; a pasted amount replaces it', () => {
+    const { input, paste, at, last } = field(950_000);
+    at(7);
+    paste('0');
+    expect([input.value, last()]).toEqual(['9,500,000', 9_500_000]);
+    at(0, 9);
+    paste('872.812.345 ₫');
+    expect(last()).toBe(872_812_345);
+  });
+
+  it.each(['paste', 'drop'] as const)('vnd: two lines are two amounts, never one: %s', (how) => {
+    const { input, paste, onChange, onInvalid } = field(null);
+    paste('100\n500\n', how);
+    expect(input).toHaveValue('100 / 500');
     expect(onChange).not.toHaveBeenCalled();
     expect(onInvalid).toHaveBeenLastCalledWith(true);
   });

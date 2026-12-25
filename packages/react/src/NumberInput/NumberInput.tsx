@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent } from 'react';
 import { WarningFilled } from '@carbon/icons-react';
 import { NUMBER_LOCALE, parseMoney } from '../format/format.js';
 import { useInvalidSignal } from '../internal/useInvalidSignal.js';
@@ -21,16 +21,20 @@ const MONEY_INVALID = 'Enter a whole amount, like 1,500,000';
 const UNFINISHED = /^-?(?:[1-9]\d{0,2}(?:[.,]\d{3})*[.,]\d{0,2})?$/;
 
 const SEPARATOR = /[.,\s]/;
+const FOREIGN = /[.\s]/;
+const BROUGHT = ['insertFromPaste', 'insertFromDrop'];
 const LINES = /\s*[\r\n\t]+\s*/;
 
-// What one edit put in: the new text without its beginning and end that were there before.
-function insertedIn(before: string, after: string): string {
-  const most = Math.min(before.length, after.length);
-  let start = 0;
-  while (start < most && before[start] === after[start]) start += 1;
-  let end = 0;
-  while (end < most - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end += 1;
-  return after.slice(start, after.length - end);
+// The same digits with their commas; a zero in front stays, so that "1,000" without its 1 can become "2,000".
+const grouped = (text: string): string => {
+  const plain = text.split(',').join('');
+  return /^-?\d+$/.test(plain) ? plain.replace(/\B(?=(\d{3})+$)/g, ',') : text;
+};
+// The place in a text after so many signs, commas not counted.
+function placeAfter(text: string, count: number): number {
+  let place = 0;
+  for (let left = count; left > 0 && place < text.length; place += 1) if (text[place] !== ',') left -= 1;
+  return place;
 }
 
 // Group and decimal characters of a locale, read from Intl so every locale works the same way.
@@ -110,8 +114,13 @@ export function NumberInput({
   const useLocale = money ? NUMBER_LOCALE : (locale ?? NUMBER_LOCALE);
   const decimals = format === 'decimal';
   const formatText = (next: number | null) => (next === null ? '' : formatLocaleNumber(next, useLocale, decimals));
-  // The commas in the text are the ones this field wrote. They stay where they are while a digit comes or goes: "950,0000" is then 9,500,000.
+  // Amounts get their commas back after every key, so that the text on the screen is always the amount that was read.
+  // False while the text has a sign that somebody typed or pasted: then the whole text is read as it stands, or refused.
   const ownCommas = useRef(true);
+  const input = useRef<HTMLInputElement>(null);
+  const caret = useRef<{ after: number; overComma: boolean } | null>(null);
+  const brought = useRef<string | null>(null);
+  const [edits, setEdits] = useState(0);
   const parse = (next: string): ParsedNumber =>
     money ? parseMoney(ownCommas.current ? next.split(',').join('') : next) : parseLocaleNumber(next, useLocale, decimals);
   const [text, setText] = useState(formatText(value));
@@ -136,9 +145,7 @@ export function NumberInput({
     return null;
   };
 
-  const take = (raw: string, pasted: boolean) => {
-    if (!SEPARATOR.test(raw)) ownCommas.current = true;
-    else if (pasted || SEPARATOR.test(insertedIn(text, raw))) ownCommas.current = false;
+  const take = (raw: string) => {
     setText(raw);
     const parsed = parse(raw);
     if (!parsed.valid) {
@@ -151,16 +158,49 @@ export function NumberInput({
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { inputType } = event.nativeEvent as InputEvent;
-    take(event.target.value, inputType === 'insertFromPaste' || inputType === 'insertFromDrop');
+    const raw = event.target.value;
+    if (!money) {
+      take(raw);
+      return;
+    }
+    const { inputType = '', data = null } = event.nativeEvent as InputEvent;
+    // What this edit put in. Not known: all of it.
+    const added = inputType.startsWith('delete') ? '' : BROUGHT.includes(inputType) ? (brought.current ?? raw) : (data ?? raw);
+    brought.current = null;
+    if (!SEPARATOR.test(raw)) ownCommas.current = true;
+    else if (SEPARATOR.test(added)) ownCommas.current = false;
+    // Typed commas in the right places are as good as its own.
+    if (!FOREIGN.test(raw) && parseMoney(raw).valid) ownCommas.current = true;
+    if (!ownCommas.current) {
+      take(raw);
+      return;
+    }
+    const place = event.target.selectionStart ?? raw.length;
+    caret.current = { after: raw.slice(0, place).split(',').join('').length, overComma: inputType === 'deleteContentForward' };
+    setEdits((count) => count + 1);
+    take(grouped(raw));
   };
 
-  // The browser joins pasted lines, so two amounts would become one: show them apart, which is refused.
-  const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = event.clipboardData.getData('text').trim();
-    if (!money || !LINES.test(pasted)) return;
+  // The commas moved: the caret stays at its digit.
+  useLayoutEffect(() => {
+    const [field, wanted] = [input.current, caret.current];
+    caret.current = null;
+    if (!field || !wanted || document.activeElement !== field) return;
+    const place = placeAfter(field.value, wanted.after);
+    const at = wanted.overComma && field.value[place] === ',' ? place + 1 : place;
+    field.setSelectionRange(at, at);
+  }, [edits]);
+
+  // The browser joins lines, so two amounts would become one: show them apart, which is refused.
+  const bring = (event: ClipboardEvent | DragEvent, transfer: DataTransfer) => {
+    if (!money) return;
+    const text = transfer.getData('text').trim();
+    brought.current = text;
+    if (!LINES.test(text)) return;
     event.preventDefault();
-    take(pasted.split(LINES).join(' / '), true);
+    brought.current = null;
+    ownCommas.current = false;
+    take(text.split(LINES).join(' / '));
   };
 
   const handleBlur = () => {
@@ -190,6 +230,7 @@ export function NumberInput({
       </label>
       <div className="rds-number__control">
         <input
+          ref={input}
           id={id}
           className="rds-number__input"
           type="text"
@@ -201,7 +242,8 @@ export function NumberInput({
           aria-invalid={shownError ? true : undefined}
           aria-describedby={describedBy}
           onChange={handleChange}
-          onPaste={handlePaste}
+          onPaste={(event) => bring(event, event.clipboardData)}
+          onDrop={(event) => bring(event, event.dataTransfer)}
           onFocus={() => setFocused(true)}
           onBlur={handleBlur}
         />
