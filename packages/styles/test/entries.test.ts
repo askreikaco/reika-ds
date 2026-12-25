@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { root } from './helpers';
 
@@ -9,24 +10,8 @@ const components = dist('reika-ds.components.css');
 const utilities = dist('reika-ds.utilities.css');
 const bundle = dist('reika-ds.css');
 
-// reika-ds.css size before the entry split (0.1.0 build), re-baselined for 0.4.0: the AppShell upgrade, the More list and the
-// offline and update banners added about 11 KB of component CSS. Later growth needs a new baseline in the same PR.
-// Re-baselined for 0.5.1: caution tone, HelperText, the phone Toolbar rows, StatGrid edges and the nav icon tokens (about 2.4 KB).
-// Re-baselined for 1.0 shell batch (Button, toast, InlineNotification, Tabs, Stepper, Sheet contract) after merging main (#58): 191121 bytes.
-// Re-baselined for 1.0 forms kit: 14 form components (PasswordInput, OtpInput, NumberInput, DateInput, checkbox, radio,
-// SegmentedControl, Combobox, FileUpload, CopyField, FormSection, FormActions, FieldGrid, inline Field), about 31 KB.
-// Re-baselined again for the plain-HTML forms CSS (toggle, search, segmented radios, details summary): about 6 KB more.
-// Re-baselined for the 1.0 shell part 2 CSS (popover, menu, tooltip, public frame, status, record header, toolbar
-// badge and chips, state kinds, switcher tile) on top of the shell part 1 and display kit baseline: about 15 KB more.
-// Re-baselined after merging main with the 1.0 extras (pictogram, kanban, rating, redacted text, image viewer): about 11.8 KB on top of main.
-// Re-baselined after merging main (#60 extras) with the shell part 2 CSS and the selected-segment and auth-width fixes: 217971 bytes.
-// Re-baselined in 1.0.1 (was 217971): toggle pill and state text, tag touch targets, badge anchor, DataTable truncate,
-// SegmentedControl wrap, dismissible tag close target. The guard still catches unplanned drift.
-// Re-baselined in 1.0.3 (was 220607): file upload single mode, progress and status line; badge offset; form-actions sticky above the bottom nav; upload and badge fills on the primary button token.
-// Re-baselined for the prototype PersonHeader, ListPage and DetailPage CSS (about 3.7 KB): 227279 bytes.
-// Re-baselined for the HR promotion (Charts horizontal, diverging and comparison, StackedBarChart, MonthCountCalendar,
-// InlineEditSection, CompletionRing and CompletionNudge, PresetChips, Toolbar download) on top of the PersonHeader baseline: 236142 bytes.
-const BUNDLE_BYTES_BEFORE = 236142;
+// Apps load the components file with the pages that need it, not with the first load, so its gzipped size is the limit that counts.
+const COMPONENTS_MAX_GZ = 20 * 1024;
 
 // Innermost rule blocks: [selector text, declarations]. @media wrappers are skipped, their rules are kept.
 function rules(css: string): Array<{ selector: string; body: string }> {
@@ -87,9 +72,9 @@ describe('reika-ds.utilities.css', () => {
   });
 });
 
-describe('reika-ds.css (full bundle)', () => {
-  it('stays within 1% of its size before the entry split', () => {
-    const drift = Math.abs(bundle.length - BUNDLE_BYTES_BEFORE) / BUNDLE_BYTES_BEFORE;
-    expect(drift, `bundle is ${bundle.length} bytes, expected about ${BUNDLE_BYTES_BEFORE}`).toBeLessThanOrEqual(0.01);
+describe('size', () => {
+  it('the components file stays within its gzipped limit', () => {
+    const size = gzipSync(dist('reika-ds.components.min.css'), { level: 9 }).length;
+    expect(size, `reika-ds.components.min.css is ${size} bytes gzipped`).toBeLessThanOrEqual(COMPONENTS_MAX_GZ);
   });
 });
