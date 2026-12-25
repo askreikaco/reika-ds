@@ -92,3 +92,18 @@ export function StatusTag({ tone = 'neutral', children, icon: Icon, person, size
     </Tag>
   );
 }
+
+/** What a status means, whatever its word is. The same meaning has the same colour in every app. */
+export type StatusMeaning = 'draft' | 'waiting' | 'active' | 'done' | 'soon' | 'late' | 'failed' | 'stopped';
+
+// Colour by meaning: <StatusTag tone={MEANING_TONE.late}>Overdue</StatusTag>.
+export const MEANING_TONE = {
+  draft: 'neutral',
+  waiting: 'info',
+  active: 'good',
+  done: 'good',
+  soon: 'warn',
+  late: 'bad',
+  failed: 'bad',
+  stopped: 'neutral',
+} as const satisfies Record<StatusMeaning, StatusTone>;

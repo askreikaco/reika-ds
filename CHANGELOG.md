@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added (React): one set of formats: `formatMoney`, `formatMoneyShort`, `formatDay`, `formatDayShort`, `formatDayTime`, `personName`. VND, Vietnam time.
+- Added (React and styles): `Amount`: full or short, optional plus sign, a dash or your text when the amount is not known.
+- Added (React, `StatusTag`): `MEANING_TONE`, one colour per meaning (draft, waiting, active, done, soon, late, failed, stopped).
 - Fixed (React, `Sheet`): the dialog is named by its title, so a screen reader says which sheet opened.
 - Fixed (React, `Sheet`): a sheet that is mounted already open gives focus back to the element that opened it. It used to give it to its own title.
 - Fixed (React, `Sheet`): one Escape closes the sheet when the Close button has focus. The first one used to close only the tooltip.

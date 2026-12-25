@@ -1,0 +1,9 @@
+// Amount: one line, digits of equal width, so amounts line up in a list.
+.rds-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &--empty {
+    color: var(--cds-text-secondary);
+  }
+}
