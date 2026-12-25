@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.6.0
+
 - Fixed (React and web, `AppShell`): a menu badge of 0 is not shown, in the side menu and in the bottom bar.
 - Fixed (styles, `AppShell`): space between the app icon and the app name on desktop.
 - Added (tokens): `icon-float` (32px), the plus in the floating Add button.
