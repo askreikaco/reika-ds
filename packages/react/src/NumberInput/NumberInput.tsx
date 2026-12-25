@@ -25,9 +25,10 @@ const FOREIGN = /[.\s]/;
 const BROUGHT = ['insertFromPaste', 'insertFromDrop'];
 const LINES = /\s*[\r\n\t]+\s*/;
 
-// The same digits with their commas; a zero in front stays, so that "1,000" without its 1 can become "2,000".
+// The same digits with their commas and without a ₫, which the field shows itself; a zero in front stays, so that "1,000"
+// without its 1 can become "2,000".
 const grouped = (text: string): string => {
-  const plain = text.split(',').join('');
+  const plain = text.split(',').join('').replace(/\s?₫$/, '');
   return /^-?\d+$/.test(plain) ? plain.replace(/\B(?=(\d{3})+$)/g, ',') : text;
 };
 // The place in a text after so many signs, commas not counted.
@@ -157,13 +158,27 @@ export function NumberInput({
     onChange(parsed.value);
   };
 
+  // The browser joins lines, so two amounts would become one: show them apart, which is refused.
+  const refuseLines = (added: string): boolean => {
+    const lines = added.trim();
+    if (!LINES.test(lines)) return false;
+    brought.current = null;
+    ownCommas.current = false;
+    take(lines.split(LINES).join(' / '));
+    return true;
+  };
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     if (!money) {
       take(raw);
       return;
     }
-    const { inputType = '', data = null } = event.nativeEvent as InputEvent;
+    const { inputType = '', data: sent = null } = event.nativeEvent as InputEvent;
+    if (sent !== null && refuseLines(sent)) return;
+    // Some phone keyboards send the whole text again with every key: only what came after it is new.
+    const again = inputType === 'insertCompositionText' && sent !== null && text !== '';
+    const data = again && sent.startsWith(text) ? sent.slice(text.length) : again && text.startsWith(sent) ? '' : sent;
     // What this edit put in. Not known: all of it.
     const added = inputType.startsWith('delete') ? '' : BROUGHT.includes(inputType) ? (brought.current ?? raw) : (data ?? raw);
     brought.current = null;
@@ -191,16 +206,11 @@ export function NumberInput({
     field.setSelectionRange(at, at);
   }, [edits]);
 
-  // The browser joins lines, so two amounts would become one: show them apart, which is refused.
   const bring = (event: ClipboardEvent | DragEvent, transfer: DataTransfer) => {
     if (!money) return;
-    const text = transfer.getData('text').trim();
-    brought.current = text;
-    if (!LINES.test(text)) return;
-    event.preventDefault();
-    brought.current = null;
-    ownCommas.current = false;
-    take(text.split(LINES).join(' / '));
+    const lines = transfer.getData('text');
+    if (refuseLines(lines)) event.preventDefault();
+    else brought.current = lines.trim();
   };
 
   const handleBlur = () => {

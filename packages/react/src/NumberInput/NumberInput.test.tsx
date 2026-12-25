@@ -166,6 +166,50 @@ describe('NumberInput', () => {
     expect(onInvalid).toHaveBeenLastCalledWith(true);
   });
 
+  it('vnd: lines sent as typed text are refused as well', () => {
+    const { input, edit, onChange, onInvalid } = field(null);
+    edit(0, 0, '100\n500');
+    expect(input).toHaveValue('100 / 500');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onInvalid).toHaveBeenLastCalledWith(true);
+  });
+
+  it.each(['1,500,000₫', '1.500.000₫', '1,500,000 ₫'])('vnd: a sign behind the amount never hides another amount: %s', (text) => {
+    const { input, paste, back, at, last, onInvalid } = field(null);
+    paste(text);
+    expect(last()).toBe(1_500_000);
+    at(input.value.replace(/\s?₫$/, '').length);
+    back(2);
+    const shown = input.value;
+    fireEvent.blur(input);
+    // Either it is refused, or the field shows the amount it holds, before and after it is left.
+    if (onInvalid.mock.lastCall?.[0] !== true) expect([shown, input.value, last()]).toEqual(['15,000', '15,000', 15_000]);
+  });
+
+  it('vnd: a typed sign is taken away, the field has its own', () => {
+    const { input, type, last } = field(950);
+    input.setSelectionRange(3, 3);
+    type('₫');
+    expect([input.value, last() ?? 950]).toEqual(['950', 950]);
+  });
+
+  it('vnd: a phone keyboard that sends the whole text with every key', () => {
+    const { input, edit, last, onInvalid } = field(null);
+    const send = (text: string) => edit(0, input.value.length, text, 'insertCompositionText');
+    for (const key of '1500000') send(input.value + key);
+    expect([input.value, last()]).toEqual(['1,500,000', 1_500_000]);
+    send('1,500,00');
+    expect([input.value, last()]).toEqual(['150,000', 150_000]);
+    // Another text, or a typed dot, is read as it stands.
+    send('1,5');
+    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1,5', [true]]);
+    send('');
+    send('1');
+    send('1.');
+    send('1.5');
+    expect([input.value, onInvalid.mock.lastCall]).toEqual(['1.5', [true]]);
+  });
+
   it('vnd: an unclear amount is refused with words, once the field is left', () => {
     const [onChange, onInvalid] = [vi.fn(), vi.fn()];
     render(<NumberInput label="Example amount" value={null} onChange={onChange} onInvalid={onInvalid} format="vnd" />);
