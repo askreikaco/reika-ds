@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.0
+
 - Added (React, `ListPage`): `hideTitleOnPhone`, for apps that show the page name in the app bar.
 - Added (React, `Toolbar`): `search.shortcut: false` switches the `/` key off.
 - Changed (styles, `ListPage`): on desktop the text of list rows lines up with the search field and the Add button.
