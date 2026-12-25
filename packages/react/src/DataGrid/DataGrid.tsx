@@ -35,9 +35,11 @@ export interface DataGridLabels {
   more?: string;
   /** Shown when saving breaks without a reason from the caller. */
   saveFailed?: string;
+  /** Shown when a date is only half typed. */
+  dateUnfinished?: string;
 }
 
-const DEFAULT_LABELS: Required<DataGridLabels> = { more: 'Show more', saveFailed: 'Not saved. Try again.' };
+const DEFAULT_LABELS: Required<DataGridLabels> = { more: 'Show more', saveFailed: 'Not saved. Try again.', dateUnfinished: 'Finish the date.' };
 
 export type DataGridRowTone = 'waiting' | 'problem' | 'muted';
 
@@ -83,6 +85,8 @@ interface Place {
   key: string;
 }
 interface Editing extends Place {
+  /** Where the row stood, for when it is gone after saving (a filter). */
+  at: number;
   typed?: string;
 }
 
@@ -97,13 +101,14 @@ interface EditorProps<Row> {
   column: DataGridColumn<Row>;
   typed?: string;
   failed: string;
+  unfinished: string;
   save: (row: Row, key: string, value: string) => string | null | Promise<string | null>;
   onClose: (move: Move) => void;
 }
 
 // The open field in a cell. Enter saves and goes down, Tab saves and goes to the side, Escape leaves it as it was,
 // leaving the field saves too.
-function Editor<Row>({ row, column, typed, failed, save, onClose }: EditorProps<Row>) {
+function Editor<Row>({ row, column, typed, failed, unfinished, save, onClose }: EditorProps<Row>) {
   const edit = column.edit!;
   const [value, setValue] = useState(() => typed ?? edit.value(row));
   const [error, setError] = useState<string | null>(null);
@@ -142,6 +147,11 @@ function Editor<Row>({ row, column, typed, failed, save, onClose }: EditorProps<
   };
   const commit = (move: Move) => {
     if (phase.current !== 'open') return;
+    // A half-typed date reads as empty: it must not be saved as "no date".
+    if (field.current?.validity?.badInput) {
+      setError(unfinished);
+      return;
+    }
     if (value === edit.value(row)) {
       finish(null, move);
       return;
@@ -187,7 +197,10 @@ function Editor<Row>({ row, column, typed, failed, save, onClose }: EditorProps<
     'aria-busy': busy || undefined,
     value,
     onKeyDown,
-    onBlur: () => commit(null),
+    // Going to another window keeps the field open: a half-typed value is not saved.
+    onBlur: (event: FocusEvent) => {
+      if (document.activeElement !== event.currentTarget) commit(null);
+    },
   };
 
   return (
@@ -231,13 +244,14 @@ interface RowViewProps<Row> {
   tone: DataGridRowTone | undefined;
   editable: boolean;
   failed: string;
+  unfinished: string;
   save: EditorProps<Row>['save'];
   onClose: (move: Move) => void;
 }
 
 const mayEdit = <Row,>(column: DataGridColumn<Row>, row: Row) => Boolean(column.edit) && (column.edit?.can?.(row) ?? true);
 
-function RowViewInner<Row>({ row, id, index, columns, offsets, frozen, activeKey, editing, tone, editable, failed, save, onClose }: RowViewProps<Row>) {
+function RowViewInner<Row>({ row, id, index, columns, offsets, frozen, activeKey, editing, tone, editable, failed, unfinished, save, onClose }: RowViewProps<Row>) {
   return (
     <div
       role="row"
@@ -267,7 +281,7 @@ function RowViewInner<Row>({ row, id, index, columns, offsets, frozen, activeKey
             style={{ inlineSize: `${column.width}rem`, insetInlineStart: at < frozen ? `${offsets[at]}rem` : undefined }}
           >
             {open ? (
-              <Editor row={row} column={column} typed={editing.typed} failed={failed} save={save} onClose={onClose} />
+              <Editor row={row} column={column} typed={editing.typed} failed={failed} unfinished={unfinished} save={save} onClose={onClose} />
             ) : (
               <span className="rds-data-grid__text">{column.cell(row)}</span>
             )}
@@ -323,7 +337,7 @@ function Grid<Row>({ label, rows, rowId, columns, frozen = 1, sort, onSort, tota
   const [view, setView] = useState({ first: 0, count: FIRST_ROWS });
   const [top, setTop] = useState<number | null>(null);
   const [active, setActive] = useState<Place | null>(null);
-  const [editing, setEditing] = useState<Editing | null>(null);
+  const [opened, setEditing] = useState<Editing | null>(null);
   // A place that takes the focus after the next drawing.
   const wanted = useRef<Place | null>(null);
 
@@ -334,6 +348,8 @@ function Grid<Row>({ label, rows, rowId, columns, frozen = 1, sort, onSort, tota
   }, [columns]);
   const width = columns.reduce((sum, column) => sum + column.width, 0);
   const hasTotal = Boolean(total) && rows.length > 0;
+  // No open field any more when its row or column is gone, so the other cells can be changed.
+  const editing = opened && opened.id !== null && indexOf.has(opened.id) && columns.some((column) => column.key === opened.key) ? opened : null;
 
   // The active place, or the first cell when its row or column is gone.
   const activeAlive = active && columns.some((column) => column.key === active.key) && (active.id === null || indexOf.has(active.id));
@@ -422,9 +438,15 @@ function Grid<Row>({ label, rows, rowId, columns, frozen = 1, sort, onSort, tota
   };
 
   const close = (move: Move) => {
-    const from = editing;
+    const from = opened;
     setEditing(null);
     if (!from || move === null) return;
+    if (from.id !== null && !indexOf.has(from.id)) {
+      // The row left the table with this change: go to the one that took its place.
+      const next = rows[Math.min(from.at, rows.length - 1)];
+      if (next && columns.some((column) => column.key === from.key)) goTo({ id: rowId(next), key: from.key });
+      return;
+    }
     goTo(move === 'down' ? step(from, 1, 0) : move === 'right' ? step(from, 0, 1) : move === 'left' ? step(from, 0, -1) : { id: from.id, key: from.key });
   };
 
@@ -435,7 +457,7 @@ function Grid<Row>({ label, rows, rowId, columns, frozen = 1, sort, onSort, tota
     if (!row || !column || editing) return false;
     if (onEdit && mayEdit(column, row)) {
       setActive({ id: at.id, key: at.key });
-      setEditing({ id: at.id, key: at.key, typed: column.edit?.kind === 'text' || column.edit?.kind === 'number' ? typed : undefined });
+      setEditing({ id: at.id, key: at.key, at: indexOf.get(at.id ?? '') ?? 0, typed: column.edit?.kind === 'text' || column.edit?.kind === 'number' ? typed : undefined });
       return true;
     }
     if (typed !== undefined) return false;
@@ -575,6 +597,7 @@ function Grid<Row>({ label, rows, rowId, columns, frozen = 1, sort, onSort, tota
                 tone={rowTone?.(row)}
                 editable={Boolean(onEdit)}
                 failed={labels?.saveFailed ?? DEFAULT_LABELS.saveFailed}
+                unfinished={labels?.dateUnfinished ?? DEFAULT_LABELS.dateUnfinished}
                 save={save}
                 onClose={onClose}
               />

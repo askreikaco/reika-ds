@@ -168,7 +168,7 @@ describe('DataGrid', () => {
     render(<Sheet save={save} />);
     fireEvent.doubleClick(cell('100'));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '5' } });
-    fireEvent.blur(screen.getByRole('textbox'));
+    act(() => screen.getByRole('textbox').blur());
     expect(save).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('textbox')).toBeNull();
   });
@@ -213,5 +213,54 @@ describe('DataGrid', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     expect(within(list).getAllByRole('listitem')).toHaveLength(70);
     expect(screen.getByText('9,999')).toBeInTheDocument();
+  });
+
+  it('going to another window keeps the field open and saves nothing', () => {
+    const save = vi.fn(() => null);
+    render(<Sheet save={save} />);
+    fireEvent.doubleClick(cell('100'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '5' } });
+    // The window loses the focus: the field gets a blur and stays the active element.
+    fireEvent.blur(screen.getByRole('textbox'));
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toHaveValue('5');
+  });
+
+  it('a half-typed date is not saved as empty', () => {
+    const save = vi.fn(() => null);
+    const dates: DataGridColumn<Row>[] = [{ key: 'due', header: 'Example date', width: 9, cell: () => 'Example day', edit: { kind: 'date', value: () => '2026-12-01' } }];
+    render(<Sheet count={1} columns={dates} save={save} />);
+    fireEvent.doubleClick(cell('Example day'));
+    const field = document.querySelector<HTMLInputElement>('input[type=date]')!;
+    fireEvent.change(field, { target: { value: '' } });
+    Object.defineProperty(field, 'validity', { value: { badInput: true } });
+    key('Enter');
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Finish the date.');
+  });
+
+  it('when the row of an open field is gone, the other cells still open', () => {
+    const rows = make(9);
+    const save = () => 'Example problem';
+    const { rerender } = render(<Sheet rows={rows} save={save} />);
+    fireEvent.doubleClick(cell('Example 3'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x' } });
+    key('Enter');
+    rerender(<Sheet rows={rows.filter((row) => row.id !== 'r3')} save={save} />);
+    fireEvent.doubleClick(cell('Example 5'));
+    expect(screen.getByRole('textbox')).toHaveValue('Example 5');
+  });
+
+  it('when a saved row leaves the table, the focus goes to the row in its place, not to the top', async () => {
+    const rows = make(30);
+    let done!: (problem: null) => void;
+    const save = () => new Promise<null>((resolve) => (done = resolve));
+    const { rerender } = render(<Sheet rows={rows} save={save} />);
+    fireEvent.doubleClick(cell('Example 20'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x' } });
+    key('Enter');
+    rerender(<Sheet rows={rows.filter((row) => row.id !== 'r20')} save={save} />);
+    await act(async () => done(null));
+    expect(cell('Example 21')).toHaveFocus();
   });
 });
