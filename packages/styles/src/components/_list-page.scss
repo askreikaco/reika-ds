@@ -13,6 +13,8 @@
   }
 
   @include bp.breakpoint-down(md) {
+    gap: sp.$spacing-03;
+
     &__body--full-bleed-phone {
       margin-inline: -#{sp.$spacing-05};
     }

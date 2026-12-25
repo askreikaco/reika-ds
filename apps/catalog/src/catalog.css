@@ -160,3 +160,12 @@ body {
 
 /* shell part 2 demo helpers */
 .catalog__frame-box { min-block-size: 32rem; border: 1px solid var(--cds-border-subtle-01); overflow: hidden; }
+
+/* A whole example screen (List pattern): the page gutter of an app. */
+.catalog__framed:has(.catalog__screen) {
+  overflow: auto;
+}
+
+.catalog__framed .catalog__screen {
+  padding: 1rem;
+}

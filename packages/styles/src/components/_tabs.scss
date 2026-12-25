@@ -54,3 +54,19 @@
     outline-offset: 2px;
   }
 }
+
+// Filter tabs: one line above a list. The row scrolls sideways without a visible bar; tabs sit closer on a phone.
+.rds-tabs--filter {
+  position: relative;
+  scrollbar-width: none;
+
+  .rds-tabs__tab {
+    padding-inline: 0.75rem;
+  }
+}
+
+.rds-tabs__count {
+  color: var(--cds-text-secondary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

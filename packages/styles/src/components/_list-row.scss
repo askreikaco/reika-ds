@@ -222,6 +222,73 @@
     transition: transform $dur-fast $ease-standard;
   }
 
+  // Second line with tags before the meta text.
+  &__second {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp.$spacing-01 sp.$spacing-03;
+    min-inline-size: 0;
+  }
+
+  &__tags {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: sp.$spacing-02;
+
+    .cds--tag {
+      margin: 0;
+    }
+  }
+
+  // Two lines at the right: the amount and, under it, the date.
+  &__side {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: sp.$spacing-01;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  &__end-meta {
+    color: var(--cds-text-secondary);
+    font-variant-numeric: tabular-nums;
+    @include type.type-style('label-01');
+  }
+
+  // Truncate: two lines at most, and the end slot stays beside the text on a phone. About eight rows on a phone screen.
+  &--truncate {
+    .cds--contained-list-item__content {
+      min-block-size: 3.5rem;
+      padding-block: sp.$spacing-03;
+    }
+
+    .rds-list-row__body,
+    .rds-list-row__second {
+      flex-wrap: nowrap;
+    }
+
+    .rds-list-row__main {
+      flex: 1 1 0;
+    }
+
+    .rds-list-row__title,
+    .rds-list-row__meta {
+      overflow: hidden;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rds-list-row__end,
+    .rds-list-row__end-meta {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
 }
 
 .rds-list-row__group-toggle[aria-expanded='true'] .rds-list-row__group-caret {
