@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.1
+
 - Changed (styles and web): the icon in every 48px icon-only button is 24px, in the app bar too (was 20px, in the `Toolbar` row 16px). The phone tab bar stays 20px. In the `Toolbar` row the icons beside "Filter" and "Add" are 20px.
 - Added (React and styles): `AddButton`, the one Add button of a page. Phone: it floats at the bottom right (56px), above the bottom bar, and hides while the list scrolls down, a dialog is open or a person types. Several things to add open as a list: a menu on desktop, a sheet on phone.
 - Changed (React and styles, `Toolbar`): on phone Add floats and the row is Search and Filter. `add.options` takes several things to add; an empty list shows no button.
