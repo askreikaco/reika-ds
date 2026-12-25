@@ -90,6 +90,11 @@ $_touch: tk.$touch-target;
     }
   }
 
+  &__header-end .cds--header__action svg {
+    inline-size: var(--rk-icon-alone);
+    block-size: var(--rk-icon-alone);
+  }
+
   // Header buttons: switch and back are the same size and colour (light text on the g100 header).
   &__switch,
   &__back {
@@ -118,6 +123,8 @@ $_touch: tk.$touch-target;
 
     svg {
       display: block;
+      inline-size: var(--rk-icon-alone);
+      block-size: var(--rk-icon-alone);
       fill: currentColor;
     }
   }

@@ -145,6 +145,11 @@
   &__logo > svg { inline-size: 100%; block-size: 100%; }
 }
 
+.rds-icon-button.cds--btn--lg svg {
+  inline-size: var(--rk-icon-alone);
+  block-size: var(--rk-icon-alone);
+}
+
 // Touch pointers: the small size gets the 44px minimum too (md is 44px everywhere).
 @media (pointer: coarse) {
   .rds-btn--sm {
