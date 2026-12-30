@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.12.0
+
+- Changed (React and styles, `OtpInput`): the boxes are one real field, so a long press on a phone offers Paste, and a code the phone offers fills all boxes (before, only its last digit was taken). A pasted "123 456" or "Your code is 123-456" becomes six digits. Tests find one text field, named by `label`; `labels.digit` is no longer used.
+
 ## 1.11.0
 
 - Changed (React): full amounts have commas in every language: `formatMoney`, `Amount`, `MoneyStat` and the vnd `NumberInput` write "872,812,345 ₫". `NumCell` and the tables of the charts have commas too.

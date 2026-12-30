@@ -1,4 +1,4 @@
-// OtpInput: one box per digit (boxes) or one field (single). Digits are tabular and centred; each box is 48px.
+// OtpInput: one field under one drawn box per digit (boxes), or one plain field (single). Digits are tabular and centred; each box is 48px.
 @use '@carbon/styles/scss/spacing' as sp;
 @use '@carbon/styles/scss/type' as type;
 @use '../tokens' as tk;
@@ -18,14 +18,58 @@
 
   // One row that never wraps: boxes share the width, each at most 48px and 48px tall.
   &__boxes {
+    position: relative;
     display: flex;
     flex-wrap: nowrap;
     gap: sp.$spacing-02;
     min-inline-size: 0;
   }
 
+  // The real field lies over all boxes and is only see-through, so a tap, a long press and the phone's own offers find it. Its letters are
+  // at least 16px: a phone zooms in on smaller ones.
+  &__field {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 1rem;
+
+    &::selection {
+      background: transparent;
+      color: transparent;
+    }
+
+    // A filled-in code is drawn by the boxes; the browser's own colour would cover them.
+    &:autofill {
+      -webkit-text-fill-color: transparent;
+      transition: background-color 86400s;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible ~ .rds-otp__box[data-next] {
+      outline: 0.125rem solid var(--cds-focus);
+      outline-offset: 0.125rem;
+    }
+  }
+
   &__box {
     @include fi.input-surface;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 0;
     inline-size: auto;
     min-inline-size: 0;
@@ -35,6 +79,15 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
     @include type.type-style('heading-03');
+  }
+
+  &__boxes[data-invalid] &__box {
+    border-block-end: 0.125rem solid var(--cds-support-error);
+  }
+
+  &__boxes[data-disabled] &__box {
+    color: var(--cds-text-disabled);
+    border-block-end-color: var(--cds-border-disabled);
   }
 
   &__single {

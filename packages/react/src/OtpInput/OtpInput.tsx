@@ -1,12 +1,10 @@
-import { useId, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useId, type ChangeEvent, type ClipboardEvent, type SyntheticEvent } from 'react';
 import { WarningFilled } from '@carbon/icons-react';
 
 export interface OtpInputLabels {
-  /** Accessible name of one box. Receives the 1-based position and the total. */
+  /** @deprecated No longer used: the boxes are one field, named by `label`. */
   digit?: (position: number, total: number) => string;
 }
-
-const DEFAULT_DIGIT = (position: number, total: number) => `Digit ${position} of ${total}`;
 
 export interface OtpInputProps {
   label: string;
@@ -25,124 +23,87 @@ export interface OtpInputProps {
 
 const onlyDigits = (text: string) => text.replace(/\D/g, '');
 
-// Numeric one-time code. Boxes accept one digit each, move focus on entry and back on Backspace, and a paste fills
-// every box from the focused one. The first box carries autocomplete="one-time-code" so the OS can fill the code.
-export function OtpInput({ label, value, onChange, length = 6, variant = 'boxes', helper, error, disabled = false, labels }: OtpInputProps) {
+// The one code in a text: "123456", "123 456", "Your code is 123-456". Null when there is none, or more than one.
+function codeIn(text: string, length: number): string | null {
+  const joined = text.replace(/(\d)[\s\u2010-\u2013-]+(?=\d)/g, '$1');
+  for (const one of [text, joined]) {
+    const found = new Set(one.split(/\D+/).filter((digits) => digits.length === length));
+    if (found.size > 0) return found.size === 1 ? [...found][0] : null;
+  }
+  return null;
+}
+
+// Numeric one-time code. One real field lies over the drawn boxes, so a long press anywhere on them offers Paste, and the code the phone
+// finds by itself or just copied (autocomplete="one-time-code") fills all of them. The caret stays behind the last digit.
+export function OtpInput({ label, value, onChange, length = 6, variant = 'boxes', helper, error, disabled = false }: OtpInputProps) {
   const id = useId();
-  const refs = useRef<(HTMLInputElement | null)[]>([]);
-  const digitLabel = labels?.digit ?? DEFAULT_DIGIT;
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
   const describedBy = [error ? errorId : null, helper && !error ? helperId : null].filter(Boolean).join(' ') || undefined;
   const code = onlyDigits(value).slice(0, length);
 
-  const focus = (index: number) => {
-    const target = refs.current[Math.max(0, Math.min(index, length - 1))];
-    target?.focus();
-    target?.select();
+  const setCode = (next: string) => {
+    if (next !== code) onChange(next);
   };
-
-  const setCode = (next: string) => onChange(next.slice(0, length));
-
-  const handleChange = (index: number, raw: string) => {
-    const digit = onlyDigits(raw).slice(-1);
-    if (!digit) return;
-    // Digits fill from the left: a box past the last entered digit is not reachable yet.
-    if (index > code.length) return;
-    setCode(code.slice(0, index) + digit + code.slice(index + 1));
-    if (index + 1 < length) focus(index + 1);
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    setCode(codeIn(raw, length) ?? onlyDigits(raw).slice(0, length));
   };
-
-  const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Backspace') {
-      event.preventDefault();
-      if (index < code.length) {
-        setCode(code.slice(0, index) + code.slice(index + 1));
-      } else if (index > 0) {
-        setCode(code.slice(0, index - 1) + code.slice(index));
-        focus(index - 1);
-      }
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      focus(index - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      focus(index + 1);
-    }
-  };
-
-  const handlePaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
-    const digits = onlyDigits(event.clipboardData.getData('text'));
+  // No maxLength on the field: the browser would cut "123 456" before anybody has read it.
+  const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-    if (!digits) return;
-    const next = (code.slice(0, index) + digits).slice(0, length);
-    setCode(next);
-    focus(Math.min(next.length, length - 1));
+    const text = event.clipboardData.getData('text');
+    const digits = onlyDigits(text);
+    if (digits) setCode(codeIn(text, length) ?? (digits.length < length ? code + digits : digits).slice(0, length));
+  };
+  const caretToEnd = (event: SyntheticEvent<HTMLInputElement>) => {
+    const { selectionStart, selectionEnd, value: shown } = event.currentTarget;
+    if (selectionStart === selectionEnd && selectionEnd !== shown.length) event.currentTarget.setSelectionRange(shown.length, shown.length);
   };
 
-  const status = error ? (
-    <p id={errorId} className="rds-otp__error" role="alert">
-      <WarningFilled size={16} aria-hidden="true" /> <span>{error}</span>
-    </p>
-  ) : helper ? (
-    <p id={helperId} className="rds-otp__helper">
-      {helper}
-    </p>
-  ) : null;
-
-  if (variant === 'single') {
-    return (
-      <div className="rds-otp rds-otp--single">
-        <label className="rds-otp__label" htmlFor={id}>
-          {label}
-        </label>
-        <input
-          id={id}
-          className="rds-otp__single"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={length}
-          value={code}
-          disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          onChange={(event) => setCode(onlyDigits(event.target.value))}
-        />
-        {status}
-      </div>
-    );
-  }
+  const input = (
+    <input
+      id={id}
+      className={variant === 'single' ? 'rds-otp__single' : 'rds-otp__field'}
+      type="text"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      value={code}
+      disabled={disabled}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy}
+      onChange={handleChange}
+      onPaste={handlePaste}
+      onSelect={variant === 'single' ? undefined : caretToEnd}
+    />
+  );
 
   return (
-    <div className="rds-otp">
-      <span className="rds-otp__label" id={`${id}-label`}>
+    <div className={variant === 'single' ? 'rds-otp rds-otp--single' : 'rds-otp'}>
+      <label className="rds-otp__label" htmlFor={id}>
         {label}
-      </span>
-      <div className="rds-otp__boxes" role="group" aria-labelledby={`${id}-label`}>
-        {Array.from({ length }, (_, index) => (
-          <input
-            key={index}
-            ref={(node) => {
-              refs.current[index] = node;
-            }}
-            className="rds-otp__box"
-            type="text"
-            inputMode="numeric"
-            autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            aria-label={digitLabel(index + 1, length)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            value={code.charAt(index)}
-            disabled={disabled}
-            onChange={(event) => handleChange(index, event.target.value)}
-            onKeyDown={(event) => handleKeyDown(index, event)}
-            onPaste={(event) => handlePaste(index, event)}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        ))}
-      </div>
-      {status}
+      </label>
+      {variant === 'single' ? (
+        input
+      ) : (
+        <div className="rds-otp__boxes" data-disabled={disabled || undefined} data-invalid={error ? true : undefined}>
+          {input}
+          {Array.from({ length }, (_, index) => (
+            <span key={index} className="rds-otp__box" aria-hidden="true" data-next={index === Math.min(code.length, length - 1) || undefined}>
+              {code.charAt(index)}
+            </span>
+          ))}
+        </div>
+      )}
+      {error ? (
+        <p id={errorId} className="rds-otp__error" role="alert">
+          <WarningFilled size={16} aria-hidden="true" /> <span>{error}</span>
+        </p>
+      ) : helper ? (
+        <p id={helperId} className="rds-otp__helper">
+          {helper}
+        </p>
+      ) : null}
     </div>
   );
 }
