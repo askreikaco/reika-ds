@@ -35,7 +35,7 @@ export function PromotedPatternsPage() {
             label="Example calendar"
             year={2026}
             month={12}
-            counts={{ '2026-12-03': { a: 2, b: 1 }, '2026-12-09': { a: 1 } }}
+            counts={{ '2026-12-03': { a: 2, b: 1 }, '2026-12-09': { a: 1 }, '2026-12-24': { mark: true }, '2026-12-25': { a: 1, mark: true } }}
             selected={selected}
             onSelect={setSelected}
             locale="en"

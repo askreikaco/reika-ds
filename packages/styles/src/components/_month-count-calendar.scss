@@ -101,6 +101,12 @@
       background: var(--cds-background);
       color: var(--cds-text-primary);
     }
+
+    // No number inside: a small square, like the one of the legend.
+    &--mark {
+      block-size: sp.$spacing-04;
+      padding: 0;
+    }
   }
 
   &__legend {

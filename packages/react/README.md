@@ -45,7 +45,7 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
 - `BarChart`: `orientation="horizontal"` rows, `sort="desc"|"asc"`, `diverging` (bars left and right of the centre), `comparison` (one dashed line on the same scale, vertical). `StackedBarChart`: stacked columns, up to five parts.
 - `Toolbar` `download`: icon button in the count line. With `tabs` and nothing else (no search, filter, add, count, columns or active filters) it sits at the end of the tabs line. `add` is the Add button.
 - `Stat` for a value with a delta and a lifetime sparkline: `trend={{ dir, text }}` (text carries the value and %), `sparkline={<Sparkline values label />}`, and a link in `sub`. Wrap in `Card` for the card.
-- `MonthCountCalendar`: `counts` keyed `YYYY-MM-DD` with `a` and `b` per day; controlled or uncontrolled month and selection (today by default).
+- `MonthCountCalendar`: `counts` keyed `YYYY-MM-DD` with `a` and `b` per day, or `mark` for a day of series b without a number (a holiday); controlled or uncontrolled month and selection (today by default).
 - `InlineEditGroup` + `InlineEditSection`: `view` is read-only content, children are edit fields; Save and Cancel; one open section per group.
 - `CompletionRing`: avatar in a percent ring with an optional `badge`. `CompletionNudge`: bar, next-step links, one action (`linkAs` for router links).
 - `PresetChips`: single-select chips with optional icon. Use `SegmentedControl` for two to five short options instead.
