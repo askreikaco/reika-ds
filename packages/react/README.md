@@ -27,6 +27,7 @@ Every component has a `rds-<name>` class; tokens only, no raw colours or sizes.
   saves and goes down, Tab to the side, Escape cancels); `onEdit` answers null or the problem. Give it sorted, filtered
   `rows` and a stable `rowId` and `columns`. On phone each row is the `ListRow` from `phoneRow`.
 - `DataTable` `total`: a total row; on phone it closes the list. The caller works it out over all rows.
+- `IconSquare`: a white icon on a coloured square, for `leading` of a `ListRow` or in a card. One subject keeps one `tone` (1-8).
 - `ListRow` `links`: icon links at the right (write, call), beside the row's own link or button.
 - `ListRow` `truncate`: the compact row for lists on phone: title, tags and meta, amount and date at the right.
 - `UpdateToast`: **deprecated** in 0.5.1, kept for existing apps. Use `useSilentUpdate` (below).
