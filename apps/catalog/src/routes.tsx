@@ -12,6 +12,7 @@ import { NumCellPage } from './pages/NumCellPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { SettingsGroupPage } from './pages/SettingsGroupPage';
 import { ThumbPage } from './pages/ThumbPage';
+import { IconSquarePage } from './pages/IconSquarePage';
 import { TipPage } from './pages/TipPage';
 import { ListRowPage } from './pages/ListRowPage';
 import { PageHeaderPage } from './pages/PageHeaderPage';
@@ -64,6 +65,7 @@ export const routes: Route[] = [
   { slug: 'format', title: 'Amounts, dates, status', Page: FormatPage },
   { slug: 'num-cell', title: 'NumCell', Page: NumCellPage },
   { slug: 'thumb', title: 'Thumb', Page: ThumbPage },
+  { slug: 'icon-square', title: 'IconSquare', Page: IconSquarePage },
   { slug: 'chart-card', title: 'ChartCard', Page: ChartCardPage },
   { slug: 'menu', title: 'Menu and tooltip', Page: MenuPage },
   { slug: 'record-header', title: 'RecordHeader and toolbar filters', Page: RecordHeaderPage },

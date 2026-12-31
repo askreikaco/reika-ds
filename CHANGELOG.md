@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.13.0
+
+- Added (React and styles): `IconSquare`, a white icon on a coloured square in front of a row or in a card: `icon`, `tone` 1-8 (the tile tokens), `size` md or sm.
+
 ## 1.12.0
 
 - Changed (React and styles, `OtpInput`): the boxes are one real field, so a long press on a phone offers Paste, and a code the phone offers fills all boxes (before, only its last digit was taken). A pasted "123 456" or "Your code is 123-456" becomes six digits. Tests find one text field, named by `label`; `labels.digit` is no longer used.

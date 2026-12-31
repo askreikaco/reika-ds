@@ -164,6 +164,8 @@ export { NumCell } from './NumCell/NumCell.js';
 export type { NumCellProps, NumCellLabels, NumTrend, NumTrendDir } from './NumCell/NumCell.js';
 export { Thumb } from './Thumb/Thumb.js';
 export type { ThumbProps, ThumbSize, ThumbRatio } from './Thumb/Thumb.js';
+export { IconSquare } from './IconSquare/IconSquare.js';
+export type { IconSquareProps, IconSquareSize, IconSquareTone } from './IconSquare/IconSquare.js';
 export { ChartCard } from './ChartCard/ChartCard.js';
 export type { ChartCardProps, ChartCardEmpty, ChartHeight } from './ChartCard/ChartCard.js';
 export {

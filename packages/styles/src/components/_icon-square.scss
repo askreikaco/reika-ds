@@ -1,0 +1,20 @@
+// IconSquare: a white icon on a coloured square (the tile tokens: white on each of them is at least 4.5:1).
+.rds-icon-square {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 0.125rem;
+  color: var(--cds-icon-on-color);
+
+  &--md { inline-size: var(--rk-tile); block-size: var(--rk-tile); }
+  &--sm { inline-size: var(--rk-tile-sm); block-size: var(--rk-tile-sm); }
+
+  &--1 { background: var(--rk-tile-1); }
+  &--2 { background: var(--rk-tile-2); }
+  &--3 { background: var(--rk-tile-3); }
+  &--4 { background: var(--rk-tile-4); }
+  &--5 { background: var(--rk-tile-5); }
+  &--6 { background: var(--rk-tile-6); }
+  &--7 { background: var(--rk-tile-7); }
+  &--8 { background: var(--rk-tile-8); }
+}
