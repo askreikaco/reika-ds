@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.14.0
+
+- Added (React and styles, `MonthCountCalendar`): `mark` on a day draws the frame of series b without a number, for a day with nothing to count, such as a holiday.
+
 ## 1.13.0
 
 - Added (React and styles): `IconSquare`, a white icon on a coloured square in front of a row or in a card: `icon`, `tone` 1-8 (the tile tokens), `size` md or sm.

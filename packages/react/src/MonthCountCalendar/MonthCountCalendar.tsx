@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight } from '@carbon/icons-react';
 export interface DayCount {
   a?: number;
   b?: number;
+  /** The day belongs to series b, and there is nothing to count: a holiday. Its frame is drawn without a number. A count in `b` goes first. */
+  mark?: boolean;
 }
 
 export interface MonthCountCalendarLabels {
@@ -110,7 +112,7 @@ export function MonthCountCalendar({ counts = {}, year, month, onMonthChange, se
               const count = counts[iso] ?? {};
               const parts = [
                 count.a ? `${count.a} ${L.seriesA}` : null,
-                count.b ? `${count.b} ${L.seriesB}` : null,
+                count.b ? `${count.b} ${L.seriesB}` : count.mark ? L.seriesB : null,
               ].filter(Boolean);
               const classes = ['rds-mcal__day', iso === todayKey ? 'rds-mcal__day--today' : '', iso === selectedDay ? 'rds-mcal__day--selected' : '']
                 .filter(Boolean)
@@ -127,6 +129,7 @@ export function MonthCountCalendar({ counts = {}, year, month, onMonthChange, se
                     <span className="rds-mcal__num" aria-hidden="true">{day}</span>
                     {count.a ? <span className="rds-mcal__badge rds-mcal__badge--a" aria-hidden="true">{count.a}</span> : null}
                     {count.b ? <span className="rds-mcal__badge rds-mcal__badge--b" aria-hidden="true">{count.b}</span> : null}
+                    {count.mark && !count.b ? <span className="rds-mcal__badge rds-mcal__badge--b rds-mcal__badge--mark" aria-hidden="true" /> : null}
                   </button>
                 </span>
               );

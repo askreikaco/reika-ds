@@ -43,6 +43,25 @@ describe('MonthCountCalendar', () => {
     expect(screen.getByRole('button', { name: '2026-12-03, 2 Series A, 1 Series B' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('a mark is the frame of series b without a number; a count goes first', () => {
+    const { container } = render(
+      <MonthCountCalendar
+        label="Example marks"
+        year={2026}
+        month={12}
+        counts={{ '2026-12-03': { mark: true }, '2026-12-04': { a: 2, mark: true }, '2026-12-05': { b: 3, mark: true } }}
+        labels={{ seriesA: 'Off', seriesB: 'Holiday' }}
+        locale="en"
+      />,
+    );
+    const marks = container.querySelectorAll('.rds-mcal__badge--mark');
+    expect(marks).toHaveLength(2);
+    expect(marks[0]).toBeEmptyDOMElement();
+    expect(screen.getByRole('button', { name: '2026-12-03, Holiday' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2026-12-04, 2 Off, Holiday' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2026-12-05, 3 Holiday' })).toBeInTheDocument();
+  });
+
   it('selecting a day calls onSelect with its ISO date', () => {
     const onSelect = vi.fn();
     render(<MonthCountCalendar label="Example select" year={2026} month={12} selected="2026-12-01" onSelect={onSelect} locale="en" />);
